@@ -1,0 +1,332 @@
+# ESPECIFICAÇÃO — App "Monte Seu Boneco" (EA FC 26 / FC 27)
+
+**Este arquivo é a bíblia do projeto.** Bryan (com o Muse dele) e o primo (com o Muse dele)
+trabalham no MESMO projeto seguindo ESTE documento. Se algo aqui conflitar com uma ideia nova,
+a ideia nova só vale depois de ser escrita aqui, com os dois de acordo.
+
+Última atualização: 2026-12-19 (V2 — análise automática no aparelho + foto pela câmera)
+
+---
+
+## 1. O que o app é
+
+Um app web (site) para o jogador de **EA FC 26** (e FC 27, quando sair) que quer montar,
+no criador de jogador do jogo (Pro Clubs / Modo Carreira), um boneco **o mais parecido
+possível consigo mesmo**.
+
+O usuário:
+1. Coloca **a própria foto** no app — **tirando na hora com a câmera frontal** ou
+   enviando da galeria (ver §11.4).
+2. A **análise automática (V2)** mede o rosto da foto **no próprio aparelho** e já
+   entrega a ficha preenchida, item por item com selo **"✔ automático"** (medido) ou
+   **"⚠ confira"** (sugestão fraca ou medida que a foto de frente não mostra).
+   Quem preferir — ou quando a análise falhar — usa o **fluxo guiado passo a passo**
+   da V1, comparando a foto com as categorias reais do criador do FC 26 (cabeça base,
+   tom de pele, cabelo, sobrancelhas, olhos, nariz, boca, bochechas, queixo,
+   mandíbula, orelhas, barba...). Os dois caminhos geram a mesma ficha.
+3. No fim, recebe uma **FICHA DE CONFIGURAÇÃO** completa e organizada: categoria por
+   categoria, a opção/o ajuste exato que ele deve selecionar no jogo. Qualquer item
+   pode ser tocado na ficha pra ajustar manualmente.
+4. Com a ficha na mão (ou no celular ao lado), ele aplica tudo no jogo em poucos minutos.
+
+## 2. Limites honestos (dizer sempre, sem prometer o que não dá)
+
+- O app **NÃO** faz scan 3D do rosto e **NÃO** injeta nada no jogo. Quem promete isso na
+  internet geralmente está mostrando mod de PC ou vídeo editado.
+- O criador do FC trabalha com **presets fixos + sliders de escultura**. O app encontra a
+  **aproximação máxima possível** dentro dessas opções. Vai ficar parecido — não idêntico.
+- A foto **nunca sai do aparelho** do usuário: tudo roda localmente no navegador, sem
+  servidor, sem login, sem upload.
+- Alguns números exatos do jogo (ex.: número de cada estilo de cabelo na grade) só se
+  confirmam **com o jogo na mão**. Onde a ficha não tiver número confirmado, ela traz a
+  **descrição visual** da opção ("curto cacheado com degradê nas laterais") e um campo
+  para o usuário anotar o número que encontrar na grade dele.
+- O FC 26 **não tem código de compartilhamento de rosto** encontrado nas fontes
+  consultadas: a comunidade compartilha "face builds" por **vídeos e listas escritas**
+  (preset por preset, slider por slider). É exatamente o formato da nossa ficha.
+
+## 3. Como funciona (fluxo do usuário)
+
+```
+Foto (câmera frontal na hora OU galeria)
+  ├─→ Análise AUTOMÁTICA no aparelho (V2, §11): landmarks + amostragem de cor
+  │     → FICHA já preenchida, com selos "✔ automático" / "⚠ confira"
+  │     → usuário toca nos itens que quiser ajustar (reusa os seletores)
+  └─→ Análise guiada MANUAL (V1): 1 categoria por tela, foto sempre visível
+        → Escolhas por comparação visual (grade de opções descritas/desenhadas)
+        → Ajustes de escultura em 3 níveis (ex.: nariz: estreito / médio / largo)
+  → FICHA FINAL (copiar / compartilhar no WhatsApp / salvar)
+  → Usuário aplica a ficha no criador do FC 26
+
+Se a análise automática falhar (sem internet pro CDN do modelo, rosto não
+detectado), o app avisa com clareza e cai pro fluxo manual — nunca trava.
+```
+
+## 4. Regras pros dois Muses (Bryan × Primo)
+
+1. **Esta especificação manda.** Mudança de escopo, de categoria ou de formato da ficha
+   só entra no projeto depois de escrita aqui e aprovada pelos dois humanos.
+2. **Branches separadas** quando o projeto for pro GitHub (por enquanto: sem publicar).
+   - `main` = versão estável, ninguém trabalha direto nela.
+   - Bryan/Muse: branch `bryan/*`. Primo/Muse dele: branch `primo/*`.
+3. **Ninguém edita o arquivo do outro sem combinar.** Arquivos têm dono (ver §5).
+   Conflito se resolve conversando, nunca sobrescrevendo.
+4. **Nada de inventar opção do jogo.** Nome, número ou slider que não esteja confirmado
+   em fonte ou no jogo real entra marcado como `A CONFIRMAR NO JOGO`. Inventar nome de
+   opção do FC é o erro mais grave deste projeto.
+5. **Nada de imagens copiadas do jogo** (prints, ícones, logos da EA). O app usa desenhos
+   próprios (CSS/SVG) e descrições textuais.
+6. Toda entrega vem com **teste do fluxo inteiro** rodado e relatado (abrir → foto →
+   passos → ficha), não só "código pronto".
+
+## 5. Divisão de tarefas
+
+| Frente | Dono | Entrega |
+|---|---|---|
+| Estrutura do app + fluxo de passos + FICHA final + análise automática V2 (§11) | **Bryan / Muse dele** | `index.html` (V1 + V2 construídas) |
+| Catálogo completo de opções do jogo (nºs de cabelo/barba, nomes exatos, faixas dos sliders) | **Primo / Muse dele** | Tabela no §7 desta spec, preenchida com o FC 26 aberto |
+| Testes com o jogo na mão (aplicar fichas de teste e comparar) | **Primo** (e Bryan quando puder) | Relato: o que bateu, o que divergiu |
+| Revisão da spec e decisões de produto | **Os dois humanos** | Mudanças escritas neste arquivo |
+
+## 6. Catálogo de categorias do criador — FC 26 (pesquisa, 2026-12-19)
+
+Estrutura confirmada por vários vídeos-tutoriais reais do FC 26 (gravações de tela do
+menu "Head"/Cabeça, em Pro Clubs e Modo Carreira) e por guias do modo Clubs.
+Ordem típica do editor:
+
+### 6.1 Base e pele
+- **Select Head (Cabeça base)** — grade de cabeças/rostos prontos como ponto de partida.
+- **Skin Tone (Tom de pele)** — escala de tons, do claro ao escuro.
+- **Complexion (Tez)** — preset de aparência da pele.
+- **Skin Surface (Superfície da pele)** — preset de textura da pele.
+- Sardas / pintas / cicatrizes aparecem no editor (visto em gravação do FC 26) —
+  *detalhe fino a confirmar no jogo*.
+
+### 6.2 Cabelo e pelos
+- **Hair Colour (Cor do cabelo)** — cores nomeadas. Confirmadas em tutoriais:
+  Dark Brown, Medium Brown, Dirty Blonde, Warm Black (e outras na grade).
+- **Hair Style (Estilo de cabelo)** — grade **numerada** ("HAIR STYLE 21", "45", "69",
+  "82", "223", "226", "261"...). Os números vão às **centenas**; a grade mostra o número,
+  não um nome descritivo. → Por isso a ficha usa descrição visual + campo de anotação.
+- **Eyebrow Colour / cor da sobrancelha e do pelo facial** — nomeada (ex.: Warm Black).
+- **Facial Hair (Barba/pelo facial)** — grade **numerada** (ex.: 243, 286 vistos em
+  tutoriais: cavanhaque/bigode etc.). Também pode ficar "nenhum".
+
+### 6.3 Rosto — presets
+- **Eye Colour (Cor dos olhos)** — nomeada: Brown, Light Brown, Light Blue (e outras).
+- **Teeth (Dentes)** — preset escolhido em grade.
+- **Neck (Pescoço)** — preset/escolha na etapa de pele (visto nos timestamps dos tutoriais).
+
+### 6.4 Escultura (Sculpt) — sliders
+Menu **Sculpt** com sliders por região. Os sliders ajustam eixos do tipo:
+**largura (estreito ↔ largo), altura/posição (cima ↔ baixo), projeção (trás ↔ frente)
+e formato (angular ↔ arredondado)**.
+Regiões confirmadas nos tutoriais do FC 26:
+- **Head / Skull (Cabeça / Crânio)**
+- **Forehead (Testa)**
+- **Brows (Sobrancelhas)** — espessura, arco, largura
+- **Eyes (Olhos)** — formato, tamanho, posição
+- **Ears (Orelhas)** — tamanho, posição (cima/baixo, frente/trás)
+- **Nose (Nariz)** — largura, projeção, ponta
+- **Cheeks (Bochechas)**
+- **Mouth (Boca)** — largura, posição, lábios
+- **Chin (Queixo)** — posição (cima/baixo), projeção
+- **Jaw (Mandíbula)** — largura, definição/angularidade
+- **Neck (Pescoço)** e **Define** aparecem no menu Sculpt em gravações do FC 26.
+
+> ⚠️ **Faixa numérica dos sliders: A CONFIRMAR NO JOGO.** Ferramentas de terceiros
+> descrevem sliders de criação como 0–100, mas nenhuma fonte oficial da EA consultada
+> fixa a faixa do FC 26. A V1 do app trabalha com **3 níveis** (baixo/centro/alto →
+> "deslize pra esquerda / deixe no centro / deslize pra direita"), que funcionam em
+> qualquer faixa. Quando o primo confirmar a faixa real, a ficha pode passar a trazer
+> números.
+
+### 6.5 Tatuagens
+- Tatuagens de **braço** existem no ecossistema de personalização do Clubs (vistas em
+  avatares de tutoriais). A categoria exata no editor do seu boneco: **a confirmar**.
+- **Tatuagem no pescoço: NÃO existe no FC 26** — a própria comunidade aponta vídeos com
+  tattoo no pescoço como mod/fake. A ficha **não** promete tatuagem de pescoço.
+
+### 6.6 Fora do rosto (contexto, fora do escopo da V1)
+O editor completo ainda tem abas **Info** (nome, país, pé preferido...), **Athletic**
+(altura/peso — no Pro próprio; em jogadores de IA do clube, altura/peso não mudam),
+**Kit** (uniforme, chuteira, acessórios de braço) e **Animations** (comemorações).
+A V1 foca no **rosto**; físico/kit podem entrar numa V2.
+
+## 7. Catálogo fino — PARA PREENCHER COM O JOGO NA MÃO (tarefa do primo)
+
+- [ ] Lista de estilos de cabelo: número → descrição curta (os ~30 mais comuns primeiro)
+- [ ] Lista de barbas: número → descrição curta
+- [ ] Cores de cabelo e de olhos: nomes exatos da grade
+- [ ] Faixa real dos sliders do Sculpt (mín–máx) e passo
+- [ ] Nº de cabeças base (Select Head) e como são organizadas
+- [ ] Tons de pele: quantos níveis
+- [ ] Dentes: quantos presets
+- [ ] Tatuagens: onde ficam no editor e o que dá pra escolher
+
+## 8. Formato oficial da FICHA (saída do app)
+
+```
+⚽ MEU BONECO — EA FC 26 (ficha gerada pelo app)
+1. Cabeça base: <formato escolhido> · Testa: <nível>          (V2: item 1 ganhou a Testa)
+2. Tom de pele: <nível> · Pele: <detalhe>
+3. Cabelo: <cor nomeada> · Estilo: <descrição> (nº na grade: anotar)
+4. Sobrancelhas: <formato/espessura> · Cor: <cor>
+5. Olhos: <cor nomeada> · Formato: <descrição> · Espaçamento: <nível>   (V2: ganhou Espaçamento)
+6. Nariz: largura <nível> · projeção <nível>
+7. Boca: largura <nível> · lábios <nível>
+8. Bochechas: <nível>
+9. Queixo: <nível> · Mandíbula: <nível>
+10. Orelhas: tamanho <nível> · posição <nível>
+11. Barba/bigode: <descrição> (nº na grade: anotar)
+12. Pescoço: <nível>
+⚠ Aproximação máxima com as opções do jogo — não é scan 3D.
+```
+
+**Selos da V2:** quando a ficha vem da análise automática, cada linha termina com
+`[✔ automático]` (todas as medidas do item foram calculadas da foto com confiança)
+ou `[⚠ confira na sua foto]` (sugestão fraca, item vazio ou medida que foto de
+frente não mostra). No fluxo manual não há selos. Os itens seguem numerados 1–13
+na implementação (Queixo e Mandíbula são linhas separadas, 9 e 10).
+
+## 9. Fontes da pesquisa (2026-12-19)
+
+1. Tutoriais reais de criação de rosto no FC 26 (gravações de tela, @ak.10hd) —
+   menus Head, Skin Tone, Complexion, Skin Surface, escultura de Forehead/Jaw/Ears/
+   Cheeks/Chin/Neck, Eye Colour, Hair Style numerado, Facial Hair numerado:
+   https://www.instagram.com/reel/DTC_-KmDOGP/ ·
+   https://www.instagram.com/reel/DUS5jK_jBUK/ ·
+   https://www.instagram.com/reel/DY9kT9Us41G/ ·
+   https://www.instagram.com/reel/DTAaZr0jIpU/ ·
+   https://www.instagram.com/reel/DTNQL9rDG-Y/
+2. Tutorial "Young Cristiano Ronaldo — FC 26" (timestamps: Base Template, Skin, Hair,
+   Sliders Skull/Forehead/Brows/Eyes/Ears/Nose/Cheeks/Mouth/Chin/Jaw):
+   https://www.youtube.com/watch?v=pd0gek2WHjs
+3. Tutoriais "Endrick" e "Ryosuke Kira — FC 26" (Skin Preset, Neck, Eye Colour, Hair
+   Style/Eyebrows/Facial Hair + escultura completa por região):
+   https://www.youtube.com/watch?v=q2y5PcJyce0 · https://www.youtube.com/watch?v=3ndC9--Tbk8
+4. Guia Clubs FC 26 — editor de aparência (abas Info/Athletic/Head/Kit/Animations,
+   presets e Randomizer, salvar alterações):
+   https://www.magicgameworld.com/ea-fc-26-how-to-edit-ai-club-players-in-clubs/
+   https://www.magicgameworld.com/ea-fc-26-how-to-customize-your-ai-teammates-in-pro-clubs/
+5. EA oficial — FC 26 Clubs Deep Dive (contexto do modo Clubs/arquétipos; não detalha o
+   editor de rosto): https://www.ea.com/games/ea-sports-fc/fc-26/news/pitch-notes-fc26-clubs-deep-dive
+6. Gravações do editor mostrando sardas/pintas/cicatrizes e menu Sculpt completo
+   (Head, Temples, Forehead, Brows, Eyes, Ears, Nose, Cheeks, Mouth, Teeth, Jaw, Chin,
+   Neck, Define): https://www.instagram.com/reel/DaY38xSNt0_/
+
+**Não confirmado / a confirmar no jogo:** faixa numérica dos sliders; lista completa e
+numeração de cabelos e barbas; nomes exatos de todas as cores; categoria de tatuagens;
+detalhes do FC 27 (jogo ainda não lançado na data desta spec).
+
+## 10. Estado e próximos passos
+
+- ✅ V1: `index.html` — fluxo completo foto → passos → ficha, 100% local.
+- ✅ V2: análise automática no aparelho (§11) + foto pela câmera frontal (§11.4),
+  ficha pré-preenchida com selos, mesmos seletores pra ajustar.
+- ⏭️ Primo: preencher o §7 com o FC 26 aberto; testar 2–3 fichas reais no jogo.
+- ⏭️ Futuro (depois do catálogo fino): números reais de cabelo/barba na ficha, faixa
+  real dos sliders, talvez passo de físico/kit.
+- 🚫 Não publicar online ainda (decisão do Bryan, 2026-12-19).
+
+---
+
+## 11. V2 — Análise automática no aparelho (decisão do Bryan, 2026-12-19)
+
+A foto entra e a ficha já sai preenchida. Tudo roda **no navegador do usuário**:
+sem backend, sem servidor, e a foto **nunca sai do dispositivo** (ela vira dataURL
+local e é desenhada num canvas local; nenhum pixel é enviado). A única coisa baixada
+da internet é o **modelo de IA** (biblioteca + pesos), uma única vez.
+
+### 11.1 Motores de detecção (com fallback em cascata)
+
+1. **Principal: MediaPipe Face Landmarker** — biblioteca `@mediapipe/tasks-vision`
+   (v0.10.14, via CDN jsDelivr) + modelo `face_landmarker` float16 (Google Storage).
+   Retorna **478 landmarks** (malha facial + íris). Delegate GPU com retry em CPU.
+2. **Reserva: face-api.js** — fork mantido **@vladmandic/face-api v1.7.14**
+   (pacote npm via jsDelivr; TinyFaceDetector + rede de 68 landmarks). Usamos o
+   fork porque os pesos do repositório original ficam em Git LFS e o CDN não os
+   serve (404 nos arquivos `.bin`); o pacote npm traz biblioteca + modelos
+   completos, com a mesma API. Sem íris e sem topo da testa: cor dos olhos e
+   testa ficam de fora, e a altura do rosto é **estimada** (distância
+   sobrancelha→queixo ÷ 0,70) — por isso o formato da cabeça sai com selo
+   "confira" neste motor.
+3. **Se os dois falharem** (sem internet pro CDN, modelo não carregou, rosto não
+   detectado): aviso claro na tela da foto + fluxo manual da V1. Nada trava.
+
+Tela de análise: overlay "Analisando seu rosto…" com spinner, barra de progresso
+e checklist das 5 etapas (carregar modelo → detectar rosto → medir proporções →
+amostrar cores → montar a ficha).
+
+### 11.2 Como cada item da ficha é calculado
+
+Distâncias são calculadas em espaço corrigido pelo aspecto da foto (x ×
+largura/altura), pra horizontal e vertical serem comparáveis. Índices entre
+parênteses = landmarks da malha do MediaPipe. **Toda medida vira 1 de 3 níveis**,
+como manda a §6.4.
+
+| Item | Fórmula | Cortes (3 níveis) | Selo |
+|---|---|---|---|
+| Formato da cabeça | razão altura(10→152)/largura(234–454), mandíbula/largura, testa(109–338)/mandíbula | A/L ≥ 1,42 → Longo; mandíbula ≥ 90% e testa ≥ 88% → Quadrado; mandíbula/testa ≥ 1,06 → Triangular; ≤ 0,80 → Coração; A/L ≤ 1,24 → Redondo; senão Oval | automático |
+| Testa (Forehead) | altura da testa (linha das sobrancelhas 105/334 → topo 10) / altura do rosto | < 0,30 Baixa · 0,30–0,37 Média · > 0,37 Alta | automático |
+| Mandíbula (Jaw) | largura da mandíbula (136–365) / largura do rosto | < 0,80 Estreita/fina · 0,80–0,89 Média · ≥ 0,90 Larga e marcada | automático |
+| Nariz — largura | asas do nariz (49–279) / largura do rosto | < 0,205 Estreito · 0,205–0,265 Médio · > 0,265 Largo | automático |
+| Olhos — espaçamento | cantos internos (133–362) / largura média do olho | < 0,85 Juntos · 0,85–1,25 Proporcionais · > 1,25 Afastados | automático |
+| Olhos — formato | altura / largura do olho (média dos dois) | > 0,33 Arredondados · 0,23–0,33 Amendoados · < 0,23 Pequenos/fechados | automático |
+| Boca — largura | cantos da boca (61–291) / largura do rosto | < 0,36 Estreita · 0,36–0,45 Média · > 0,45 Larga | automático |
+| Lábios | altura dos lábios (0–17) / largura da boca | < 0,16 Finos · 0,16–0,26 Médios · > 0,26 Cheios | automático |
+| Bochechas — volume | largura do rosto / largura da mandíbula | ≥ 1,28 Cheias · 1,12–1,28 Médias · < 1,12 Magras | automático |
+| Bochechas — maçãs | maçãs (116–345) / têmporas (127–356) | ≥ 0,98 Marcadas e altas · 0,92–0,98 Normais · < 0,92 Discretas/fundas | confira (medida fraca em 2D) |
+| Queixo — formato | largura do queixo (148–377) / mandíbula | ≥ 0,52 Quadrado · < 0,52 Arredondado | confira (covinha não é detectável) |
+| Sobrancelhas | espessura média (pares sup/inf das sobrancelhas) / largura do rosto | ≥ 0,030 Grossas · ≤ 0,018 Finas · meio: Retas e médias | confira (arco não sai da espessura) |
+| Tom de pele | média de pixels das bochechas (landmarks 50/280) → tom mais próximo da escala de 6 do app (distância RGB ponderada) | — | automático |
+| Cor dos olhos | média de pixels da íris (landmark 468) classificada por luminância/saturação/matiz | L<45 castanho escuro; sat<16 e 60≤L≤150 cinza; B>R azul (L>115: azul claro); G>R verde; R≥G≥B castanhos/mel por faixa de L | automático (só MediaPipe; sem íris → vazio/confira) |
+| Cor do cabelo | média de pixels da faixa acima da testa; **guardas**: desvio alto (fundo) ou cor ≈ pele (careca) → não chuta | cor mais próxima das swatches do app | confira |
+| Cor da sobrancelha | luminância da sobrancelha vs luminância do cabelo | Δ > 14 mais clara · Δ < −14 mais escura · senão igual | confira |
+| Barba (presença) | luminância da região do queixo (landmark 200) vs bochecha | Δ > 30 "barba curta e desenhada" · Δ > 14 "barba por fazer" · senão "sem barba" | **sempre confira** — é sugestão; sombra confunde |
+
+**Nunca prometido pela análise** (ficam vazios com selo "confira", o usuário
+preenche no passo correspondente):
+- **Estilo de cabelo** — a grade do jogo é numerada e estilo não se deduz de
+  landmark; continua escolha visual guiada.
+- **Projeção do nariz, ponta do nariz e projeção do queixo** — pedem foto de
+  **perfil**; foto de frente não mede profundidade.
+- **Dentes** — foto de frente costuma ser de boca fechada.
+- **Detalhe da pele** (sardas/marcas) — ambíguo em foto comum.
+- **Orelhas e pescoço** — fora/cobertos na malha facial frontal.
+
+### 11.3 Selos e edição
+
+- Item da ficha = **"✔ automático"** só se **todas** as suas medidas vieram da
+  análise com confiança alta; qualquer sugestão fraca, item vazio ou motor
+  reserva rebaixa o item pra **"⚠ confira"**.
+- Na ficha, **tocar num item abre o passo dele** com os seletores da V1; ao
+  salvar, volta direto pra ficha. Ajuste manual troca o selo interno pra
+  "manual" (o item continua exibido normalmente).
+
+### 11.4 Foto pela câmera (requisito do Bryan, 2026-12-19)
+
+Além da galeria, o app tem o botão **"📷 Tirar foto agora"**, com duas camadas:
+
+1. **getUserMedia (preferencial):** abre a câmera frontal ao vivo dentro do app,
+   com **guia oval do rosto** e dica de enquadramento; o botão Capturar fotografa
+   (desespelhado) e a foto entra no fluxo. Funciona no Safari do iPhone (iOS 11+)
+   e no Chrome do Android, **mas exige contexto seguro (HTTPS ou localhost)**.
+2. **Fallback `capture="user"`:** se getUserMedia não existir, for negado ou
+   falhar (ex.: página aberta como arquivo local, `file://`), o app aciona um
+   `<input type="file" accept="image/*" capture="user">`, que abre a **câmera
+   nativa frontal** do aparelho em qualquer navegador móvel.
+
+O input da **galeria não tem `capture`** (abre o seletor de fotos normalmente).
+Nos dois caminhos, a foto resultante é a mesma entrada do fluxo de análise.
+
+### 11.5 Limites honestos da V2
+
+- Precisa de internet **na primeira análise** pra baixar biblioteca + modelo
+  (~poucos MB); a foto, nunca.
+- Foto torta, de perfil, com óculos/boné, pouca luz ou rosto pequeno degrada as
+  medidas — os selos "confira" existem pra isso.
+- As medidas são proporções 2D aproximadas, não biometria: servem pra escolher
+  entre 3 níveis do criador do jogo, não pra identificar ninguém.
+- O motor reserva (face-api) é menos preciso que o MediaPipe; a ficha diz
+  quando as medidas são estimadas rebaixando os selos.

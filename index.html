@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monte Seu Boneco — EA FC 26</title>
+<meta name="description" content="Coloque sua foto e receba a ficha completa pra montar seu boneco no criador do EA FC 26, o mais parecido possível com você.">
+<style>
+  :root{
+    --bg:#0a0f0d; --bg2:#101613; --card:#161d19; --card2:#1c2520;
+    --line:#2a352e; --txt:#eef5f0; --mut:#9db3a5;
+    --volt:#00e676; --volt2:#00c853; --dark:#04150a;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #123324 0%, var(--bg) 55%) fixed, var(--bg);
+    color:var(--txt);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 110px}
+  header.hero{text-align:center;padding:22px 6px 6px}
+  .badge{display:inline-block;background:var(--volt);color:var(--dark);font-weight:800;
+    font-size:11px;letter-spacing:.12em;padding:5px 10px;border-radius:999px;text-transform:uppercase}
+  h1{font-size:30px;line-height:1.08;margin:12px 0 6px;font-weight:900;letter-spacing:-.01em}
+  h1 .v{color:var(--volt)}
+  .sub{color:var(--mut);font-size:14.5px;line-height:1.45;margin:0 auto;max-width:420px}
+  .privacy{display:flex;gap:8px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:11px 13px;margin:16px 0;font-size:13px;color:var(--mut);line-height:1.45}
+  .privacy b{color:var(--txt)}
+  /* barra da foto */
+  #photobar{position:sticky;top:0;z-index:20;display:none;align-items:center;gap:10px;
+    background:rgba(13,19,16,.92);backdrop-filter:blur(8px);border:1px solid var(--line);
+    border-radius:999px;padding:6px 14px 6px 6px;margin:10px 0 4px}
+  #photobar.on{display:flex}
+  #photobar img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid var(--volt)}
+  #photobar span{font-size:13px;color:var(--mut)}
+  #photobar button{margin-left:auto;background:none;border:1px solid var(--line);color:var(--txt);
+    border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer}
+  /* progresso */
+  #progress{display:none;margin:14px 2px 4px}
+  #progress.on{display:block}
+  #progress .track{height:8px;background:var(--card2);border-radius:99px;overflow:hidden}
+  #progress .fill{height:100%;background:linear-gradient(90deg,var(--volt2),var(--volt));width:0%;transition:width .35s}
+  #progress .lbl{font-size:12.5px;color:var(--mut);margin-top:6px;display:flex;justify-content:space-between}
+  /* cards e passos */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin-top:14px}
+  .step h2{font-size:20px;margin:0 0 4px;font-weight:850}
+  .step .hint{color:var(--mut);font-size:13.5px;line-height:1.5;margin:0 0 14px}
+  .step .hint b{color:var(--txt)}
+  .group-title{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--volt);margin:16px 0 8px}
+  .group-title:first-of-type{margin-top:2px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .grid.one{grid-template-columns:1fr}
+  .opt{background:var(--card2);border:2px solid var(--line);border-radius:13px;padding:12px 11px;
+    cursor:pointer;text-align:left;color:var(--txt);font-size:14.5px;font-weight:650;line-height:1.3;width:100%}
+  .opt small{display:block;color:var(--mut);font-weight:400;font-size:12.5px;margin-top:3px;line-height:1.4}
+  .opt.sel{border-color:var(--volt);background:#12291c;box-shadow:0 0 0 1px var(--volt) inset}
+  .opt .sw{display:block;width:100%;height:30px;border-radius:8px;margin-bottom:8px;border:1px solid rgba(255,255,255,.18)}
+  .opt svg{display:block;margin:0 auto 7px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .seg .opt{text-align:center;padding:11px 6px;font-size:13.5px}
+  /* upload / foto */
+  #preview{width:100%;max-height:340px;object-fit:contain;border-radius:12px;display:none;background:#000;margin-top:12px}
+  .tips{font-size:13px;color:var(--mut);line-height:1.55;margin:12px 2px 0;padding-left:18px}
+  .big-actions{display:grid;gap:9px;margin-top:6px}
+  .big-actions .btn{flex:none}
+  .btn-cam{background:var(--volt);color:var(--dark)}
+  .btn-gal{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  .failbox{background:#2a2113;border:1px solid #6b5518;color:#f2d492;border-radius:12px;
+    padding:12px 13px;font-size:13.5px;line-height:1.55;margin-top:14px}
+  .failbox b{color:#ffe9ad}
+  /* navegação */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(10,15,13,.94);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .nav .in{max-width:560px;margin:0 auto;display:flex;gap:9px}
+  .btn{flex:1;border:none;border-radius:13px;padding:15px 12px;font-size:16px;font-weight:850;cursor:pointer}
+  .btn.primary{background:var(--volt);color:var(--dark)}
+  .btn.primary:disabled{opacity:.35}
+  .btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line);flex:0 0 110px}
+  .btn.wa{background:#22c05e;color:#04150a}
+  .btn.line{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  /* ficha */
+  .ficha{background:#0d130f;border:1px solid var(--volt2);border-radius:14px;padding:15px 14px;
+    font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .ficha b{color:var(--volt)}
+  .stack{display:grid;gap:9px;margin-top:14px}
+  .stack .btn{flex:none}
+  .warn{background:#2a2113;border:1px solid #6b5518;color:#f2d492;border-radius:12px;
+    padding:11px 13px;font-size:13px;line-height:1.5;margin-top:14px}
+  .pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;
+    letter-spacing:.03em;white-space:nowrap;vertical-align:middle}
+  .pill.auto{background:#123324;color:var(--volt);border:1px solid var(--volt2)}
+  .pill.check{background:#2a2113;color:#f2d492;border:1px solid #6b5518}
+  .fitem{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);
+    border-radius:12px;padding:11px 12px;width:100%;text-align:left;color:var(--txt);cursor:pointer;margin-top:8px}
+  .fitem:active{border-color:var(--volt)}
+  .fitem .n{font-weight:900;color:var(--volt);font-size:15px}
+  .fitem .v{flex:1;font-size:14px;line-height:1.45}
+  .fitem .v small{display:block;color:var(--mut);margin-top:2px}
+  .fitem .go{color:var(--mut);font-size:18px;line-height:1}
+  /* overlay de análise */
+  .analyzer{position:fixed;inset:0;z-index:60;background:rgba(6,10,8,.97);display:none;
+    align-items:center;justify-content:center;padding:22px}
+  .analyzer.on{display:flex}
+  .an-box{max-width:400px;width:100%;text-align:center}
+  .spinner{width:66px;height:66px;border-radius:50%;border:6px solid var(--line);
+    border-top-color:var(--volt);margin:0 auto 18px;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .an-box h2{margin:0 0 6px;font-size:22px}
+  .an-box p{color:var(--mut);font-size:14px;line-height:1.5;margin:0}
+  .an-track{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:20px 0 14px}
+  .an-fill{height:100%;background:linear-gradient(90deg,var(--volt2),var(--volt));width:5%;transition:width .4s}
+  .an-steps{list-style:none;margin:0;padding:0;text-align:left;display:grid;gap:9px;font-size:14px}
+  .an-steps li{color:#5f7265;display:flex;gap:9px;align-items:center}
+  .an-steps li.doing{color:var(--txt)}
+  .an-steps li.done{color:var(--volt)}
+  .an-steps li .ic{width:20px;text-align:center;flex:0 0 20px}
+  /* câmera */
+  .cam{position:fixed;inset:0;z-index:70;background:#000;display:none;flex-direction:column}
+  .cam.on{display:flex}
+  .cam .stage-cam{position:relative;flex:1;overflow:hidden}
+  .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  .cam .guide{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+    width:min(74vw,300px);height:min(98vw,400px);border:3px solid rgba(0,230,118,.9);border-radius:50%;
+    pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.5)}
+  .cam .tip{position:absolute;left:0;right:0;top:calc(10px + env(safe-area-inset-top));text-align:center;
+    color:#fff;font-size:14px;padding:0 20px;text-shadow:0 1px 6px #000;line-height:1.45}
+  .cam .bar{background:#0a0f0d;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:9px}
+  footer{text-align:center;color:var(--mut);font-size:12px;margin-top:26px;line-height:1.6}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">EA FC 26 · Pro Clubs &amp; Carreira</span>
+    <h1>Monte seu boneco<br><span class="v">igual a você</span></h1>
+    <p class="sub">Tire uma foto ou envie da galeria: a <b>análise automática</b> mede seu rosto
+    aqui no aparelho e já entrega a <b>ficha completa</b> pra aplicar no criador do FC 26.
+    Se preferir, dá pra fazer o passo a passo manual também.</p>
+  </header>
+
+  <div class="privacy">
+    <div>🔒</div>
+    <div><b>Sua foto não sai do seu aparelho.</b> A análise roda aqui no navegador — sem servidor,
+    sem login, sem upload da foto. Fechou a página, apagou tudo.</div>
+  </div>
+
+  <div id="photobar">
+    <img id="pb-img" alt="Sua foto">
+    <span>Sua referência — compare em cada passo 👇</span>
+    <button id="pb-change" type="button">Trocar foto</button>
+  </div>
+
+  <div id="progress">
+    <div class="track"><div class="fill" id="pfill"></div></div>
+    <div class="lbl"><span id="plbl">Passo 1</span><span id="ppct"></span></div>
+  </div>
+
+  <main id="stage"></main>
+
+  <footer>
+    Feito por fãs, sem ligação com a EA. As opções seguem as categorias reais do criador
+    do FC 26; onde o jogo usa grade numerada (cabelo/barba), a ficha traz a descrição
+    visual pra você achar o número na sua tela. A análise automática usa IA de landmarks
+    faciais (MediaPipe) baixada uma única vez — precisa de internet só pra isso, nunca pra foto.
+  </footer>
+</div>
+
+<div class="nav" id="nav">
+  <div class="in">
+    <button class="btn ghost" id="btn-back" type="button">← Voltar</button>
+    <button class="btn primary" id="btn-next" type="button">Começar</button>
+  </div>
+</div>
+
+<!-- inputs de arquivo: galeria (sem capture) e câmera nativa (capture=user, fallback) -->
+<input type="file" id="file-gallery" accept="image/*" class="hidden">
+<input type="file" id="file-camera" accept="image/*" capture="user" class="hidden">
+
+<!-- overlay de análise automática -->
+<div class="analyzer" id="analyzer" role="dialog" aria-label="Analisando seu rosto">
+  <div class="an-box">
+    <div class="spinner"></div>
+    <h2>Analisando seu rosto…</h2>
+    <p id="an-status">Preparando a análise. Sua foto continua só neste aparelho.</p>
+    <div class="an-track"><div class="an-fill" id="an-fill"></div></div>
+    <ul class="an-steps">
+      <li id="an-s1"><span class="ic">•</span> Carregando o modelo de IA (só na 1ª vez)</li>
+      <li id="an-s2"><span class="ic">•</span> Detectando seu rosto na foto</li>
+      <li id="an-s3"><span class="ic">•</span> Medindo as proporções do rosto</li>
+      <li id="an-s4"><span class="ic">•</span> Amostrando pele, olhos e cabelo</li>
+      <li id="an-s5"><span class="ic">•</span> Montando sua ficha</li>
+    </ul>
+  </div>
+</div>
+
+<!-- câmera ao vivo (getUserMedia) com guia oval -->
+<div class="cam" id="cam">
+  <div class="stage-cam">
+    <video id="cam-video" autoplay playsinline muted></video>
+    <div class="guide"></div>
+    <div class="tip">Encaixe seu rosto dentro do oval, olhando pra câmera,<br>com luz boa e expressão neutra.</div>
+  </div>
+  <div class="bar">
+    <button class="btn ghost" id="cam-cancel" type="button" style="flex:0 0 110px">Cancelar</button>
+    <button class="btn primary" id="cam-shot" type="button">📸 Capturar</button>
+  </div>
+</div>
+<canvas id="cam-canvas" class="hidden"></canvas>
+
+<script>
+"use strict";
+/* ============ DADOS — categorias baseadas no criador do FC 26 (ver ESPECIFICACAO.md) ============ */
+const HEAD_SHAPES = [
+  {v:"Oval", d:"Testa e queixo equilibrados, rosto levemente alongado", svg:'<ellipse cx="30" cy="34" rx="19" ry="26"/>'},
+  {v:"Redondo", d:"Bochechas cheias, largura e altura parecidas", svg:'<circle cx="30" cy="34" r="24"/>'},
+  {v:"Quadrado", d:"Mandíbula larga e marcada, testa larga", svg:'<rect x="9" y="10" width="42" height="46" rx="9"/>'},
+  {v:"Longo / Retangular", d:"Rosto comprido, testa alta", svg:'<rect x="14" y="6" width="32" height="56" rx="13"/>'},
+  {v:"Coração", d:"Testa larga e queixo fino/apontado", svg:'<path d="M30 60 C10 40 8 12 30 12 C52 12 50 40 30 60Z"/>'},
+  {v:"Triangular", d:"Mandíbula mais larga que a testa", svg:'<path d="M30 8 L52 54 Q30 62 8 54 Z"/>'}
+];
+const SKIN_TONES = ["#f6d7b8","#eec39a","#dfa06b","#c07f45","#8f5a2b","#5f3a1c"];
+const HAIR_COLORS = [
+  {v:"Preto", sw:"#151312"}, {v:"Preto Quente (Warm Black)", sw:"#241a16"},
+  {v:"Castanho Escuro (Dark Brown)", sw:"#3a2417"}, {v:"Castanho Médio (Medium Brown)", sw:"#5d3d24"},
+  {v:"Loiro Sujo (Dirty Blonde)", sw:"#8a6f42"}, {v:"Loiro", sw:"#c9a45c"},
+  {v:"Ruivo", sw:"#9c4a1f"}, {v:"Grisalho", sw:"#9a9a9a"}, {v:"Branco", sw:"#e8e8e8"}
+];
+const STEPS = [
+  { id:"foto", title:"1 · Sua foto", type:"photo" },
+  { id:"cabeca", title:"Formato da cabeça", hint:"No jogo: tela <b>Select Head</b> (cabeça base) + escultura <b>Head/Skull</b> e <b>Forehead</b> (testa). Olhe sua foto de frente: qual formato combina mais?",
+    groups:[
+      { key:"cabeca", label:"Cabeça base", type:"cards", options:HEAD_SHAPES.map(h=>({v:h.v,d:h.d,svg:h.svg})) },
+      { key:"testa", label:"Testa (Forehead)", type:"seg", options:[{v:"Baixa"},{v:"Média"},{v:"Alta"}]}
+    ] },
+  { id:"pele", title:"Pele", hint:"No jogo: <b>Skin Tone</b> (tom), <b>Complexion</b> (tez) e <b>Skin Surface</b> (superfície). Escolha o tom mais próximo da sua pele na foto — sem filtro e com luz natural, se der.",
+    groups:[
+      { key:"tom", label:"Tom de pele", type:"swatches", options:SKIN_TONES.map((c,i)=>({v:"Tom "+(i+1)+" de 6", d:i===0?"Mais claro":i===5?"Mais escuro":"", sw:c})) },
+      { key:"pele", label:"Detalhe da pele", type:"cards", options:[
+        {v:"Lisa e uniforme", d:"Sem marcas aparentes"},
+        {v:"Com sardas", d:"Sardinhas no nariz/bochecha"},
+        {v:"Com pintas ou marcas", d:"Pintas, sinais ou cicatriz visível"},
+        {v:"Com linhas/rugas leves", d:"Marcas de expressão"}
+      ]}
+    ]},
+  { id:"cabelocor", title:"Cabelo — cor", hint:"No jogo: <b>Hair Colour</b>. As cores confirmadas nos menus do FC 26 incluem Preto Quente (Warm Black), Castanho Escuro (Dark Brown), Castanho Médio (Medium Brown) e Loiro Sujo (Dirty Blonde).",
+    groups:[{ key:"cabeloCor", label:"Cor do cabelo", type:"swatches", options:HAIR_COLORS.concat([{v:"Careca / sem cabelo", sw:"#d9c1a3"}]) }]},
+  { id:"cabeloestilo", title:"Cabelo — estilo", hint:"No jogo: <b>Hair Style</b> é uma grade <b>numerada</b> (os números vão às centenas). A análise automática <b>não</b> detecta o estilo — escolha a descrição mais parecida com o seu corte; na ficha vai a descrição pra você achar o número na sua tela.",
+    groups:[{ key:"cabeloEstilo", label:"Estilo de cabelo", type:"cards", options:[
+      {v:"Raspado / bem curto", d:"Quase careca, máquina baixa"},
+      {v:"Curto liso", d:"Curto por igual, sem degradê marcado"},
+      {v:"Curto com degradê (fade)", d:"Laterais baixinhas, topo curto"},
+      {v:"Curto cacheado com degradê", d:"Cachos no topo, laterais no fade"},
+      {v:"Topete", d:"Topo alto jogado pra cima/trás"},
+      {v:"Repartido de lado", d:"Risca lateral, clássico"},
+      {v:"Médio, jogado pra trás", d:"Comprimento médio, penteado pra trás"},
+      {v:"Cacheado médio", d:"Cachos soltos, volume natural"},
+      {v:"Longo", d:"Passando da orelha ou preso"},
+      {v:"Tranças / dreads", d:"Tranças, twists ou dreads"},
+      {v:"Moicano / espetado", d:"Topo espetado ou moicano"},
+      {v:"Careca", d:"Sem cabelo"}
+    ]}]},
+  { id:"sobrancelha", title:"Sobrancelhas", hint:"No jogo: escultura <b>Brows</b> + cor do pelo (a mesma tela do cabelo). Olhe a espessura e o desenho das suas.",
+    groups:[
+      { key:"sobrancelha", label:"Formato e espessura", type:"cards", options:[
+        {v:"Retas e médias", d:"Desenho reto, espessura normal"},
+        {v:"Grossas e marcadas", d:"Bem cheias e escuras"},
+        {v:"Finas", d:"Estreitas e discretas"},
+        {v:"Arqueadas", d:"Com arco/curva evidente"},
+        {v:"Juntas no meio", d:"Quase se encontram (monocelha leve)"}
+      ]},
+      { key:"sobrancelhaCor", label:"Cor da sobrancelha", type:"seg", options:[{v:"Mais clara que o cabelo"},{v:"Igual ao cabelo"},{v:"Mais escura que o cabelo"}]}
+    ]},
+  { id:"olhos", title:"Olhos", hint:"No jogo: <b>Eye Colour</b> (cores nomeadas, ex.: Brown, Light Brown, Light Blue) + escultura <b>Eyes</b> (formato e espaçamento).",
+    groups:[
+      { key:"olhoCor", label:"Cor dos olhos", type:"cards", options:[
+        {v:"Castanho escuro (Brown)", d:"Quase preto de longe"},
+        {v:"Castanho (Brown)", d:"Marrom evidente"},
+        {v:"Castanho claro (Light Brown)", d:"Marrom claro/mel escuro"},
+        {v:"Mel / avelã", d:"Mistura de marrom e verde"},
+        {v:"Verde", d:"Verde evidente"},
+        {v:"Azul claro (Light Blue)", d:"Azul bem claro"},
+        {v:"Azul", d:"Azul mais fechado"},
+        {v:"Cinza", d:"Cinzento"}
+      ]},
+      { key:"olhoFormato", label:"Formato dos olhos", type:"seg", options:[{v:"Arredondados"},{v:"Amendoados"},{v:"Pequenos/fechados"}]},
+      { key:"olhoEspacamento", label:"Espaçamento dos olhos", type:"seg", options:[{v:"Juntos"},{v:"Proporcionais"},{v:"Afastados"}]}
+    ]},
+  { id:"nariz", title:"Nariz", hint:"No jogo: escultura <b>Nose</b> (largura, projeção e ponta). A largura sai da foto de frente; <b>projeção e ponta pedem foto de perfil</b> — a análise marca pra você conferir.",
+    groups:[
+      { key:"narizLargura", label:"Largura do nariz", type:"seg", options:[{v:"Estreito"},{v:"Médio"},{v:"Largo"}]},
+      { key:"narizProjecao", label:"Projeção (de perfil)", type:"seg", options:[{v:"Pouco pra frente"},{v:"Normal"},{v:"Bem projetado"}]},
+      { key:"narizPonta", label:"Ponta do nariz", type:"seg", options:[{v:"Pra cima"},{v:"Neutra"},{v:"Pra baixo"}]}
+    ]},
+  { id:"boca", title:"Boca e dentes", hint:"No jogo: escultura <b>Mouth</b> + preset de <b>Teeth</b> (dentes). Os dentes só aparecem sorrindo — a análise marca pra conferir.",
+    groups:[
+      { key:"bocaLargura", label:"Largura da boca", type:"seg", options:[{v:"Estreita"},{v:"Média"},{v:"Larga"}]},
+      { key:"labios", label:"Lábios", type:"seg", options:[{v:"Finos"},{v:"Médios"},{v:"Cheios"}]},
+      { key:"dentes", label:"Dentes (ao sorrir)", type:"seg", options:[{v:"Retos e alinhados"},{v:"Com espaço/diastema"},{v:"Levemente tortos"}]}
+    ]},
+  { id:"bochechas", title:"Bochechas", hint:"No jogo: escultura <b>Cheeks</b>. Repare nas maçãs do rosto e se as bochechas são cheias ou fundas.",
+    groups:[
+      { key:"bochechas", label:"Bochechas / maçãs do rosto", type:"seg", options:[{v:"Discretas/fundas"},{v:"Normais"},{v:"Marcadas e altas"}]},
+      { key:"bochechaCheia", label:"Volume das bochechas", type:"seg", options:[{v:"Magras"},{v:"Médias"},{v:"Cheias"}]}
+    ]},
+  { id:"queixo", title:"Queixo e mandíbula", hint:"No jogo: escultura <b>Chin</b> (queixo) e <b>Jaw</b> (mandíbula). A projeção do queixo pede foto de perfil — a análise marca pra conferir.",
+    groups:[
+      { key:"queixo", label:"Queixo (de perfil)", type:"seg", options:[{v:"Recuado"},{v:"Neutro"},{v:"Projetado pra frente"}]},
+      { key:"queixoFormato", label:"Formato do queixo", type:"seg", options:[{v:"Arredondado"},{v:"Quadrado"},{v:"Com covinha"}]},
+      { key:"mandibula", label:"Mandíbula", type:"seg", options:[{v:"Estreita/fina"},{v:"Média"},{v:"Larga e marcada"}]}
+    ]},
+  { id:"orelhas", title:"Orelhas", hint:"No jogo: escultura <b>Ears</b> (tamanho e posição). Orelhas costumam ficar cobertas pelo cabelo na foto — a análise marca pra conferir.",
+    groups:[
+      { key:"orelhaTamanho", label:"Tamanho das orelhas", type:"seg", options:[{v:"Pequenas"},{v:"Médias"},{v:"Grandes"}]},
+      { key:"orelhaPosicao", label:"Posição", type:"seg", options:[{v:"Coladas na cabeça"},{v:"Neutras"},{v:"Abertas (de abano)"}]}
+    ]},
+  { id:"barba", title:"Barba e bigode", hint:"No jogo: <b>Facial Hair</b> é grade <b>numerada</b> (ex.: estilos de cavanhaque e barba têm número próprio). A análise só <b>sugere</b> a presença de barba (selo “confira”) — o estilo exato você escolhe aqui pela descrição. Cor do pelo facial: a mesma tela do cabelo.",
+    groups:[{ key:"barba", label:"Barba / bigode", type:"cards", options:[
+      {v:"Sem barba", d:"Rosto limpo"},
+      {v:"Barba por fazer", d:"Sombra de barba de 2–3 dias"},
+      {v:"Só bigode", d:"Sem barba nas bochechas"},
+      {v:"Bigode + cavanhaque", d:"Clássico cavanhaque"},
+      {v:"Barba curta e desenhada", d:"Baixinha, contorno marcado"},
+      {v:"Barba média", d:"Cheia, comprimento médio"},
+      {v:"Barba longa", d:"Comprida e cheia"}
+    ]}]},
+  { id:"pescoco", title:"Pescoço", hint:"No jogo: etapa <b>Neck</b> (pescoço), na parte de pele/escultura. O pescoço não entra na medição do rosto — a análise marca pra conferir. Último ajuste!",
+    groups:[{ key:"pescoco", label:"Pescoço", type:"seg", options:[{v:"Fino"},{v:"Médio"},{v:"Grosso"}]}]},
+  { id:"ficha", title:"Sua ficha", type:"final" }
+];
+
+/* ============ ESTADO ============ */
+const state = { photo:null, answers:{}, step:0, analyzed:false, conf:{}, returnFinal:false, analysisNote:"" };
+const stage = document.getElementById('stage');
+const btnNext = document.getElementById('btn-next');
+const btnBack = document.getElementById('btn-back');
+const photobar = document.getElementById('photobar');
+const progress = document.getElementById('progress');
+
+function totalSteps(){ return STEPS.length; }
+function stepDone(i){
+  const s = STEPS[i];
+  if(s.type==="photo") return !!state.photo;
+  if(s.type==="final") return false;
+  return s.groups.every(g => state.answers[g.key]);
+}
+function canNext(){
+  const s = STEPS[state.step];
+  if(s.type==="final") return false;
+  return stepDone(state.step);
+}
+function sliderTip(val){
+  const map = {
+    "Estreito":"deslize pra ESQUERDA (estreitar)", "Estreita":"deslize pra ESQUERDA (estreitar)",
+    "Largo":"deslize pra DIREITA (alargar)", "Larga":"deslize pra DIREITA (alargar)",
+    "Médio":"deixe no CENTRO", "Média":"deixe no CENTRO", "Normal":"deixe no CENTRO",
+    "Neutro":"deixe no CENTRO", "Neutra":"deixe no CENTRO", "Médias":"deixe no CENTRO", "Médios":"deixe no CENTRO"
+  };
+  return map[val] || "";
+}
+function stepIndexById(id){ return STEPS.findIndex(s=>s.id===id); }
+function setPhoto(dataUrl){
+  state.photo = dataUrl;
+  state.answers = {}; state.conf = {}; state.analyzed = false; state.analysisNote = "";
+  document.getElementById('pb-img').src = dataUrl;
+  render();
+}
+
+/* ============ RENDER ============ */
+function render(){
+  const s = STEPS[state.step];
+  progress.classList.toggle('on', state.step>0);
+  document.getElementById('pfill').style.width = Math.round((state.step)/(totalSteps()-1)*100)+"%";
+  document.getElementById('plbl').textContent = "Passo "+(state.step+1)+" de "+totalSteps()+" · "+(s.type==="final"?"Ficha final":s.title);
+  document.getElementById('ppct').textContent = Math.round((state.step)/(totalSteps()-1)*100)+"%";
+  photobar.classList.toggle('on', !!state.photo && s.type!=="photo");
+
+  btnBack.style.visibility = state.step===0 ? "hidden" : "visible";
+  btnBack.textContent = state.returnFinal && s.type!=="final" ? "← Ficha" : "← Voltar";
+  if(s.type==="final"){ btnNext.textContent="✓ Pronto"; btnNext.disabled=false; }
+  else if(state.returnFinal){ btnNext.textContent="Salvar e voltar à ficha →"; btnNext.disabled=!canNext(); }
+  else if(state.step===0){ btnNext.textContent = state.photo ? "Continuar manualmente →" : "Começar"; btnNext.disabled=!state.photo; }
+  else { btnNext.textContent = state.step===totalSteps()-2 ? "Gerar minha ficha →" : "Próximo →"; btnNext.disabled=!canNext(); }
+
+  if(s.type==="photo"){ renderPhoto(); return; }
+  if(s.type==="final"){ renderFinal(); return; }
+
+  let html = '<section class="card step"><h2>'+s.title+'</h2><p class="hint">'+s.hint+'</p>';
+  s.groups.forEach(g=>{
+    html += '<div class="group-title">'+g.label+'</div>';
+    if(g.type==="swatches"){
+      html += '<div class="grid">';
+      g.options.forEach(o=>{
+        html += '<button type="button" class="opt'+(state.answers[g.key]===o.v?' sel':'')+'" data-g="'+g.key+'" data-v="'+o.v+'">'
+          + '<span class="sw" style="background:'+o.sw+'"></span>'+o.v+(o.d?'<small>'+o.d+'</small>':'')+'</button>';
+      });
+      html += '</div>';
+    } else if(g.type==="seg"){
+      html += '<div class="seg">';
+      g.options.forEach(o=>{
+        html += '<button type="button" class="opt'+(state.answers[g.key]===o.v?' sel':'')+'" data-g="'+g.key+'" data-v="'+o.v+'">'+o.v+'</button>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="grid'+(g.options.length<=3?' one':'')+'">';
+      g.options.forEach(o=>{
+        const svg = o.svg ? '<svg width="60" height="66" viewBox="0 0 60 66" fill="none" stroke="#00e676" stroke-width="2.5">'+o.svg+'</svg>' : '';
+        html += '<button type="button" class="opt'+(state.answers[g.key]===o.v?' sel':'')+'" data-g="'+g.key+'" data-v="'+o.v+'">'
+          + svg + o.v + (o.d?'<small>'+o.d+'</small>':'') + '</button>';
+      });
+      html += '</div>';
+    }
+  });
+  html += '</section>';
+  stage.innerHTML = html;
+  stage.querySelectorAll('.opt').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      state.answers[el.dataset.g] = el.dataset.v;
+      // ajuste manual do usuário: o item deixa de ser "automático" e vira escolha dele
+      if(state.conf[el.dataset.g]) state.conf[el.dataset.g] = "manual";
+      render();
+    });
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderPhoto(){
+  let html = '<section class="card step"><h2>Sua foto</h2>'
+    + '<p class="hint">Foto <b>de frente</b>, com luz boa e sem filtro. Você pode <b>tirar na hora</b> com a câmera frontal ou <b>enviar da galeria</b> — depois a análise automática mede seu rosto e monta a ficha.</p>'
+    + '<div class="big-actions">'
+    + '<button class="btn btn-cam" id="btn-camera" type="button">📷 Tirar foto agora</button>'
+    + '<button class="btn btn-gal" id="btn-gallery" type="button">🖼️ Escolher da galeria</button>'
+    + '</div>'
+    + '<img id="preview" alt="Sua foto enviada">';
+  if(state.photo){
+    html += '<div class="big-actions" style="margin-top:12px">'
+      + '<button class="btn primary" id="btn-auto" type="button" style="flex:none">✨ Analisar meu rosto automaticamente</button>'
+      + '<button class="btn line" id="btn-manual" type="button" style="flex:none">✋ Fazer o passo a passo manual</button>'
+      + '</div>';
+  }
+  if(state.analysisNote){
+    html += '<div class="failbox">'+state.analysisNote+'</div>';
+  }
+  html += '<ul class="tips"><li>Frente, olhando pra câmera, expressão neutra.</li>'
+    + '<li>Sem óculos de sol, boné ou filtro de beleza.</li>'
+    + '<li>Se der, prenda o cabelo pra trás numa segunda foto — ajuda nos passos de testa e orelhas.</li></ul>'
+    + '</section>';
+  stage.innerHTML = html;
+  const prev = document.getElementById('preview');
+  if(state.photo){ prev.src = state.photo; prev.style.display='block'; }
+  document.getElementById('btn-camera').addEventListener('click', openCamera);
+  document.getElementById('btn-gallery').addEventListener('click', ()=> document.getElementById('file-gallery').click());
+  if(state.photo){
+    document.getElementById('btn-auto').addEventListener('click', analyze);
+    document.getElementById('btn-manual').addEventListener('click', ()=>{ state.step = 1; render(); });
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============ FICHA ============ */
+// Itens da ficha: título, texto do valor, chaves de resposta que compõem o item e o passo onde se ajusta.
+function fichaItems(){
+  const a = state.answers;
+  let nariz = "largura " + (a.narizLargura||"—");
+  const tipN = sliderTip(a.narizLargura); if(tipN) nariz += " ("+tipN+")";
+  nariz += " · Projeção: " + (a.narizProjecao||"—") + " · Ponta: " + (a.narizPonta||"—");
+  return [
+    { n:1,  title:"CABEÇA BASE (Select Head)", value:"procure a cabeça de formato " + (a.cabeca||"—") + " · Testa (Forehead): " + (a.testa||"—"), keys:["cabeca","testa"], step:"cabeca" },
+    { n:2,  title:"PELE", value:(a.tom||"—") + " · Detalhe: " + (a.pele||"—") + " (Skin Tone / Complexion / Skin Surface)", keys:["tom","pele"], step:"pele" },
+    { n:3,  title:"CABELO", value:"cor " + (a.cabeloCor||"—") + " · Estilo: " + (a.cabeloEstilo||"—") + " — na grade numerada do Hair Style, ache o nº com essa descrição e anote aqui: ____", keys:["cabeloCor","cabeloEstilo"], step:"cabelocor" },
+    { n:4,  title:"SOBRANCELHAS (Brows)", value:(a.sobrancelha||"—") + " · Cor: " + (a.sobrancelhaCor||"—"), keys:["sobrancelha","sobrancelhaCor"], step:"sobrancelha" },
+    { n:5,  title:"OLHOS", value:"cor " + (a.olhoCor||"—") + " · Formato: " + (a.olhoFormato||"—") + " · Espaçamento: " + (a.olhoEspacamento||"—"), keys:["olhoCor","olhoFormato","olhoEspacamento"], step:"olhos" },
+    { n:6,  title:"NARIZ (Nose)", value:nariz, keys:["narizLargura","narizProjecao","narizPonta"], step:"nariz" },
+    { n:7,  title:"BOCA (Mouth)", value:"largura " + (a.bocaLargura||"—") + " · Lábios: " + (a.labios||"—") + " · Dentes (Teeth): " + (a.dentes||"—"), keys:["bocaLargura","labios","dentes"], step:"boca" },
+    { n:8,  title:"BOCHECHAS (Cheeks)", value:(a.bochechas||"—") + " · Volume: " + (a.bochechaCheia||"—"), keys:["bochechas","bochechaCheia"], step:"bochechas" },
+    { n:9,  title:"QUEIXO (Chin)", value:(a.queixo||"—") + " · Formato: " + (a.queixoFormato||"—"), keys:["queixo","queixoFormato"], step:"queixo" },
+    { n:10, title:"MANDÍBULA (Jaw)", value:(a.mandibula||"—"), keys:["mandibula"], step:"queixo" },
+    { n:11, title:"ORELHAS (Ears)", value:"tamanho " + (a.orelhaTamanho||"—") + " · Posição: " + (a.orelhaPosicao||"—"), keys:["orelhaTamanho","orelhaPosicao"], step:"orelhas" },
+    { n:12, title:"BARBA (Facial Hair)", value:(a.barba||"—") + " — na grade numerada, ache o nº com essa descrição e anote aqui: ____", keys:["barba"], step:"barba" },
+    { n:13, title:"PESCOÇO (Neck)", value:(a.pescoco||"—"), keys:["pescoco"], step:"pescoco" }
+  ];
+}
+// Selo do item: "auto" só se TODAS as chaves foram preenchidas pela análise com confiança alta.
+// "check" se algo foi sugestão fraca, ficou vazio ou veio do motor reserva. Sem análise, sem selo.
+function itemBadge(item){
+  if(!state.analyzed) return "";
+  const ok = item.keys.every(k => state.answers[k] && state.conf[k]==="auto");
+  return ok ? "auto" : "check";
+}
+function fichaText(){
+  const L = [];
+  L.push("⚽ MEU BONECO — EA FC 26 (Pro Clubs / Carreira)");
+  L.push("Ficha gerada pelo app Monte Seu Boneco" + (state.analyzed ? " (análise automática no aparelho)" : ""));
+  L.push("");
+  fichaItems().forEach(it=>{
+    let line = it.n + ". " + it.title + ": " + it.value;
+    const b = itemBadge(it);
+    if(b==="auto") line += " [✔ automático]";
+    else if(b==="check") line += " [⚠ confira na sua foto]";
+    L.push(line);
+  });
+  L.push("");
+  L.push("⚠ É a aproximação máxima com as opções do jogo — não é scan 3D. Itens com [⚠ confira] são sugestões da análise ou medidas que foto de frente não mostra (perfil, dentes, orelhas): ajuste olhando sua foto.");
+  return L.join("\n");
+}
+
+function renderFinal(){
+  const txt = fichaText();
+  const items = fichaItems();
+  let html = '<section class="card step"><h2>Sua ficha de configuração 🎉</h2>'
+    + '<p class="hint">Abra o criador do FC 26 (Pro Clubs ou Carreira), deixe esta ficha do lado e aplique item por item, na ordem. <b>Toque num item pra ajustar</b> qualquer medida.'
+    + (state.analyzed ? ' Itens com selo <span class="pill auto">✔ automático</span> foram medidos da sua foto; os com <span class="pill check">⚠ confira</span> são sugestões ou medidas que a foto de frente não mostra — confira antes de aplicar.' : '')
+    + '</p><div id="fitems">';
+  items.forEach(it=>{
+    const b = itemBadge(it);
+    const pill = b==="auto" ? '<span class="pill auto">✔ automático</span>'
+               : b==="check" ? '<span class="pill check">⚠ confira</span>' : '';
+    html += '<button type="button" class="fitem" data-step="'+it.step+'">'
+      + '<span class="n">'+it.n+'.</span>'
+      + '<span class="v"><b>'+it.title+'</b><small>'+it.value.replace(/</g,"&lt;")+'</small></span>'
+      + pill + '<span class="go">›</span></button>';
+  });
+  html += '</div>'
+    + '<div class="stack">'
+    + '<button class="btn primary" id="btn-copy" type="button" style="flex:none">📋 Copiar a ficha</button>'
+    + '<button class="btn wa" id="btn-wa" type="button" style="flex:none">💬 Compartilhar no WhatsApp</button>'
+    + '<button class="btn line" id="btn-showtext" type="button" style="flex:none">📄 Ver a ficha em texto</button>'
+    + '<div class="ficha hidden" id="ficha">'+txt.replace(/</g,"&lt;")+'</div>'
+    + '<button class="btn line" id="btn-restart" type="button" style="flex:none">🔄 Começar de novo</button>'
+    + '</div>'
+    + '<div class="warn"><b>Seja honesto consigo mesmo 😉:</b> o resultado é a aproximação máxima que as opções do jogo permitem — presets e sliders têm limite. Se no jogo ficar 90% parecido, você venceu.</div>'
+    + '</section>';
+  stage.innerHTML = html;
+  stage.querySelectorAll('.fitem').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      state.returnFinal = true;
+      state.step = stepIndexById(el.dataset.step);
+      render();
+    });
+  });
+  document.getElementById('btn-copy').addEventListener('click', async ()=>{
+    const b = document.getElementById('btn-copy');
+    try{ await navigator.clipboard.writeText(txt); b.textContent = "✅ Ficha copiada!"; }
+    catch(e){
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+      ta.select(); try{ document.execCommand('copy'); b.textContent = "✅ Ficha copiada!"; }catch(_){ b.textContent = "Selecione a ficha e copie manualmente"; }
+      ta.remove();
+    }
+    setTimeout(()=>{ b.textContent = "📋 Copiar a ficha"; }, 2500);
+  });
+  document.getElementById('btn-wa').addEventListener('click', ()=>{
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+  });
+  document.getElementById('btn-showtext').addEventListener('click', ()=>{
+    document.getElementById('ficha').classList.toggle('hidden');
+  });
+  document.getElementById('btn-restart').addEventListener('click', ()=>{ state.answers = {}; state.conf = {}; state.analyzed = false; state.returnFinal = false; state.step = 0; render(); });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============ CÂMERA ============
+   Estratégia (o que funciona melhor em iPhone/Safari e Android/Chrome):
+   1º) getUserMedia com preview ao vivo e guia oval — funciona no Safari iOS 11+ e no
+       Chrome Android, MAS exige contexto seguro (HTTPS ou localhost). Em arquivo local
+       (file://) ou navegador antigo, getUserMedia pode não existir/falhar.
+   2º) Fallback automático: input file com capture="user" — abre a câmera nativa do
+       aparelho direto no modo frontal, em qualquer navegador móvel, inclusive file://.
+   Nos dois caminhos a foto resultante entra no MESMO fluxo (setPhoto → análise). */
+let camStream = null;
+async function openCamera(){
+  const cam = document.getElementById('cam');
+  const video = document.getElementById('cam-video');
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    try{
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video:{ facingMode:"user", width:{ideal:1280}, height:{ideal:1280} }, audio:false
+      });
+      video.srcObject = camStream;
+      cam.classList.add('on');
+      return;
+    }catch(e){ /* sem permissão ou sem contexto seguro: cai pro capture */ }
+  }
+  document.getElementById('file-camera').click();
+}
+function closeCamera(){
+  document.getElementById('cam').classList.remove('on');
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream = null; }
+}
+document.getElementById('cam-cancel').addEventListener('click', closeCamera);
+document.getElementById('cam-shot').addEventListener('click', ()=>{
+  const video = document.getElementById('cam-video');
+  const cv = document.getElementById('cam-canvas');
+  if(!video.videoWidth){ closeCamera(); return; }
+  cv.width = video.videoWidth; cv.height = video.videoHeight;
+  const cx = cv.getContext('2d');
+  // espelha de volta: o preview é espelhado (scaleX(-1)), a foto salva é a imagem real
+  cx.translate(cv.width, 0); cx.scale(-1, 1);
+  cx.drawImage(video, 0, 0);
+  const url = cv.toDataURL('image/jpeg', 0.92);
+  closeCamera();
+  setPhoto(url);
+});
+
+/* ============ ARQUIVOS (galeria e câmera nativa) ============ */
+function bindFileInput(id){
+  const el = document.getElementById(id);
+  el.addEventListener('change', ()=>{
+    const f = el.files && el.files[0];
+    el.value = "";
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=> setPhoto(r.result);
+    r.readAsDataURL(f);
+  });
+}
+bindFileInput('file-gallery');
+bindFileInput('file-camera');
+document.getElementById('pb-change').addEventListener('click', ()=>{ state.returnFinal = false; state.step = 0; render(); });
+btnNext.addEventListener('click', ()=>{
+  const s = STEPS[state.step];
+  if(s.type==="final") return;
+  if(state.returnFinal){ state.returnFinal = false; state.step = totalSteps()-1; render(); return; }
+  if(state.step < totalSteps()-1){ state.step++; render(); }
+});
+btnBack.addEventListener('click', ()=>{
+  if(state.returnFinal){ state.returnFinal = false; state.step = totalSteps()-1; render(); return; }
+  if(state.step>0){ state.step--; render(); }
+});
+
+/* =====================================================================
+   ANÁLISE AUTOMÁTICA (V2) — 100% no aparelho
+   Motor principal: MediaPipe Face Landmarker (tasks-vision via CDN,
+   modelo face_landmarker float16 — 478 landmarks com íris).
+   Motor reserva: face-api.js (68 landmarks) se o principal não carregar.
+   Se os dois falharem (sem internet pro CDN, rosto não detectado etc.),
+   o app avisa e cai pro fluxo manual da V1 — nada trava.
+   ===================================================================== */
+const MP_VERSION = "0.10.14";
+const MP_BUNDLE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/vision_bundle.mjs";
+const MP_WASM   = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/wasm";
+const MP_MODEL  = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+/* face-api: usamos o fork mantido @vladmandic/face-api (npm) porque os pesos do
+   repositório original ficam em Git LFS e o CDN não os serve (404 no .bin);
+   o pacote npm traz lib + modelos completos e a API é a mesma. */
+const FA_LIB    = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js";
+const FA_WEIGHTS= "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model";
+
+let mpLandmarker = null;      // cache do modelo MediaPipe
+let faReady = false;          // cache do face-api
+
+function anStep(n, mode){ // mode: doing | done
+  for(let i=1;i<=5;i++){
+    const li = document.getElementById('an-s'+i);
+    if(!li) continue;
+    if(i<n){ li.className = "done"; li.querySelector('.ic').textContent = "✔"; }
+    else if(i===n){ li.className = mode==="done" ? "done" : "doing"; li.querySelector('.ic').textContent = mode==="done" ? "✔" : "⏳"; }
+    else { li.className = ""; li.querySelector('.ic').textContent = "•"; }
+  }
+  document.getElementById('an-fill').style.width = Math.round((n-1)/5*100 + (mode==="done"?20:8)) + "%";
+}
+function anStatus(t){ document.getElementById('an-status').textContent = t; }
+function showAnalyzer(on){
+  document.getElementById('analyzer').classList.toggle('on', on);
+  if(on){ anStep(1); anStatus("Preparando a análise. Sua foto continua só neste aparelho."); }
+}
+function loadImage(src){
+  return new Promise((res, rej)=>{
+    const img = new Image();
+    img.onload = ()=> res(img);
+    img.onerror = rej;
+    img.src = src;
+  });
+}
+function withTimeout(promise, ms, label){
+  return Promise.race([ promise, new Promise((_,rej)=> setTimeout(()=> rej(new Error("timeout:"+label)), ms)) ]);
+}
+
+/* ---------- MediaPipe ---------- */
+async function loadMediaPipe(){
+  if(mpLandmarker) return mpLandmarker;
+  const vision = await withTimeout(import(MP_BUNDLE), 45000, "bundle");
+  const fileset = await vision.FilesetResolver.forVisionTasks(MP_WASM);
+  const opts = (delegate)=>({
+    baseOptions:{ modelAssetPath: MP_MODEL, delegate },
+    runningMode:"IMAGE", numFaces:1,
+    outputFaceBlendshapes:false, outputFacialTransformationMatrixes:false
+  });
+  try{ mpLandmarker = await withTimeout(vision.FaceLandmarker.createFromOptions(fileset, opts("GPU")), 60000, "gpu"); }
+  catch(e){ mpLandmarker = await withTimeout(vision.FaceLandmarker.createFromOptions(fileset, opts("CPU")), 60000, "cpu"); }
+  return mpLandmarker;
+}
+
+/* ---------- face-api.js (reserva) ---------- */
+function loadScript(src){
+  return new Promise((res, rej)=>{
+    const sc = document.createElement('script');
+    sc.src = src; sc.onload = res; sc.onerror = rej;
+    document.head.appendChild(sc);
+  });
+}
+async function loadFaceApi(){
+  if(faReady) return window.faceapi;
+  if(!window.faceapi) await withTimeout(loadScript(FA_LIB), 45000, "faceapi-lib");
+  await withTimeout(window.faceapi.nets.tinyFaceDetector.loadFromUri(FA_WEIGHTS), 45000, "fa-det");
+  await withTimeout(window.faceapi.nets.faceLandmark68Net.loadFromUri(FA_WEIGHTS), 45000, "fa-lm");
+  faReady = true;
+  return window.faceapi;
+}
+
+/* ---------- Amostragem de pixels ----------
+   Desenha a foto num canvas (tamanho natural) e lê regiões pequenas.
+   A foto é local (dataURL), então o canvas nunca é bloqueado por CORS. */
+function makeSampler(img){
+  const cv = document.createElement('canvas');
+  cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+  const cx = cv.getContext('2d', { willReadFrequently:true });
+  cx.drawImage(img, 0, 0);
+  let data = null;
+  try{ data = cx.getImageData(0, 0, cv.width, cv.height); }catch(e){ data = null; }
+  // média de cor num quadradinho ao redor de (nx,ny) normalizados; r = raio em px
+  function patch(nx, ny, r){
+    if(!data) return null;
+    const px = Math.round(nx * cv.width), py = Math.round(ny * cv.height);
+    let R=0,G=0,B=0,n=0, lum=0, lum2=0;
+    for(let y=Math.max(0,py-r); y<Math.min(cv.height,py+r); y++){
+      for(let x=Math.max(0,px-r); x<Math.min(cv.width,px+r); x++){
+        const i = (y*cv.width + x) * 4;
+        const r8=data.data[i], g8=data.data[i+1], b8=data.data[i+2];
+        R+=r8; G+=g8; B+=b8; n++;
+        const L = 0.2126*r8 + 0.7152*g8 + 0.0722*b8;
+        lum+=L; lum2+=L*L;
+      }
+    }
+    if(!n) return null;
+    const meanLum = lum/n;
+    return { r:R/n, g:G/n, b:B/n, lum:meanLum, std:Math.sqrt(Math.max(0, lum2/n - meanLum*meanLum)) };
+  }
+  return { patch, w: cv.width, h: cv.height };
+}
+function hexRgb(hex){
+  return { r:parseInt(hex.slice(1,3),16), g:parseInt(hex.slice(3,5),16), b:parseInt(hex.slice(5,7),16) };
+}
+function colorDist(a, b){ // distância ponderada (olho humano é mais sensível ao verde)
+  const dr=a.r-b.r, dg=a.g-b.g, db=a.b-b.b;
+  return Math.sqrt(0.30*dr*dr + 0.59*dg*dg + 0.11*db*db);
+}
+
+/* ---------- Métricas comuns ----------
+   Os dois motores viram o MESMO objeto de métricas (distâncias em espaço
+   corrigido pelo aspecto da foto: x multiplicado por largura/altura, pra
+   distância horizontal e vertical serem comparáveis). Campo null = o motor
+   não mede isso → o item fica vazio com selo "confira". */
+function computeAnswers(m, S){
+  const A = {}, C = {}; // respostas e confiança: "auto" | "confira"
+  const set = (k, v, conf)=>{ if(v){ A[k]=v; C[k]=conf; } };
+
+  /* Formato da cabeça — combina razão altura/largura com mandíbula x testa:
+     - razão A/L >= 1,42 → Longo/Retangular
+     - mandíbula >= 90% da largura do rosto E testa >= 88% → Quadrado
+     - mandíbula/testa >= 1,06 → Triangular (mandíbula domina)
+     - mandíbula/testa <= 0,80 → Coração (testa domina, queixo fino)
+     - razão A/L <= 1,24 → Redondo
+     - senão → Oval */
+  if(m.faceW && m.faceH){
+    const rHL = m.faceH / m.faceW;
+    const jawRel = m.jawW ? m.jawW / m.faceW : null;
+    const fhRel = (m.foreheadW && m.faceW) ? m.foreheadW / m.faceW : null;
+    let shape = "Oval";
+    if(rHL >= 1.42) shape = "Longo / Retangular";
+    else if(jawRel !== null && jawRel >= 0.90 && fhRel !== null && fhRel >= 0.88) shape = "Quadrado";
+    else if(fhRel && jawRel !== null && (jawRel / (m.foreheadW/m.faceW)) >= 1.06 && m.foreheadW) shape = "Triangular";
+    else if(m.foreheadW && jawRel !== null && (m.jawW / m.foreheadW) <= 0.80) shape = "Coração";
+    else if(rHL <= 1.24) shape = "Redondo";
+    set("cabeca", shape, m.estimated ? "confira" : "auto");
+  }
+  /* Testa (Forehead): altura da testa / altura do rosto.
+     < 0,30 Baixa · 0,30–0,37 Média · > 0,37 Alta (a testa é ~1/3 do rosto) */
+  if(m.foreheadH && m.faceH){
+    const r = m.foreheadH / m.faceH;
+    set("testa", r < 0.30 ? "Baixa" : r <= 0.37 ? "Média" : "Alta", "auto");
+  }
+  /* Mandíbula (Jaw): largura da mandíbula / largura do rosto.
+     < 0,80 Estreita/fina · 0,80–0,89 Média · >= 0,90 Larga e marcada */
+  if(m.jawW && m.faceW){
+    const r = m.jawW / m.faceW;
+    set("mandibula", r < 0.80 ? "Estreita/fina" : r < 0.90 ? "Média" : "Larga e marcada", "auto");
+  }
+  /* Nariz (Nose) — largura: largura das asas do nariz / largura do rosto.
+     < 0,205 Estreito · 0,205–0,265 Médio · > 0,265 Largo.
+     Projeção e ponta NÃO se medem em foto de frente (pedem perfil) → confira. */
+  if(m.noseW && m.faceW){
+    const r = m.noseW / m.faceW;
+    set("narizLargura", r < 0.205 ? "Estreito" : r <= 0.265 ? "Médio" : "Largo", "auto");
+  }
+  /* Olhos — espaçamento: distância entre os cantos internos / largura média do olho.
+     < 0,85 Juntos · 0,85–1,25 Proporcionais (o clássico "um olho de distância") · > 1,25 Afastados */
+  if(m.innerEye && m.eyeW){
+    const r = m.innerEye / m.eyeW;
+    set("olhoEspacamento", r < 0.85 ? "Juntos" : r <= 1.25 ? "Proporcionais" : "Afastados", "auto");
+  }
+  /* Olhos — formato: altura/largura do olho.
+     > 0,33 Arredondados · 0,23–0,33 Amendoados · < 0,23 Pequenos/fechados */
+  if(m.eyeH && m.eyeW){
+    const r = m.eyeH / m.eyeW;
+    set("olhoFormato", r > 0.33 ? "Arredondados" : r >= 0.23 ? "Amendoados" : "Pequenos/fechados", "auto");
+  }
+  /* Boca — largura: largura da boca / largura do rosto.
+     < 0,36 Estreita · 0,36–0,45 Média · > 0,45 Larga */
+  if(m.mouthW && m.faceW){
+    const r = m.mouthW / m.faceW;
+    set("bocaLargura", r < 0.36 ? "Estreita" : r <= 0.45 ? "Média" : "Larga", "auto");
+  }
+  /* Lábios: altura total dos lábios / largura da boca.
+     < 0,16 Finos · 0,16–0,26 Médios · > 0,26 Cheios */
+  if(m.lipH && m.mouthW){
+    const r = m.lipH / m.mouthW;
+    set("labios", r < 0.16 ? "Finos" : r <= 0.26 ? "Médios" : "Cheios", "auto");
+  }
+  /* Bochechas — maçãs: largura nas maçãs / largura nas têmporas.
+     >= 0,98 Marcadas e altas · 0,92–0,98 Normais · < 0,92 Discretas/fundas.
+     Medida fraca em foto 2D → selo confira. */
+  if(m.cheekboneW && m.templeW){
+    const r = m.cheekboneW / m.templeW;
+    set("bochechas", r >= 0.98 ? "Marcadas e altas" : r >= 0.92 ? "Normais" : "Discretas/fundas", "confira");
+  }
+  /* Bochechas — volume: largura do rosto nas bochechas / largura da mandíbula.
+     >= 1,28 Cheias · 1,12–1,28 Médias · < 1,12 Magras */
+  if(m.faceW && m.jawW){
+    const r = m.faceW / m.jawW;
+    set("bochechaCheia", r >= 1.28 ? "Cheias" : r >= 1.12 ? "Médias" : "Magras", "auto");
+  }
+  /* Queixo — formato: largura do queixo / largura da mandíbula.
+     >= 0,52 Quadrado · < 0,52 Arredondado. Covinha não é detectável → medida
+     aproximada, selo confira. Projeção do queixo pede perfil → fica vazio. */
+  if(m.chinW && m.jawW){
+    const r = m.chinW / m.jawW;
+    set("queixoFormato", r >= 0.52 ? "Quadrado" : "Arredondado", "confira");
+  }
+  /* Sobrancelhas — espessura média das sobrancelhas / largura do rosto.
+     >= 0,030 Grossas e marcadas · <= 0,018 Finas · meio → Retas e médias.
+     Arco/desenho não sai da espessura → selo confira. */
+  if(m.browThick && m.faceW){
+    const r = m.browThick / m.faceW;
+    set("sobrancelha", r >= 0.030 ? "Grossas e marcadas" : r <= 0.018 ? "Finas" : "Retas e médias", "confira");
+  }
+
+  /* ===== Amostragem de cores (canvas) ===== */
+  if(S){
+    // Tom de pele: média das duas bochechas → tom mais próximo da escala do app
+    if(m.cheekR && m.cheekL){
+      const p1 = S.patch(m.cheekR.x, m.cheekR.y, Math.max(3, Math.round(S.w*0.012)));
+      const p2 = S.patch(m.cheekL.x, m.cheekL.y, Math.max(3, Math.round(S.w*0.012)));
+      if(p1 && p2){
+        const avg = { r:(p1.r+p2.r)/2, g:(p1.g+p2.g)/2, b:(p1.b+p2.b)/2 };
+        let best = 0, bestD = 1e9;
+        SKIN_TONES.forEach((hex, i)=>{ const d = colorDist(avg, hexRgb(hex)); if(d < bestD){ bestD = d; best = i; } });
+        set("tom", "Tom " + (best+1) + " de 6", "auto");
+        m._skin = avg;
+      }
+    }
+    // Cor dos olhos: amostra da íris (só MediaPipe tem landmark de íris).
+    // Classificação por luminância/saturação/matiz da cor média amostrada.
+    if(m.irisR){
+      const iris = S.patch(m.irisR.x, m.irisR.y, Math.max(2, Math.round(S.w*0.006)));
+      if(iris){
+        const { r, g, b } = iris, L = iris.lum, sat = Math.max(r,g,b) - Math.min(r,g,b);
+        let eye = null;
+        if(L < 45) eye = "Castanho escuro (Brown)";
+        else if(sat < 16 && L >= 60 && L <= 150) eye = "Cinza";
+        else if(b > r && b >= g) eye = L > 115 ? "Azul claro (Light Blue)" : "Azul";
+        else if(g > r && g >= b) eye = "Verde";
+        else if(r >= g && g >= b) eye = L < 95 ? "Castanho (Brown)" : L <= 135 ? "Castanho claro (Light Brown)" : "Mel / avelã";
+        if(eye) set("olhoCor", eye, "auto");
+      }
+    }
+    // Cor do cabelo: amostra da faixa logo acima da testa. Guardas: se a cor
+    // amostrada for parecida com a pele (careca/testa) ou variar demais
+    // (fundo da foto), não chuta — fica vazio com selo confira.
+    if(m.hairPt && m._skin){
+      const hp = S.patch(m.hairPt.x, m.hairPt.y, Math.max(3, Math.round(S.w*0.02)));
+      if(hp && hp.std < 42 && colorDist(hp, m._skin) > 26){
+        let best = null, bestD = 1e9;
+        HAIR_COLORS.forEach(o=>{ const d = colorDist(hp, hexRgb(o.sw)); if(d < bestD){ bestD = d; best = o.v; } });
+        if(best) set("cabeloCor", best, "confira");
+      }
+    }
+    // Cor da sobrancelha vs cabelo: compara a luminância da sobrancelha com a do cabelo
+    if(m.browPt && A.cabeloCor && m.hairPt){
+      const bp = S.patch(m.browPt.x, m.browPt.y, Math.max(2, Math.round(S.w*0.008)));
+      const hp = S.patch(m.hairPt.x, m.hairPt.y, Math.max(3, Math.round(S.w*0.02)));
+      if(bp && hp){
+        const diff = bp.lum - hp.lum;
+        set("sobrancelhaCor", diff > 14 ? "Mais clara que o cabelo" : diff < -14 ? "Mais escura que o cabelo" : "Igual ao cabelo", "confira");
+      }
+    }
+    /* Barba — SUGESTÃO de presença, nunca o estilo: compara a região do
+       queixo/abaixo da boca com a bochecha. Queixo bem mais escuro que a
+       bochecha (Δ luminância > 14) sugere pelo facial; diferença maior
+       (> 30) sugere barba mais fechada. Sombra de foto confunde → o selo
+       é SEMPRE "confira". */
+    if(m.chinPt && m.cheekR){
+      const chin = S.patch(m.chinPt.x, m.chinPt.y, Math.max(3, Math.round(S.w*0.014)));
+      const cheek = S.patch(m.cheekR.x, m.cheekR.y, Math.max(3, Math.round(S.w*0.012)));
+      if(chin && cheek){
+        const diff = cheek.lum - chin.lum;
+        set("barba", diff > 30 ? "Barba curta e desenhada" : diff > 14 ? "Barba por fazer" : "Sem barba", "confira");
+      }
+    }
+  }
+  /* NÃO medidos em foto de frente (ficam vazios, selo confira na ficha):
+     narizProjecao e queixo (pedem perfil), narizPonta (ângulo sutil),
+     dentes (boca fechada), pele/detalhe (sardas são ambíguas em foto),
+     orelhas (cobertas/fora do recorte do rosto), pescoco (fora da malha
+     facial) e cabeloEstilo (a grade do jogo é numerada; estilo é escolha
+     visual guiada, nunca chute da IA). */
+  return { answers:A, conf:C };
+}
+
+/* ---------- Adaptador MediaPipe (478 landmarks) ----------
+   Índices da malha facial padrão (referência: MediaPipe Face Mesh):
+   10 topo da testa · 152 queixo · 234/454 laterais das bochechas ·
+   127/356 têmporas · 116/345 maçãs · 109/338 laterais da testa ·
+   136/365 ângulos da mandíbula · 49/279 asas do nariz · 61/291 cantos
+   da boca · 0/17 lábios (topo/embaixo) · olhos: 33-133 e 362-263 ·
+   cantos internos 133/362 · íris: centros 468/473 · sobrancelhas:
+   pares superior/inferior (70,55) (105,52) (107,46) e (300,285)
+   (334,282) (336,276) · amostras: bochechas 50/280 · queixo 200 ·
+   sobrancelha 105 · cabelo: ponto acima do landmark 10. */
+function metricsFromMediaPipe(lm, img){
+  const asp = img.naturalWidth / img.naturalHeight;
+  const X = i => lm[i].x * asp, Y = i => lm[i].y;
+  const D = (a,b)=> Math.hypot(X(a)-X(b), Y(a)-Y(b));
+  const browPairs = [[70,55],[105,52],[107,46],[300,285],[334,282],[336,276]];
+  let browT = 0; browPairs.forEach(p=>{ browT += D(p[0], p[1]); }); browT /= browPairs.length;
+  const eyeW = (D(33,133) + D(362,263)) / 2;
+  const eyeH = (D(159,145) + D(386,374)) / 2;
+  const faceH = D(10,152);
+  const hairPt = (lm[10].y - 0.10 * (lm[152].y - lm[10].y)) > 0.01
+    ? { x: lm[151].x, y: lm[10].y - 0.10 * (lm[152].y - lm[10].y) } : null;
+  return {
+    faceW: D(234,454), faceH,
+    foreheadW: D(109,338), foreheadH: Math.abs((Y(105)+Y(334))/2 - Y(10)),
+    templeW: D(127,356), cheekboneW: D(116,345),
+    jawW: D(136,365), noseW: D(49,279),
+    mouthW: D(61,291), lipH: D(0,17),
+    eyeW, eyeH, innerEye: D(133,362),
+    chinW: D(148,377), browThick: browT,
+    cheekR:{x:lm[50].x, y:lm[50].y}, cheekL:{x:lm[280].x, y:lm[280].y},
+    irisR: lm.length > 473 ? {x:lm[468].x, y:lm[468].y} : null,
+    chinPt:{x:lm[200].x, y:lm[200].y},
+    browPt:{x:lm[105].x, y:lm[105].y},
+    hairPt, estimated:false
+  };
+}
+
+/* ---------- Adaptador face-api.js (68 landmarks) ----------
+   Índices: mandíbula 0–16 (queixo=8) · sobrancelhas 17–26 · nariz 27–35
+   (asas 31/35) · olhos 36–47 · boca 48–67 (cantos 48/54, lábios 51/57).
+   Sem topo de testa e sem íris: testa e cor dos olhos ficam de fora, e a
+   altura do rosto é ESTIMADA (sobrancelha→queixo ÷ 0,70) — por isso o
+   formato da cabeça ganha selo "confira" neste motor. */
+function metricsFromFaceApi(pts, img){
+  const asp = img.naturalWidth / img.naturalHeight;
+  const P = i => ({ x: pts[i].x / img.naturalWidth * asp, y: pts[i].y / img.naturalHeight });
+  const N = i => ({ x: pts[i].x / img.naturalWidth, y: pts[i].y / img.naturalHeight });
+  const D = (a,b)=>{ const A=P(a), B=P(b); return Math.hypot(A.x-B.x, A.y-B.y); };
+  const browChin = Math.abs(P(8).y - (P(19).y + P(24).y)/2);
+  const eyeWR = D(36,39), eyeWL = D(42,45);
+  const eyeHR = (D(37,41) + D(38,40)) / 2, eyeHL = (D(43,47) + D(44,46)) / 2;
+  const mid = (a,b)=>{ const A=N(a), B=N(b); return { x:(A.x+B.x)/2, y:(A.y+B.y)/2 }; };
+  const tri = (a,b,c)=>{ const A=N(a), B=N(b), C=N(c); return { x:(A.x+B.x+C.x)/3, y:(A.y+B.y+C.y)/3 }; };
+  return {
+    faceW: D(0,16), faceH: browChin / 0.70,
+    foreheadW: null, foreheadH: null,
+    templeW: D(0,16), cheekboneW: D(1,15),
+    jawW: D(4,12), noseW: D(31,35),
+    mouthW: D(48,54), lipH: D(51,57),
+    eyeW: (eyeWR+eyeWL)/2, eyeH: (eyeHR+eyeHL)/2, innerEye: D(39,42),
+    chinW: D(6,10), browThick: null,
+    cheekR: tri(31,2,41), cheekL: tri(35,14,46),
+    irisR: null,
+    chinPt: mid(8,57),
+    browPt: null, hairPt: null, estimated:true
+  };
+}
+
+/* ---------- Fluxo da análise ---------- */
+async function analyze(){
+  if(!state.photo) return;
+  showAnalyzer(true);
+  let ok = false, usedFallback = false;
+  try{
+    const img = await loadImage(state.photo);
+    anStep(1, "doing"); anStatus("Baixando o modelo de IA (só na primeira vez)…");
+    let metrics = null;
+    try{
+      const lm = await loadMediaPipe();
+      anStep(1, "done"); anStep(2, "doing"); anStatus("Procurando seu rosto na foto…");
+      const res = lm.detect(img);
+      if(res && res.faceLandmarks && res.faceLandmarks.length){
+        metrics = metricsFromMediaPipe(res.faceLandmarks[0], img);
+      }
+    }catch(e){ metrics = null; }
+    if(!metrics){
+      // motor reserva: face-api.js (68 pontos)
+      usedFallback = true;
+      anStep(1, "done"); anStep(2, "doing"); anStatus("Usando o motor reserva de detecção…");
+      const fa = await loadFaceApi();
+      const det = await fa.detectSingleFace(img, new fa.TinyFaceDetectorOptions({ inputSize:416, scoreThreshold:0.4 })).withFaceLandmarks();
+      if(det && det.landmarks) metrics = metricsFromFaceApi(det.landmarks.positions, img);
+    }
+    if(!metrics) throw new Error("noface");
+    anStep(2, "done"); anStep(3, "doing"); anStatus("Medindo testa, mandíbula, nariz, boca e olhos…");
+    await new Promise(r=> setTimeout(r, 60)); // deixa a UI respirar
+    const sampler = makeSampler(img);
+    const out = computeAnswers(metrics, sampler);
+    anStep(3, "done"); anStep(4, "doing"); anStatus("Amostrando tom de pele, olhos e cabelo…");
+    await new Promise(r=> setTimeout(r, 60));
+    anStep(4, "done"); anStep(5, "doing"); anStatus("Montando sua ficha…");
+    state.answers = Object.assign({}, state.answers, out.answers);
+    state.conf = Object.assign({}, state.conf, out.conf);
+    state.analyzed = true;
+    await new Promise(r=> setTimeout(r, 350));
+    anStep(5, "done");
+    ok = true;
+  }catch(e){
+    ok = false;
+  }
+  showAnalyzer(false);
+  if(ok){
+    state.returnFinal = false;
+    state.step = totalSteps()-1;
+    state.analysisNote = "";
+    render();
+  }else{
+    // Fallback gracioso: avisa e cai pro fluxo manual da V1, sem travar.
+    state.analysisNote = "<b>⚠ A análise automática não rolou desta vez.</b> Pode ser falta de internet pra baixar o modelo de IA, ou o rosto não foi detectado nesta foto (tente uma foto de frente, com luz boa e sem óculos/boné). Sem problema: toque em <b>“Fazer o passo a passo manual”</b> ou em “Continuar manualmente” e monte sua ficha comparando com a foto, como antes.";
+    render();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
