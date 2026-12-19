@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Monte Seu Boneco — EA FC 26</title>
+<title>Monte Seu Boneco — EA FC 26 e FC 27</title>
 <meta name="description" content="Coloque sua foto e receba a ficha completa pra montar seu boneco no criador do EA FC 26, o mais parecido possível com você.">
 <style>
   :root{
@@ -196,7 +196,7 @@
 <div class="wrap">
 
   <header class="hero">
-    <span class="badge" id="hero-badge">EA FC 26 · Pro Clubs &amp; Carreira</span>
+    <span class="badge" id="hero-badge">EA FC 26 · Clubes e Carreira</span>
     <h1>Monte seu boneco<br><span class="v">igual a você</span></h1>
     <p class="sub" id="hero-sub">Tire uma foto ou envie da galeria: a <b>análise automática</b> mede seu rosto
     aqui no aparelho e já entrega a <b>ficha completa</b> pra aplicar no criador do FC 26.
@@ -211,7 +211,7 @@
   <div class="privacy">
     <div>🔒</div>
     <div><b>Sua foto não sai do seu aparelho.</b> A análise roda aqui no navegador — sem servidor,
-    sem login, sem upload da foto. Fechou a página, apagou tudo.</div>
+    sem entrar em conta, sem enviar a foto. Fechou a página, apagou tudo.</div>
   </div>
 
   <div id="photobar">
@@ -230,8 +230,8 @@
   <footer id="hero-footer">
     Feito por fãs, sem ligação com a EA. As opções seguem as categorias reais do criador
     do FC 26; onde o jogo usa grade numerada (cabelo/barba), a ficha traz a descrição
-    visual pra você achar o número na sua tela. A análise automática usa IA de landmarks
-    faciais (MediaPipe) baixada uma única vez — precisa de internet só pra isso, nunca pra foto.
+    visual pra você achar o número na sua tela. A análise automática usa IA de pontos do rosto
+    (MediaPipe) baixada uma única vez — precisa de internet só pra isso, nunca pra foto.
   </footer>
 </div>
 
@@ -308,37 +308,37 @@ const HEAD_SHAPES = [
 ];
 const SKIN_TONES = ["#f6d7b8","#eec39a","#dfa06b","#c07f45","#8f5a2b","#5f3a1c"];
 const HAIR_COLORS = [
-  {v:"Preto", sw:"#151312"}, {v:"Preto Quente (Warm Black)", sw:"#241a16"},
-  {v:"Castanho Escuro (Dark Brown)", sw:"#3a2417"}, {v:"Castanho Médio (Medium Brown)", sw:"#5d3d24"},
-  {v:"Loiro Sujo (Dirty Blonde)", sw:"#8a6f42"}, {v:"Loiro", sw:"#c9a45c"},
+  {v:"Preto", sw:"#151312"}, {v:"Preto quente", sw:"#241a16"},
+  {v:"Castanho escuro", sw:"#3a2417"}, {v:"Castanho médio", sw:"#5d3d24"},
+  {v:"Loiro escuro", sw:"#8a6f42"}, {v:"Loiro", sw:"#c9a45c"},
   {v:"Ruivo", sw:"#9c4a1f"}, {v:"Grisalho", sw:"#9a9a9a"}, {v:"Branco", sw:"#e8e8e8"}
 ];
 /* Arquétipos do Clubs FC 27: faixas de altura/peso medidas pela comunidade
    (guia PRO11, checado no jogo; a EA não publica a tabela) — pesquisa
    fc27-faces 2026-12-19, §2.4. Valem para Clubs; Player Career pode diferir. */
 const ARCHETYPES_FC27 = [
-  {v:"Shot Stopper",   hMin:179,hMax:197,wMin:80,wMax:100,h0:188,w0:90},
-  {v:"Sweeper Keeper", hMin:184,hMax:200,wMin:80,wMax:100,h0:192,w0:90},
-  {v:"Boss",           hMin:180,hMax:196,wMin:80,wMax:100,h0:188,w0:90},
+  {v:"Goleiro de reflexos",   hMin:179,hMax:197,wMin:80,wMax:100,h0:188,w0:90},
+  {v:"Goleiro líbero", hMin:184,hMax:200,wMin:80,wMax:100,h0:192,w0:90},
+  {v:"Chefe da zaga",           hMin:180,hMax:196,wMin:80,wMax:100,h0:188,w0:90},
   {v:"Progressor",     hMin:177,hMax:195,wMin:75,wMax:95, h0:186,w0:85},
-  {v:"Marauder",       hMin:168,hMax:188,wMin:65,wMax:85, h0:178,w0:75},
-  {v:"Disruptor",      hMin:168,hMax:188,wMin:65,wMax:85, h0:178,w0:75},
-  {v:"Recycler",       hMin:172,hMax:192,wMin:65,wMax:85, h0:182,w0:75},
+  {v:"Invasor",       hMin:168,hMax:188,wMin:65,wMax:85, h0:178,w0:75},
+  {v:"Destruidor",      hMin:168,hMax:188,wMin:65,wMax:85, h0:178,w0:75},
+  {v:"Reciclador",       hMin:172,hMax:192,wMin:65,wMax:85, h0:182,w0:75},
   {v:"Maestro",        hMin:162,hMax:188,wMin:65,wMax:85, h0:175,w0:75},
-  {v:"Creator",        hMin:162,hMax:188,wMin:65,wMax:85, h0:175,w0:75},
-  {v:"Spark",          hMin:162,hMax:188,wMin:60,wMax:80, h0:175,w0:70},
-  {v:"Magician",       hMin:162,hMax:188,wMin:60,wMax:80, h0:175,w0:70},
-  {v:"Finisher",       hMin:164,hMax:190,wMin:70,wMax:90, h0:177,w0:80},
-  {v:"Target",         hMin:177,hMax:195,wMin:80,wMax:100,h0:186,w0:90}
+  {v:"Criador",        hMin:162,hMax:188,wMin:65,wMax:85, h0:175,w0:75},
+  {v:"Faísca",          hMin:162,hMax:188,wMin:60,wMax:80, h0:175,w0:70},
+  {v:"Mágico",       hMin:162,hMax:188,wMin:60,wMax:80, h0:175,w0:70},
+  {v:"Finalizador",       hMin:164,hMax:190,wMin:70,wMax:90, h0:177,w0:80},
+  {v:"Pivô",         hMin:177,hMax:195,wMin:80,wMax:100,h0:186,w0:90}
 ];
 const STEPS = [
   { id:"foto", title:"1 · Sua foto", type:"photo" },
-  { id:"cabeca", title:"Formato da cabeça", hint:"No jogo: tela <b>Select Head</b> (cabeça base) + escultura <b>Head/Skull</b> e <b>Forehead</b> (testa). Olhe sua foto de frente: qual formato combina mais?",
+  { id:"cabeca", title:"Formato da cabeça", hint:"No jogo: tela de <b>escolher a cabeça</b> (cabeça base) + modelagem da <b>cabeça/crânio</b> e da <b>testa</b>. Olhe sua foto de frente: qual formato combina mais?",
     groups:[
       { key:"cabeca", label:"Cabeça base", type:"cards", options:HEAD_SHAPES.map(h=>({v:h.v,d:h.d,svg:h.svg})) },
-      { key:"testa", label:"Testa (Forehead)", type:"seg", options:[{v:"Baixa"},{v:"Média"},{v:"Alta"}]}
+      { key:"testa", label:"Testa", type:"seg", options:[{v:"Baixa"},{v:"Média"},{v:"Alta"}]}
     ] },
-  { id:"pele", title:"Pele", hint:"No jogo: <b>Skin Tone</b> (tom), <b>Complexion</b> (tez) e <b>Skin Surface</b> (superfície). Escolha o tom mais próximo da sua pele na foto — sem filtro e com luz natural, se der.",
+  { id:"pele", title:"Pele", hint:"No jogo: <b>tom de pele</b>, <b>tez</b> e <b>superfície da pele</b>. Escolha o tom mais próximo da sua pele na foto — sem filtro e com luz natural, se der.",
     groups:[
       { key:"tom", label:"Tom de pele", type:"swatches", options:SKIN_TONES.map((c,i)=>({v:"Tom "+(i+1)+" de 6", d:i===0?"Mais claro":i===5?"Mais escuro":"", sw:c})) },
       { key:"pele", label:"Detalhe da pele", type:"cards", options:[
@@ -348,24 +348,24 @@ const STEPS = [
         {v:"Com linhas/rugas leves", d:"Marcas de expressão"}
       ]}
     ]},
-  { id:"cabelocor", title:"Cabelo — cor", hint:"No jogo: <b>Hair Colour</b>. As cores confirmadas nos menus do FC 26 incluem Preto Quente (Warm Black), Castanho Escuro (Dark Brown), Castanho Médio (Medium Brown) e Loiro Sujo (Dirty Blonde).",
+  { id:"cabelocor", title:"Cabelo — cor", hint:"No jogo: <b>cor do cabelo</b>. Entre as cores confirmadas nos menus do FC 26 estão preto quente, castanho escuro, castanho médio e loiro escuro.",
     groups:[{ key:"cabeloCor", label:"Cor do cabelo", type:"swatches", options:HAIR_COLORS.concat([{v:"Careca / sem cabelo", sw:"#d9c1a3"}]) }]},
-  { id:"cabeloestilo", title:"Cabelo — estilo", hint:"No jogo: <b>Hair Style</b> é uma grade <b>numerada</b> (os números vão às centenas). A análise automática <b>sugere</b> o estilo mais próximo pelo comprimento e pela textura do cabelo na foto (selo “confira”) — se não bater com o seu corte, escolha aqui a descrição mais parecida; na ficha vai a descrição pra você achar o número na sua tela.",
+  { id:"cabeloestilo", title:"Cabelo — estilo", hint:"No jogo: o <b>estilo de cabelo</b> é uma grade <b>numerada</b> (os números vão às centenas). A análise automática <b>sugere</b> o estilo mais próximo pelo comprimento e pela textura do cabelo na foto (selo “confira”) — se não bater com o seu corte, escolha aqui a descrição mais parecida; na ficha vai a descrição pra você achar o número na sua tela.",
     groups:[{ key:"cabeloEstilo", label:"Estilo de cabelo", type:"cards", options:[
       {v:"Raspado / bem curto", d:"Quase careca, máquina baixa"},
       {v:"Curto liso", d:"Curto por igual, sem degradê marcado"},
-      {v:"Curto com degradê (fade)", d:"Laterais baixinhas, topo curto"},
-      {v:"Curto cacheado com degradê", d:"Cachos no topo, laterais no fade"},
+      {v:"Curto com degradê", d:"Laterais baixinhas, topo curto"},
+      {v:"Curto cacheado com degradê", d:"Cachos no topo, laterais em degradê"},
       {v:"Topete", d:"Topo alto jogado pra cima/trás"},
       {v:"Repartido de lado", d:"Risca lateral, clássico"},
       {v:"Médio, jogado pra trás", d:"Comprimento médio, penteado pra trás"},
       {v:"Cacheado médio", d:"Cachos soltos, volume natural"},
       {v:"Longo", d:"Passando da orelha ou preso"},
-      {v:"Tranças / dreads", d:"Tranças, twists ou dreads"},
+      {v:"Tranças / cachos torcidos", d:"Tranças ou cachos torcidos"},
       {v:"Moicano / espetado", d:"Topo espetado ou moicano"},
       {v:"Careca", d:"Sem cabelo"}
     ]}]},
-  { id:"sobrancelha", title:"Sobrancelhas", hint:"No jogo: escultura <b>Brows</b> + cor do pelo (a mesma tela do cabelo). Olhe a espessura e o desenho das suas.",
+  { id:"sobrancelha", title:"Sobrancelhas", hint:"No jogo: modelagem das <b>sobrancelhas</b> + cor do pelo (a mesma tela do cabelo). Olhe a espessura e o desenho das suas.",
     groups:[
       { key:"sobrancelha", label:"Formato e espessura", type:"cards", options:[
         {v:"Retas e médias", d:"Desenho reto, espessura normal"},
@@ -376,50 +376,50 @@ const STEPS = [
       ]},
       { key:"sobrancelhaCor", label:"Cor da sobrancelha", type:"seg", options:[{v:"Mais clara que o cabelo"},{v:"Igual ao cabelo"},{v:"Mais escura que o cabelo"}]}
     ]},
-  { id:"olhos", title:"Olhos", hint:"No jogo: <b>Eye Colour</b> (cores nomeadas, ex.: Brown, Light Brown, Light Blue) + escultura <b>Eyes</b> (formato e espaçamento).",
+  { id:"olhos", title:"Olhos", hint:"No jogo: <b>cor dos olhos</b> (cores com nome, ex.: castanho, castanho claro, azul claro) + modelagem dos <b>olhos</b> (formato e espaçamento).",
     groups:[
       { key:"olhoCor", label:"Cor dos olhos", type:"cards", options:[
-        {v:"Castanho escuro (Brown)", d:"Quase preto de longe"},
-        {v:"Castanho (Brown)", d:"Marrom evidente"},
-        {v:"Castanho claro (Light Brown)", d:"Marrom claro/mel escuro"},
+        {v:"Castanho escuro", d:"Quase preto de longe"},
+        {v:"Castanho", d:"Marrom evidente"},
+        {v:"Castanho claro", d:"Marrom claro/mel escuro"},
         {v:"Mel / avelã", d:"Mistura de marrom e verde"},
         {v:"Verde", d:"Verde evidente"},
-        {v:"Azul claro (Light Blue)", d:"Azul bem claro"},
+        {v:"Azul claro", d:"Azul bem claro"},
         {v:"Azul", d:"Azul mais fechado"},
         {v:"Cinza", d:"Cinzento"}
       ]},
       { key:"olhoFormato", label:"Formato dos olhos", type:"seg", options:[{v:"Arredondados"},{v:"Amendoados"},{v:"Pequenos/fechados"}]},
       { key:"olhoEspacamento", label:"Espaçamento dos olhos", type:"seg", options:[{v:"Juntos"},{v:"Proporcionais"},{v:"Afastados"}]}
     ]},
-  { id:"nariz", title:"Nariz", hint:"No jogo: escultura <b>Nose</b> (largura, projeção e ponta). A largura sai da foto de frente; <b>projeção e ponta pedem foto de perfil</b> — a análise marca pra você conferir.",
+  { id:"nariz", title:"Nariz", hint:"No jogo: modelagem do <b>nariz</b> (largura, projeção e ponta). A largura sai da foto de frente; <b>projeção e ponta pedem foto de perfil</b> — a análise marca pra você conferir.",
     groups:[
       { key:"narizLargura", label:"Largura do nariz", type:"seg", options:[{v:"Estreito"},{v:"Médio"},{v:"Largo"}]},
       { key:"narizProjecao", label:"Projeção (de perfil)", type:"seg", options:[{v:"Pouco pra frente"},{v:"Normal"},{v:"Bem projetado"}]},
       { key:"narizPonta", label:"Ponta do nariz", type:"seg", options:[{v:"Pra cima"},{v:"Neutra"},{v:"Pra baixo"}]}
     ]},
-  { id:"boca", title:"Boca e dentes", hint:"No jogo: escultura <b>Mouth</b> + preset de <b>Teeth</b> (dentes). Os dentes só aparecem sorrindo — a análise marca pra conferir.",
+  { id:"boca", title:"Boca e dentes", hint:"No jogo: modelagem da <b>boca</b> + modelo de <b>dentes</b> pronto. Os dentes só aparecem sorrindo — a análise marca pra conferir.",
     groups:[
       { key:"bocaLargura", label:"Largura da boca", type:"seg", options:[{v:"Estreita"},{v:"Média"},{v:"Larga"}]},
       { key:"labios", label:"Lábios", type:"seg", options:[{v:"Finos"},{v:"Médios"},{v:"Cheios"}]},
       { key:"dentes", label:"Dentes (ao sorrir)", type:"seg", options:[{v:"Retos e alinhados"},{v:"Com espaço/diastema"},{v:"Levemente tortos"}]}
     ]},
-  { id:"bochechas", title:"Bochechas", hint:"No jogo: escultura <b>Cheeks</b>. Repare nas maçãs do rosto e se as bochechas são cheias ou fundas.",
+  { id:"bochechas", title:"Bochechas", hint:"No jogo: modelagem das <b>bochechas</b>. Repare nas maçãs do rosto e se as bochechas são cheias ou fundas.",
     groups:[
       { key:"bochechas", label:"Bochechas / maçãs do rosto", type:"seg", options:[{v:"Discretas/fundas"},{v:"Normais"},{v:"Marcadas e altas"}]},
       { key:"bochechaCheia", label:"Volume das bochechas", type:"seg", options:[{v:"Magras"},{v:"Médias"},{v:"Cheias"}]}
     ]},
-  { id:"queixo", title:"Queixo e mandíbula", hint:"No jogo: escultura <b>Chin</b> (queixo) e <b>Jaw</b> (mandíbula). A projeção do queixo pede foto de perfil — a análise marca pra conferir.",
+  { id:"queixo", title:"Queixo e mandíbula", hint:"No jogo: modelagem do <b>queixo</b> e da <b>mandíbula</b>. A projeção do queixo pede foto de perfil — a análise marca pra conferir.",
     groups:[
       { key:"queixo", label:"Queixo (de perfil)", type:"seg", options:[{v:"Recuado"},{v:"Neutro"},{v:"Projetado pra frente"}]},
       { key:"queixoFormato", label:"Formato do queixo", type:"seg", options:[{v:"Arredondado"},{v:"Quadrado"},{v:"Com covinha"}]},
       { key:"mandibula", label:"Mandíbula", type:"seg", options:[{v:"Estreita/fina"},{v:"Média"},{v:"Larga e marcada"}]}
     ]},
-  { id:"orelhas", title:"Orelhas", hint:"No jogo: escultura <b>Ears</b> (tamanho e posição). Orelhas costumam ficar cobertas pelo cabelo na foto — a análise marca pra conferir.",
+  { id:"orelhas", title:"Orelhas", hint:"No jogo: modelagem das <b>orelhas</b> (tamanho e posição). Orelhas costumam ficar cobertas pelo cabelo na foto — a análise marca pra conferir.",
     groups:[
       { key:"orelhaTamanho", label:"Tamanho das orelhas", type:"seg", options:[{v:"Pequenas"},{v:"Médias"},{v:"Grandes"}]},
       { key:"orelhaPosicao", label:"Posição", type:"seg", options:[{v:"Coladas na cabeça"},{v:"Neutras"},{v:"Abertas (de abano)"}]}
     ]},
-  { id:"barba", title:"Barba e bigode", hint:"No jogo: <b>Facial Hair</b> é grade <b>numerada</b> (ex.: estilos de cavanhaque e barba têm número próprio). A análise só <b>sugere</b> a presença de barba (selo “confira”) — o estilo exato você escolhe aqui pela descrição. Cor do pelo facial: a mesma tela do cabelo.",
+  { id:"barba", title:"Barba e bigode", hint:"No jogo: a <b>barba</b> é grade <b>numerada</b> (ex.: estilos de cavanhaque e barba têm número próprio). A análise só <b>sugere</b> a presença de barba (selo “confira”) — o estilo exato você escolhe aqui pela descrição. Cor do pelo facial: a mesma tela do cabelo.",
     groups:[{ key:"barba", label:"Barba / bigode", type:"cards", options:[
       {v:"Sem barba", d:"Rosto limpo"},
       {v:"Barba por fazer", d:"Sombra de barba de 2–3 dias"},
@@ -429,7 +429,7 @@ const STEPS = [
       {v:"Barba média", d:"Cheia, comprimento médio"},
       {v:"Barba longa", d:"Comprida e cheia"}
     ]}]},
-  { id:"pescoco", title:"Pescoço", hint:"No jogo: etapa <b>Neck</b> (pescoço), na parte de pele/escultura. O pescoço não entra na medição do rosto — a análise marca pra conferir. Último ajuste!",
+  { id:"pescoco", title:"Pescoço", hint:"No jogo: etapa do <b>pescoço</b>, na parte de pele/modelagem. O pescoço não entra na medição do rosto — a análise marca pra conferir. Último ajuste!",
     groups:[{ key:"pescoco", label:"Pescoço", type:"seg", options:[{v:"Fino"},{v:"Médio"},{v:"Grosso"}]}]},
   { id:"ficha", title:"Sua ficha", type:"final" }
 ];
@@ -472,20 +472,20 @@ function updateGameUI(){
   document.title = "Monte Seu Boneco — EA " + gameLabel();
   const badge = document.getElementById('hero-badge');
   if(badge) badge.textContent = isFC27()
-    ? "EA FC 27 · The Grounds / Clubs / Carreira"
-    : "EA FC 26 · Pro Clubs & Carreira";
+    ? "EA FC 27 · Clubes e Carreira"
+    : "EA FC 26 · Clubes e Carreira";
   const sub = document.getElementById('hero-sub');
   if(sub) sub.innerHTML = isFC27()
-    ? 'Tire uma foto ou envie da galeria: a <b>análise automática</b> mede seu rosto aqui no aparelho e já entrega a <b>ficha completa</b> pra aplicar no criador do <b>FC 27</b> (menus Gear · Info · Head · Animations · Emotes).'
+    ? 'Tire uma foto ou envie da galeria: a <b>análise automática</b> mede seu rosto aqui no aparelho e já entrega a <b>ficha completa</b> pra aplicar no criador do <b>FC 27</b> (menus Equipamento · Informações · Cabeça · Animações · Comemorações).'
     : 'Tire uma foto ou envie da galeria: a <b>análise automática</b> mede seu rosto aqui no aparelho e já entrega a <b>ficha completa</b> pra aplicar no criador do <b>FC 26</b>. Se preferir, dá pra fazer o passo a passo manual também.';
   const note = document.getElementById('game-note');
   if(note) note.textContent = isFC27()
-    ? "Métricas do FC 27: Head → SCULPT + VISUAL AGE, arquétipo com altura/peso e aviso do Photofit. Pode trocar quando quiser — foto e respostas ficam."
-    : "Métricas do FC 26: sliders em 3 níveis (esquerda / centro / direita). Pode trocar quando quiser — foto e respostas ficam.";
+    ? "Métricas do FC 27: Cabeça → Modelar + Idade visual, arquétipo com altura/peso e aviso do escaneamento oficial de rosto. Pode trocar quando quiser — foto e respostas ficam."
+    : "Métricas do FC 26: barrinhas de ajuste em 3 níveis (esquerda / centro / direita). Pode trocar quando quiser — foto e respostas ficam.";
   const foot = document.getElementById('hero-footer');
   if(foot) foot.innerHTML = isFC27()
-    ? 'Feito por fãs, sem ligação com a EA. Métricas do FC 27 segundo a pesquisa de 19/12/2026: o que não foi confirmado entra marcado <b>A CONFIRMAR</b> na ficha. A foto nunca sai do aparelho; a análise usa IA de landmarks (MediaPipe) baixada uma única vez.'
-    : 'Feito por fãs, sem ligação com a EA. As opções seguem as categorias reais do criador do FC 26; onde o jogo usa grade numerada (cabelo/barba), a ficha traz a descrição visual pra você achar o número na sua tela. A análise automática usa IA de landmarks faciais (MediaPipe) baixada uma única vez — precisa de internet só pra isso, nunca pra foto.';
+    ? 'Feito por fãs, sem ligação com a EA. Métricas do FC 27 segundo a pesquisa de 19/12/2026: o que não foi confirmado entra marcado <b>A CONFIRMAR</b> na ficha. A foto nunca sai do aparelho; a análise usa IA de pontos do rosto (MediaPipe) baixada uma única vez.'
+    : 'Feito por fãs, sem ligação com a EA. As opções seguem as categorias reais do criador do FC 26; onde o jogo usa grade numerada (cabelo/barba), a ficha traz a descrição visual pra você achar o número na sua tela. A análise automática usa IA de pontos do rosto (MediaPipe) baixada uma única vez — precisa de internet só pra isso, nunca pra foto.';
 }
 function gameSelectorHTML(){
   return '<div class="gamebar" role="group" aria-label="Escolha as métricas do jogo">'
@@ -500,7 +500,7 @@ function bindGameSelector(){
 }
 function photofitHTML(){
   if(!isFC27()) return "";
-  return '<div class="photofit">📸 <b>Photofit (face scan do FC 27):</b> a EA confirmou em <b>09/12/2026</b> que ele vem numa atualização futura (roadmap: <b>Season 4</b>). '
+  return '<div class="photofit">📸 <b>Escaneamento oficial de rosto do FC 27:</b> a EA confirmou em <b>09/12/2026</b> que ele vem numa atualização futura (previsto para a <b>Temporada 4</b>). '
     + 'Na data da pesquisa ele <b>ainda não estava no jogo</b> — por isso esta ficha manual continua valendo. '
     + 'Data exata, método de captura, plataformas e modos: <b>A CONFIRMAR</b> (a EA não detalhou).</div>';
 }
@@ -522,7 +522,7 @@ function archetypeByName(name){
 function bodyValidation(){
   const a = archetypeByName(state.archetype);
   if(!a) return { status:"empty",
-    msg:"Opcional. Escolha o arquétipo pra validar altura e peso nas faixas do Clubs FC 27 (medidas pela comunidade; a EA não publica a tabela)." };
+    msg:"Opcional. Escolha o arquétipo pra validar altura e peso nas faixas dos Clubes do FC 27 (medidas pela comunidade; a EA não publica a tabela)." };
   const range = "Faixa do "+a.v+": altura "+a.hMin+"–"+a.hMax+" cm · peso "+a.wMin+"–"+a.wMax+" kg (corpo inicial relatado: "+a.h0+" cm · "+a.w0+" kg).";
   const h = parseFloat(String(state.heightCm).replace(",","."));
   const w = parseFloat(String(state.weightKg).replace(",","."));
@@ -541,7 +541,7 @@ function bodyCardHTML(){
     .concat(ARCHETYPES_FC27.map(a=>'<option value="'+a.v+'"'+(state.archetype===a.v?' selected':'')+'>'+a.v+' · '+a.hMin+'–'+a.hMax+' cm · '+a.wMin+'–'+a.wMax+' kg</option>'))
     .join("");
   const v = bodyValidation();
-  return '<div class="bodycard"><div class="bt">🧍 Arquétipo + altura/peso (Clubs FC 27)</div>'
+  return '<div class="bodycard"><div class="bt">🧍 Arquétipo + altura/peso (Clubes do FC 27)</div>'
     + '<div class="bh">Foto de rosto não mede corpo — por isso é você quem informa. Opcional: sem preencher, a ficha sai do mesmo jeito.</div>'
     + '<label for="body-archetype">Arquétipo</label><select id="body-archetype">'+opts+'</select>'
     + '<div class="bodygrid"><div><label for="body-height">Altura (cm)</label>'
@@ -613,7 +613,7 @@ function render(){
   if(s.type==="final"){ renderFinal(); return; }
 
   let html = '<section class="card step"><h2>'+s.title+'</h2><p class="hint">'+s.hint+'</p>'
-    + (isFC27() ? '<div class="photofit">🎮 <b>FC 27</b> · menus observados: <b>Gear · Info · Head · Animations · Emotes</b> — rosto em <b>Head → SCULPT</b> (Cranium Basic/Advanced) + <b>VISUAL AGE</b>. Onde a pesquisa não confirmou diferença pro FC 26, a receita usa a mesma base.</div>' : '')
+    + (isFC27() ? '<div class="photofit">🎮 <b>FC 27</b> · menus observados: <b>Equipamento · Informações · Cabeça · Animações · Comemorações</b> — rosto em <b>Cabeça → Modelar</b> (crânio básico/avançado) + <b>Idade visual</b>. Onde a pesquisa não confirmou diferença pro FC 26, a receita usa a mesma base.</div>' : '')
     + '<div class="prevbar"><div class="av">'+avatarSVG()+'</div>'
     + '<div class="tx"><b>Prévia do seu boneco</b><br>Ela muda ao vivo conforme suas escolhas. É só uma ilustração das opções — o visual final é o do criador do '+gameLabel()+'.</div></div>';
   s.groups.forEach(g=>{
@@ -661,7 +661,7 @@ function renderPhoto(){
     + '<div class="big-actions">'
     + '<button class="btn btn-live" id="btn-scan" type="button">🎥 Escanear ao vivo — sem tirar foto por foto</button>'
     + '<div class="live-note">A câmera abre <b>uma vez</b> e guia você por 5 direções, capturando sozinha. '
-    + 'É <b>captura guiada</b>, não scan 3D: a análise usa a foto de frente e as outras viram referência pra conferir.</div>'
+    + 'É <b>captura guiada</b>, não é escaneamento 3D: a análise usa a foto de frente e as outras viram referência pra conferir.</div>'
     + '<button class="btn btn-cam" id="btn-camera" type="button">📷 Tirar foto agora</button>'
     + '<button class="btn btn-gal" id="btn-gallery" type="button">🖼️ Escolher da galeria</button>'
     + '</div>'
@@ -706,9 +706,9 @@ function shadeHex(hex, f){
   return "rgb(" + m(c.r) + "," + m(c.g) + "," + m(c.b) + ")";
 }
 const EYE_HEX = {
-  "Castanho escuro (Brown)":"#2a1608", "Castanho (Brown)":"#4a2a12",
-  "Castanho claro (Light Brown)":"#7a4a1e", "Mel / avelã":"#8a6a1f",
-  "Verde":"#2e7d46", "Azul claro (Light Blue)":"#7fb3e8",
+  "Castanho escuro":"#2a1608", "Castanho":"#4a2a12",
+  "Castanho claro":"#7a4a1e", "Mel / avelã":"#8a6a1f",
+  "Verde":"#2e7d46", "Azul claro":"#7fb3e8",
   "Azul":"#2f6fb3", "Cinza":"#8a939c"
 };
 function pickV(o, k, d){ return (k && (k in o)) ? o[k] : d; }
@@ -874,7 +874,7 @@ function avatarSVG(){
     ).join("");
     if(estilo === "Raspado / bem curto") s += cap(y0 + len * 0.235, y0 - 1, 0.85);
     else if(estilo === "Curto cacheado com degradê"){ s += capBumpy(sideShort, y0 - 5, 1); s += fadeSides(); }
-    else if(estilo === "Curto com degradê (fade)"){ s += cap(sideShort, y0 - 4, 1); s += fadeSides(); }
+    else if(estilo === "Curto com degradê"){ s += cap(sideShort, y0 - 4, 1); s += fadeSides(); }
     else if(estilo === "Topete"){
       s += cap(sideShort, y0 - 4, 1);
       s += '<path d="M' + P(cx - w1 * 0.7, hlY + 2) + ' C' + P(cx - w1 * 0.75, y0 - 26) + ' ' + P(cx + w1 * 0.4, y0 - 30) + ' ' + P(cx + w1 * 0.72, hlY - 2)
@@ -892,7 +892,7 @@ function avatarSVG(){
       });
       s += cap(y0 + len * 0.34, y0 - 5, 1);
     }
-    else if(estilo === "Tranças / dreads"){
+    else if(estilo === "Tranças / cachos torcidos"){
       s += cap(sideShort, y0 - 4, 1);
       [-1, 1].forEach(sd => { for(let i = 0; i < 3; i++){
         const sx = cx + sd * SH.cheek * (0.88 + i * 0.10);
@@ -916,43 +916,43 @@ function fichaItems(){
   const tipN = isFC27() ? sculptPos(a.narizLargura) : sliderTip(a.narizLargura); if(tipN) nariz += " ("+tipN+")";
   nariz += " · Projeção: " + (a.narizProjecao||"—") + " · Ponta: " + (a.narizPonta||"—");
   const items = [
-    { n:1,  title:"CABEÇA BASE (Select Head)", value:"procure a cabeça de formato " + (a.cabeca||"—") + " · Testa (Forehead): " + (a.testa||"—"), keys:["cabeca","testa"], step:"cabeca" },
-    { n:2,  title:"PELE", value:(a.tom||"—") + " · Detalhe: " + (a.pele||"—") + " (Skin Tone / Complexion / Skin Surface)", keys:["tom","pele"], step:"pele" },
-    { n:3,  title:"CABELO", value:"cor " + (a.cabeloCor||"—") + " · Estilo: " + (a.cabeloEstilo||"—") + " — na grade numerada do Hair Style, ache o nº com essa descrição e anote aqui: ____", keys:["cabeloCor","cabeloEstilo"], step:"cabelocor" },
-    { n:4,  title:"SOBRANCELHAS (Brows)", value:(a.sobrancelha||"—") + " · Cor: " + (a.sobrancelhaCor||"—"), keys:["sobrancelha","sobrancelhaCor"], step:"sobrancelha" },
+    { n:1,  title:"CABEÇA BASE", value:"procure a cabeça de formato " + (a.cabeca||"—") + " · Testa: " + (a.testa||"—"), keys:["cabeca","testa"], step:"cabeca" },
+    { n:2,  title:"PELE", value:(a.tom||"—") + " · Detalhe: " + (a.pele||"—") + " (tom de pele / tez / superfície da pele)", keys:["tom","pele"], step:"pele" },
+    { n:3,  title:"CABELO", value:"cor " + (a.cabeloCor||"—") + " · Estilo: " + (a.cabeloEstilo||"—") + " — na grade numerada de estilos de cabelo, ache o nº com essa descrição e anote aqui: ____", keys:["cabeloCor","cabeloEstilo"], step:"cabelocor" },
+    { n:4,  title:"SOBRANCELHAS", value:(a.sobrancelha||"—") + " · Cor: " + (a.sobrancelhaCor||"—"), keys:["sobrancelha","sobrancelhaCor"], step:"sobrancelha" },
     { n:5,  title:"OLHOS", value:"cor " + (a.olhoCor||"—") + " · Formato: " + (a.olhoFormato||"—") + " · Espaçamento: " + (a.olhoEspacamento||"—"), keys:["olhoCor","olhoFormato","olhoEspacamento"], step:"olhos" },
-    { n:6,  title:"NARIZ (Nose)", value:nariz, keys:["narizLargura","narizProjecao","narizPonta"], step:"nariz" },
-    { n:7,  title:"BOCA (Mouth)", value:"largura " + (a.bocaLargura||"—") + " · Lábios: " + (a.labios||"—") + " · Dentes (Teeth): " + (a.dentes||"—"), keys:["bocaLargura","labios","dentes"], step:"boca" },
-    { n:8,  title:"BOCHECHAS (Cheeks)", value:(a.bochechas||"—") + " · Volume: " + (a.bochechaCheia||"—"), keys:["bochechas","bochechaCheia"], step:"bochechas" },
-    { n:9,  title:"QUEIXO (Chin)", value:(a.queixo||"—") + " · Formato: " + (a.queixoFormato||"—"), keys:["queixo","queixoFormato"], step:"queixo" },
-    { n:10, title:"MANDÍBULA (Jaw)", value:(a.mandibula||"—"), keys:["mandibula"], step:"queixo" },
-    { n:11, title:"ORELHAS (Ears)", value:"tamanho " + (a.orelhaTamanho||"—") + " · Posição: " + (a.orelhaPosicao||"—"), keys:["orelhaTamanho","orelhaPosicao"], step:"orelhas" },
-    { n:12, title:"BARBA (Facial Hair)", value:(a.barba||"—") + " — na grade numerada, ache o nº com essa descrição e anote aqui: ____", keys:["barba"], step:"barba" },
-    { n:13, title:"PESCOÇO (Neck)", value:(a.pescoco||"—"), keys:["pescoco"], step:"pescoco" }
+    { n:6,  title:"NARIZ", value:nariz, keys:["narizLargura","narizProjecao","narizPonta"], step:"nariz" },
+    { n:7,  title:"BOCA", value:"largura " + (a.bocaLargura||"—") + " · Lábios: " + (a.labios||"—") + " · Dentes: " + (a.dentes||"—"), keys:["bocaLargura","labios","dentes"], step:"boca" },
+    { n:8,  title:"BOCHECHAS", value:(a.bochechas||"—") + " · Volume: " + (a.bochechaCheia||"—"), keys:["bochechas","bochechaCheia"], step:"bochechas" },
+    { n:9,  title:"QUEIXO", value:(a.queixo||"—") + " · Formato: " + (a.queixoFormato||"—"), keys:["queixo","queixoFormato"], step:"queixo" },
+    { n:10, title:"MANDÍBULA", value:(a.mandibula||"—"), keys:["mandibula"], step:"queixo" },
+    { n:11, title:"ORELHAS", value:"tamanho " + (a.orelhaTamanho||"—") + " · Posição: " + (a.orelhaPosicao||"—"), keys:["orelhaTamanho","orelhaPosicao"], step:"orelhas" },
+    { n:12, title:"BARBA", value:(a.barba||"—") + " — na grade numerada, ache o nº com essa descrição e anote aqui: ____", keys:["barba"], step:"barba" },
+    { n:13, title:"PESCOÇO", value:(a.pescoco||"—"), keys:["pescoco"], step:"pescoco" }
   ];
   if(!isFC27()) return items;
   /* --- Métricas FC 27 (pesquisa 2026-12-19; proposta do primo, spec §14) --- */
   const byN = n => items.find(i=>i.n===n);
   const addPos = (n, label, val)=>{ const p = sculptPos(val); if(p) byN(n).value += " · "+label+": "+p; };
-  byN(1).title = "CABEÇA (Head → SCULPT · Cranium Basic/Advanced)";
-  byN(1).value += " · Regiões do Sculpt: Skull, Skull Crown, Skull Back, Temples, Forehead (estrutura grande primeiro; nomes PT-BR oficiais A CONFIRMAR)";
-  addPos(1, "Testa (Forehead)", a.testa);
-  byN(2).value += " · VISUAL AGE: botão observado na tela Head do FC 27 — faixa e efeito A CONFIRMAR, ajuste no jogo se a sua tela tiver";
-  byN(3).value += " · No FC 27 o Hair Style tem filtros observados: Premium / Short / Medium / Long";
-  addPos(6, "Nose — largura", a.narizLargura);
-  addPos(7, "Mouth — largura", a.bocaLargura);
+  byN(1).title = "CABEÇA (Cabeça → Modelar · crânio básico/avançado)";
+  byN(1).value += " · Regiões da modelagem: crânio, topo do crânio, parte de trás do crânio, têmporas e testa (estrutura grande primeiro; nomes oficiais em português A CONFIRMAR)";
+  addPos(1, "Testa", a.testa);
+  byN(2).value += " · Idade visual: botão observado na tela Cabeça do FC 27 — faixa e efeito A CONFIRMAR, ajuste no jogo se a sua tela tiver";
+  byN(3).value += " · No FC 27 os estilos de cabelo têm filtros observados: especial / curto / médio / longo";
+  addPos(6, "Nariz — largura", a.narizLargura);
+  addPos(7, "Boca — largura", a.bocaLargura);
   addPos(7, "Lábios", a.labios);
-  addPos(8, "Cheeks — volume", a.bochechaCheia);
-  addPos(10, "Jaw — mandíbula", a.mandibula);
-  addPos(11, "Ears — tamanho", a.orelhaTamanho);
-  byN(13).value += " (Neck costuma ser preset numerado, não slider livre — A CONFIRMAR no seu modo)";
+  addPos(8, "Bochechas — volume", a.bochechaCheia);
+  addPos(10, "Mandíbula", a.mandibula);
+  addPos(11, "Orelhas — tamanho", a.orelhaTamanho);
+  byN(13).value += " (o pescoço costuma ser modelo numerado pronto, não barrinha livre — A CONFIRMAR no seu modo)";
   const arch = archetypeByName(state.archetype);
   const bv = bodyValidation();
   const corpoValue = arch
     ? arch.v + " · Altura: " + (state.heightCm ? state.heightCm+" cm" : "preencher") +
       " · Peso: " + (state.weightKg ? state.weightKg+" kg" : "preencher") + " — " + bv.msg
-    : "opcional, não preenchido — escolha arquétipo/altura/peso na tela da foto pra validar nas faixas do Clubs FC 27 (comunidade; EA não publica a tabela)";
-  items.unshift({ n:0, title:"ARQUÉTIPO + CORPO (Clubs FC 27)", value:corpoValue, keys:[], step:"foto", noBadge:true });
+    : "opcional, não preenchido — escolha arquétipo/altura/peso na tela da foto pra validar nas faixas dos Clubes do FC 27 (comunidade; EA não publica a tabela)";
+  items.unshift({ n:0, title:"ARQUÉTIPO + CORPO (Clubes do FC 27)", value:corpoValue, keys:[], step:"foto", noBadge:true });
   return items;
 }
 // Selo do item: "auto" só se TODAS as chaves foram preenchidas pela análise com confiança alta.
@@ -964,13 +964,13 @@ function itemBadge(item){
 }
 function fichaText(){
   const L = [];
-  L.push(isFC27() ? "⚽ MEU BONECO — EA FC 27 (The Grounds / Clubs / Carreira)"
-                   : "⚽ MEU BONECO — EA FC 26 (Pro Clubs / Carreira)");
+  L.push(isFC27() ? "⚽ MEU BONECO — EA FC 27 (Clubes e Carreira)"
+                   : "⚽ MEU BONECO — EA FC 26 (Clubes e Carreira)");
   L.push("Ficha gerada pelo app Monte Seu Boneco" + (state.analyzed ? " (análise automática no aparelho)" : ""));
   if(isFC27()){
-    L.push("Menus observados no FC 27: Gear · Info · Head · Animations · Emotes — rosto em Head → SCULPT (Cranium Basic/Advanced) + VISUAL AGE.");
-    L.push("Sliders: direção + posição aprox. x/15 (contagem de passos da comunidade) — NÃO é número oficial do jogo; a faixa oficial segue A CONFIRMAR.");
-    L.push("📸 Photofit: face scan confirmado pela EA em 09/12/2026, previsto pra Season 4; na pesquisa ainda não estava no jogo, então a ficha manual vale por enquanto. Data/método/plataformas/modos A CONFIRMAR.");
+    L.push("Menus observados no FC 27: Equipamento · Informações · Cabeça · Animações · Comemorações — rosto em Cabeça → Modelar (crânio básico/avançado) + Idade visual.");
+    L.push("Barrinhas de ajuste: direção + posição aprox. x/15 (contagem de passos da comunidade) — NÃO é número oficial do jogo; a faixa oficial segue A CONFIRMAR.");
+    L.push("📸 Escaneamento oficial de rosto: confirmado pela EA em 09/12/2026, previsto pra Temporada 4; na pesquisa ainda não estava no jogo, então a ficha manual vale por enquanto. Data/método/plataformas/modos A CONFIRMAR.");
   }
   L.push("");
   fichaItems().forEach(it=>{
@@ -981,8 +981,8 @@ function fichaText(){
     L.push(line);
   });
   L.push("");
-  if(isFC27()) L.push("Onde a pesquisa não confirmou diferença FC 26 → FC 27 (núcleo Cranium, presets e sliders), esta ficha usa a mesma base — sem fingir diferença. Itens A CONFIRMAR dependem do seu modo/plataforma.");
-  L.push("⚠ É a aproximação máxima com as opções do jogo — não é scan 3D. TODOS os itens vêm preenchidos: os [✔ automático] foram medidos da sua foto; os [⚠ confira] são a sugestão mais próxima que a análise encontrou — inclusive o que foto de frente não mede (projeção do nariz/queixo, dentes, orelhas). Preenchido NÃO significa certeza: confira os itens [⚠ confira] na sua foto antes de aplicar. O estilo de cabelo/barba é descrito por aparência; o número exato na grade do jogo é você quem acha na sua tela.");
+  if(isFC27()) L.push("Onde a pesquisa não confirmou diferença FC 26 → FC 27 (núcleo do crânio, modelos prontos e barrinhas de ajuste), esta ficha usa a mesma base — sem fingir diferença. Itens A CONFIRMAR dependem do seu modo/plataforma.");
+  L.push("⚠ É a aproximação máxima com as opções do jogo — não é escaneamento 3D. TODOS os itens vêm preenchidos: os [✔ automático] foram medidos da sua foto; os [⚠ confira] são a sugestão mais próxima que a análise encontrou — inclusive o que foto de frente não mede (projeção do nariz/queixo, dentes, orelhas). Preenchido NÃO significa certeza: confira os itens [⚠ confira] na sua foto antes de aplicar. O estilo de cabelo/barba é descrito por aparência; o número exato na grade do jogo é você quem acha na sua tela.");
   return L.join("\n");
 }
 
@@ -997,7 +997,7 @@ function renderFinal(){
     : '';
   let html = '<section class="card step"><h2>Sua ficha de configuração 🎉</h2>'
     + gameSelectorHTML() + photofitHTML()
-    + '<p class="hint">Abra o criador do '+gameLabel()+(isFC27() ? ' (Head → SCULPT)' : ' (Pro Clubs ou Carreira)')+', deixe esta ficha do lado e aplique item por item, na ordem. <b>Toque num item pra ajustar</b> qualquer medida.'
+    + '<p class="hint">Abra o criador do '+gameLabel()+(isFC27() ? ' (Cabeça → Modelar)' : ' (Clubes ou Carreira)')+', deixe esta ficha do lado e aplique item por item, na ordem. <b>Toque num item pra ajustar</b> qualquer medida.'
     + (state.analyzed ? ' Itens com selo <span class="pill auto">✔ automático</span> foram medidos da sua foto; os com <span class="pill check">⚠ confira</span> são sugestões ou medidas que a foto de frente não mostra — confira antes de aplicar.' : '')
     + '</p>' + vsHtml + scanRefStrip() + '<div id="fitems">';
   items.forEach(it=>{
@@ -1017,7 +1017,7 @@ function renderFinal(){
     + '<div class="ficha hidden" id="ficha">'+txt.replace(/</g,"&lt;")+'</div>'
     + '<button class="btn line" id="btn-restart" type="button" style="flex:none">🔄 Começar de novo</button>'
     + '</div>'
-    + '<div class="warn"><b>Seja honesto consigo mesmo 😉:</b> o resultado é a aproximação máxima que as opções do jogo permitem — presets e sliders têm limite. Se no jogo ficar 90% parecido, você venceu.</div>'
+    + '<div class="warn"><b>Seja honesto consigo mesmo 😉:</b> o resultado é a aproximação máxima que as opções do jogo permitem — os modelos prontos e as barrinhas de ajuste têm limite. Se no jogo ficar 90% parecido, você venceu.</div>'
     + '</section>';
   stage.innerHTML = html;
   bindGameSelector();
@@ -1385,11 +1385,11 @@ function computeAnswers(m, S){
       if(iris){
         const { r, g, b } = iris, L = iris.lum, sat = Math.max(r,g,b) - Math.min(r,g,b);
         let eye = null;
-        if(L < 45) eye = "Castanho escuro (Brown)";
+        if(L < 45) eye = "Castanho escuro";
         else if(sat < 16 && L >= 60 && L <= 150) eye = "Cinza";
-        else if(b > r && b >= g) eye = L > 115 ? "Azul claro (Light Blue)" : "Azul";
+        else if(b > r && b >= g) eye = L > 115 ? "Azul claro" : "Azul";
         else if(g > r && g >= b) eye = "Verde";
-        else if(r >= g && g >= b) eye = L < 95 ? "Castanho (Brown)" : L <= 135 ? "Castanho claro (Light Brown)" : "Mel / avelã";
+        else if(r >= g && g >= b) eye = L < 95 ? "Castanho" : L <= 135 ? "Castanho claro" : "Mel / avelã";
         // MediaPipe: íris de verdade → automático. Motor reserva: centro do
         // olho estimado pelos landmarks → sugestão, selo confira.
         if(eye) set("olhoCor", eye, m.estimated ? "confira" : "auto");
@@ -1435,7 +1435,7 @@ function computeAnswers(m, S){
         depth >= 4 ? "Longo" :
         depth === 3 ? (curly ? "Cacheado médio" : "Médio, jogado pra trás") :
         tall ? "Topete" :
-        curly ? "Curto cacheado com degradê" : "Curto com degradê (fade)");
+        curly ? "Curto cacheado com degradê" : "Curto com degradê");
     }
     // Cor da sobrancelha vs cabelo: compara a luminância da sobrancelha com a do cabelo
     if(m.browPt && A.cabeloCor && m.hairPt){
@@ -1467,9 +1467,9 @@ function computeAnswers(m, S){
      certeza: é a sugestão mais próxima, pra conferir na foto. */
   const FALLBACK = {
     cabeca:"Oval", testa:"Média", tom:"Tom 3 de 6", pele:"Lisa e uniforme",
-    cabeloCor:"Castanho Escuro (Dark Brown)", cabeloEstilo:"Curto com degradê (fade)",
+    cabeloCor:"Castanho escuro", cabeloEstilo:"Curto com degradê",
     sobrancelha:"Retas e médias", sobrancelhaCor:"Igual ao cabelo",
-    olhoCor:"Castanho escuro (Brown)", olhoFormato:"Amendoados", olhoEspacamento:"Proporcionais",
+    olhoCor:"Castanho escuro", olhoFormato:"Amendoados", olhoEspacamento:"Proporcionais",
     narizLargura:"Médio", narizProjecao:"Normal", narizPonta:"Neutra",
     bocaLargura:"Média", labios:"Médios", dentes:"Retos e alinhados",
     bochechas:"Normais", bochechaCheia:"Médias",
@@ -1701,7 +1701,7 @@ async function openScan(){
       video:{ facingMode:"user", width:{ideal:1280}, height:{ideal:1280} }, audio:false
     });
   }catch(e){
-    scanFail("<b>⚠ Não consegui abrir a câmera pra captura ao vivo</b> (permissão negada ou página sem HTTPS). Sem problema: use <b>“📷 Tirar foto agora”</b> ou <b>“🖼️ Escolher da galeria”</b> aqui embaixo — a análise funciona do mesmo jeito.");
+    scanFail("<b>⚠ Não consegui abrir a câmera pra captura ao vivo</b> (permissão negada ou página sem conexão segura). Sem problema: use <b>“📷 Tirar foto agora”</b> ou <b>“🖼️ Escolher da galeria”</b> aqui embaixo — a análise funciona do mesmo jeito.");
     return;
   }
   scanIdx = 0; scanShotsLocal = [];

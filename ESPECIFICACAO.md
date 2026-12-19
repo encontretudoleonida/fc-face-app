@@ -7,7 +7,8 @@ a ideia nova só vale depois de ser escrita aqui, com os dois de acordo.
 Última atualização: 2026-12-19 (V2 — análise automática no aparelho + foto pela câmera;
 regra "nenhum campo vazio" §11.6 + prévia do boneco em SVG §12;
 propostas do primo: captura guiada ao vivo §13 + pesquisa FC 27 e seletor
-de métricas FC 26 × FC 27 §14, aguardando aprovação do Bryan)
+de métricas FC 26 × FC 27 §14 + app 100% em português (Brasil) §15,
+aguardando aprovação do Bryan)
 
 ---
 
@@ -242,6 +243,10 @@ detalhes do FC 27 (jogo ainda não lançado na data desta spec).
   Bryan** pra entrar na `main`. Correção registrada: FC 27 já lançou em
   25/09/2026 e o Photofit foi confirmado pela EA (Season 4, ainda futuro
   na pesquisa).
+- ⏳ Proposta do primo (§15, 2026-12-19): app **100% em português (Brasil)**
+  — todo texto visível traduzido (menus, dicas, ficha, cores, arquétipos),
+  sem termo em inglês entre parênteses — implementada em branch `primo/*`,
+  **aguardando aprovação do Bryan** pra entrar na `main`.
 - ⏭️ Primo: preencher o §7 com o FC 26 aberto; testar 2–3 fichas reais no jogo.
 - ⏭️ Futuro (depois do catálogo fino): números reais de cabelo/barba na ficha, faixa
   real dos sliders, talvez passo de físico/kit.
@@ -542,3 +547,69 @@ privacidade e se gera sliders editáveis: **A CONFIRMAR**.
   https://www.pro11.net/best-height-and-weight-pro-clubs/
 - Posições x/15 (tutorial da comunidade): EA FC25 Face Tutorial — Nakata
   https://www.youtube.com/watch?v=lTOQD9CES_c
+
+---
+
+## 15. Proposta do primo — app 100% em português (Brasil) (2026-12-19, aguardando aprovação do Bryan)
+
+Pedido do Axl (primo), 2026-12-19: **"O app precisa ser todo em português
+(Brasil)"**. Esta proposta traduz **todo o texto visível ao usuário** do
+`index.html` para PT-BR, sem deixar o termo em inglês entre parênteses.
+Termos técnicos em inglês podem continuar citados **nesta especificação**
+(como referência de pesquisa, ex.: §14), mas **no app visível é 100%
+PT-BR**. Exceções: nomes próprios/marcas (EA FC 26, EA FC 27, WhatsApp,
+MediaPipe) e a sigla IA.
+
+### 15.1 O que foi traduzido (antes → depois)
+
+- **Menus do FC 27:** Gear/Info/Head/Animations/Emotes → Equipamento /
+  Informações / Cabeça / Animações / Comemorações; SCULPT → Modelar;
+  VISUAL AGE → Idade visual; Cranium Basic/Advanced → crânio
+  básico/avançado; filtros Premium/Short/Medium/Long → especial / curto /
+  médio / longo; regiões Skull/Skull Crown/Skull Back/Temples/Forehead →
+  crânio / topo do crânio / parte de trás do crânio / têmporas / testa.
+- **Photofit / face scan / Season 4** → escaneamento oficial de rosto /
+  Temporada 4. **The Grounds / Clubs / Pro Clubs** → Clubes (e Carreira).
+- **Dicas e ficha (categorias do criador):** Select Head → escolher a
+  cabeça; Head/Skull → cabeça/crânio; Forehead → testa; Skin Tone /
+  Complexion / Skin Surface → tom de pele / tez / superfície da pele;
+  Hair Colour → cor do cabelo; Hair Style → estilo de cabelo; Brows →
+  sobrancelhas; Eye Colour/Eyes → cor dos olhos/olhos; Nose → nariz;
+  Mouth/Teeth → boca/dentes; Cheeks → bochechas; Chin/Jaw → queixo/
+  mandíbula; Ears → orelhas; Facial Hair → barba; Neck → pescoço.
+  Títulos da ficha idem, sem o inglês entre parênteses.
+- **Cores:** Warm Black/Dark Brown/Medium Brown/Dirty Blonde → preto
+  quente / castanho escuro / castanho médio / loiro escuro; Brown/Light
+  Brown/Light Blue (olhos) → castanho / castanho claro / azul claro.
+- **Arquétipos (Clubes FC 27):** Shot Stopper → Goleiro de reflexos;
+  Sweeper Keeper → Goleiro líbero; Boss → Chefe da zaga; Marauder →
+  Invasor; Disruptor → Destruidor; Recycler → Reciclador; Creator →
+  Criador; Spark → Faísca; Magician → Mágico; Finisher → Finalizador;
+  Target → Pivô. Progressor e Maestro já são PT-BR e ficaram.
+  ⚠ Os nomes oficiais dos arquétipos no jogo em PT-BR seguem **A
+  CONFIRMAR NO JOGO** — a tradução é descritiva, não nome oficial.
+- **Termos soltos:** sliders → barrinhas de ajuste; presets/preset →
+  modelos prontos/modelo pronto; scan 3D → escaneamento 3D; landmarks →
+  pontos do rosto; login/upload → entrar em conta/enviar a foto;
+  fade → degradê; twists/dreads → cachos torcidos; HTTPS (no aviso de
+  câmera) → conexão segura. Título da página: "Monte Seu Boneco — EA FC
+  26 e FC 27" (coerente com o seletor).
+
+### 15.2 O que NÃO mudou
+
+- Comportamento, ids, chaves de estado/`localStorage` e lógica intactos —
+  só textos visíveis. Valores de opção exibidos na ficha (cores,
+  arquétipos, estilo com degradê, tranças/cachos torcidos) foram
+  traduzidos **em todos os lugares** (opções, análise automática, prévia
+  do boneco), pra nenhuma comparação interna quebrar.
+- Captura guiada ao vivo (§13), prévia do boneco (§12), análise
+  automática (§11), seletor FC 26 × FC 27 (§14), arquétipo/altura/peso
+  e selos ✔/⚠ preservados.
+- Código, CSS e comentários internos podem manter nomes em inglês
+  (não são texto visível).
+
+### 15.3 Regra proposta daqui pra frente
+
+Todo texto novo visível ao usuário entra **em PT-BR**, sem termo em
+inglês entre parênteses. Se um nome oficial do jogo em PT-BR for
+confirmado no jogo (§7), ele substitui a tradução descritiva.
