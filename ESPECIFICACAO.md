@@ -6,7 +6,8 @@ a ideia nova só vale depois de ser escrita aqui, com os dois de acordo.
 
 Última atualização: 2026-12-19 (V2 — análise automática no aparelho + foto pela câmera;
 regra "nenhum campo vazio" §11.6 + prévia do boneco em SVG §12;
-proposta do primo: captura guiada ao vivo §13, aguardando aprovação do Bryan)
+propostas do primo: captura guiada ao vivo §13 + pesquisa FC 27 e seletor
+de métricas FC 26 × FC 27 §14, aguardando aprovação do Bryan)
 
 ---
 
@@ -234,6 +235,13 @@ detalhes do FC 27 (jogo ainda não lançado na data desta spec).
 - ⏳ Proposta do primo (§13, 2026-12-19): captura guiada ao vivo sem tirar foto
   por foto — implementada em branch `primo/*`, **aguardando aprovação do Bryan**
   pra entrar na `main`.
+- ⏳ Proposta do primo (§14, 2026-12-19): pesquisa FC 27 incorporada +
+  seletor de métricas **FC 26 × FC 27** (menus/SCULPT/VISUAL AGE, posição
+  aprox. x/15 não oficial, aviso do Photofit, arquétipo + altura/peso
+  validados) — implementada em branch `primo/*`, **aguardando aprovação do
+  Bryan** pra entrar na `main`. Correção registrada: FC 27 já lançou em
+  25/09/2026 e o Photofit foi confirmado pela EA (Season 4, ainda futuro
+  na pesquisa).
 - ⏭️ Primo: preencher o §7 com o FC 26 aberto; testar 2–3 fichas reais no jogo.
 - ⏭️ Futuro (depois do catálogo fino): números reais de cabelo/barba na ficha, faixa
   real dos sliders, talvez passo de físico/kit.
@@ -445,3 +453,92 @@ foto de referência do lado pra conferir. Nenhuma medida nova é prometida.
 `file://`, sem HTTPS), o app avisa com clareza na tela da foto e mantém os
 botões atuais (**"📷 Tirar foto agora"** e **"🖼️ Escolher da galeria"**) —
 nunca trava, igual ao §11.4.
+
+---
+
+## 14. Proposta do primo — pesquisa FC 27 + seletor de métricas FC 26 × FC 27 (2026-12-19, aguardando aprovação do Bryan)
+
+Pedido do primo: incluir no app a pesquisa profunda sobre faces/criador do
+FC 27 (relatório de 19/12/2026, com fontes) e um **botão seletor de métricas
+FC 26 × FC 27**. Implementado em branch `primo/*` sobre a V3 + §13, sem
+alterar captura ao vivo, prévia do §12, análise, selos nem catálogo. Só entra
+na `main` com o Bryan de acordo (regra §4.1).
+
+### 14.1 Correção de premissa (registrada, sem reescrever o histórico)
+
+O texto antigo desta spec tratava o FC 27 como futuro ("FC 27, quando
+sair", §1/§6.6). **Correção da proposta:** segundo a pesquisa, o FC 27
+**já lançou em 25/09/2026** (early access 18/09/2026). E a premissa "não dá
+pra importar/escanear o rosto" (§2) **deixou de ser integralmente
+verdadeira**: a EA confirmou oficialmente o **Photofit** em **09/12/2026**
+(face scan futuro pra colocar a própria imagem no Pro, com ajuste fino
+depois); o roadmap de 18/12/2026 lista "Create Player PhotoFit" na
+**Season 4**. Na data da pesquisa ele **ainda não estava no jogo** — a ficha
+manual continua sendo o caminho, e o app avisa isso sem prometer limitação
+que a EA está removendo. Data exata, método de captura, plataformas, modos,
+privacidade e se gera sliders editáveis: **A CONFIRMAR**.
+
+### 14.2 O que a pesquisa confirmou (e entrou no app)
+
+- **Menus FC 27 observados** (The Grounds/Pro, vídeo): abas **Gear · Info ·
+  Head · Animations · Emotes**; em Head, botões **SCULPT** e **VISUAL AGE**,
+  sub-aba HAIR, filtros de cabelo **Premium / Short / Medium / Long**.
+- **Núcleo Cranium continua** (desde o FC 25): presets + **Basic Sculpt** +
+  **Advanced Sculpt** + cabelo/barba/sobrancelhas numerados. Regiões de
+  Sculpt observadas: **Skull, Skull Crown, Skull Back, Temples, Forehead,
+  Brows, Eyes, Ears, Nose, Cheeks, Mouth, Teeth, Jaw, Chin, Neck, Define**
+  (listas variam por modo/versão — não fundir como tela única universal).
+- **Arquétipo limita altura/peso no Clubs FC 27**: 13 arquétipos com faixas
+  medidas pela comunidade no jogo (ex.: Maestro/Creator/Spark/Magician
+  162–188 cm; Sweeper Keeper até 200 cm). **A EA não publica a tabela** —
+  no app entra rotulado como medição comunitária, só para Clubs.
+- **Street Appearance × Clubs Appearance** separados no FC 27 (The Grounds,
+  só PS5/Xbox Series/PC/Switch 2) — contexto, fora do escopo da ficha.
+
+### 14.3 O que segue A CONFIRMAR (não inventar — regra §4.4)
+
+- **Faixa numérica oficial dos sliders**: não há documentação EA. Tutorial
+  da comunidade registra posições `x/15` (contagem de passos); descrições
+  0–100 também circulam. **Nenhuma é número oficial confirmado.** No modo
+  FC 27 o app apresenta **direção + posição aprox. x/15** com esse aviso;
+  no FC 26 segue o 3 níveis da spec (§6.4). Nunca "0–100 oficial".
+- Lista completa de sliders/eixos por região, nomes PT-BR oficiais, totais
+  de presets (cabeças, tons, cabelos, barbas…), faixa/efeito do VISUAL AGE,
+  faixas de altura/peso fora do Clubs e femininas completas, detalhes do
+  Photofit, e **diferenças item a item FC 26→FC 27** (a EA não publicou):
+  onde não há diferença confirmada, o app usa a **mesma base** e diz isso.
+
+### 14.4 Como o seletor se comporta no app
+
+- Dois botões grandes **🎮 FC 26 | 🎮 FC 27** no topo, na tela da foto e na
+  ficha; escolha guardada no aparelho (`localStorage`) e trocável a qualquer
+  momento **sem perder foto nem respostas**.
+- **FC 26**: comportamento atual da spec — ficha "EA FC 26", sliders em
+  3 níveis, menus/categorias do §6.
+- **FC 27**: ficha "EA FC 27" com menus observados (Gear/Info/Head/
+  Animations/Emotes, Head → SCULPT + VISUAL AGE), regiões de Sculpt
+  expandidas, sliders como direção + posição aprox. x/15 (não oficial),
+  aviso honesto do Photofit, filtros de cabelo Premium/Short/Medium/Long e
+  **item 0 da ficha: Arquétipo + altura/peso** (opcional, validado contra a
+  faixa do arquétipo; fora da faixa, o app avisa e mostra a faixa certa).
+- Selos ✔/⚠, regra "nenhum campo vazio" (§11.6), foto só no aparelho e
+  prévia ilustrativa (§12) valem nos dois modos.
+
+### 14.5 Fontes principais da pesquisa (19/12/2026)
+
+- EA oficial: Launch Update FC 27 (14/09/2026)
+  https://www.ea.com/games/ea-sports-fc/fc-27/news/pitch-notes-fc27-launch-update
+- EA oficial: The Grounds & Clubs Deep Dive
+  https://www.ea.com/games/ea-sports-fc/fc-27/news/pitch-notes-fc27-the-grounds-deep-dive
+- EA oficial: December The Grounds Developer Notes — **Photofit** (09/12/2026)
+  https://www.ea.com/games/ea-sports-fc/news/fc27-december-the-grounds-developer-notes
+- EA via Steam: roadmap FC 27, Season 4 "Create Player PhotoFit" (18/12/2026)
+  https://steamcommunity.com/games/4080220/announcements/detail/296838234821886441
+- EA oficial: Cranium Technology (30/09/2024)
+  https://www.ea.com/news/cranium-technology-ea-sports-fc-25
+- Observação FC 27 (menus/SCULPT/VISUAL AGE/filtros): CodeName Max, vídeo
+  https://www.youtube.com/watch?v=pzB4k61Xeno
+- Arquétipos altura/peso Clubs FC 27 (comunidade): PRO11
+  https://www.pro11.net/best-height-and-weight-pro-clubs/
+- Posições x/15 (tutorial da comunidade): EA FC25 Face Tutorial — Nakata
+  https://www.youtube.com/watch?v=lTOQD9CES_c

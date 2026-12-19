@@ -167,6 +167,27 @@
   .refstrip figure{margin:0;text-align:center;flex:0 0 auto}
   .refstrip img{width:64px;height:64px;object-fit:cover;border-radius:11px;border:1px solid var(--line);display:block}
   .refstrip figcaption{font-size:10.5px;color:var(--mut);margin-top:3px}
+  /* seletor de métricas FC 26 x FC 27 (proposta do primo — spec §14) */
+  .gamebar{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px auto 0;max-width:440px}
+  .gamebtn{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:13px 8px;
+    color:var(--txt);font-size:19px;font-weight:900;cursor:pointer;line-height:1.15}
+  .gamebtn small{display:block;font-size:11.5px;font-weight:650;color:var(--mut);margin-top:3px}
+  .gamebtn.sel{border-color:var(--volt);background:#12291c;box-shadow:0 0 0 1px var(--volt) inset}
+  .gamebtn.sel small{color:var(--volt)}
+  .gamenote{color:var(--mut);font-size:12.5px;line-height:1.45;margin:8px auto 0;max-width:440px}
+  .card .gamebar{margin:0 0 12px;max-width:none}
+  .photofit{background:#0e1e28;border:1px solid #1d4e63;color:#bfe3f2;border-radius:12px;
+    padding:11px 13px;font-size:13px;line-height:1.55;margin:0 0 14px}
+  .photofit b{color:#e6f5fc}
+  .bodycard{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:12px;margin:0 0 14px}
+  .bodycard .bt{font-size:14px;font-weight:850;margin-bottom:2px}
+  .bodycard .bh{font-size:12.5px;color:var(--mut);line-height:1.45;margin-bottom:10px}
+  .bodycard label{display:block;font-size:12px;font-weight:750;color:var(--mut);margin:8px 0 4px}
+  .bodycard select,.bodycard input{width:100%;background:var(--card);border:1px solid var(--line);
+    border-radius:10px;color:var(--txt);font-size:16px;padding:11px}
+  .bodygrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .valid{font-size:13px;line-height:1.5;margin-top:10px;color:var(--mut)}
+  .valid.ok{color:var(--volt)} .valid.warn{color:#f2d492}
   footer{text-align:center;color:var(--mut);font-size:12px;margin-top:26px;line-height:1.6}
   .hidden{display:none!important}
 </style>
@@ -175,11 +196,16 @@
 <div class="wrap">
 
   <header class="hero">
-    <span class="badge">EA FC 26 · Pro Clubs &amp; Carreira</span>
+    <span class="badge" id="hero-badge">EA FC 26 · Pro Clubs &amp; Carreira</span>
     <h1>Monte seu boneco<br><span class="v">igual a você</span></h1>
-    <p class="sub">Tire uma foto ou envie da galeria: a <b>análise automática</b> mede seu rosto
+    <p class="sub" id="hero-sub">Tire uma foto ou envie da galeria: a <b>análise automática</b> mede seu rosto
     aqui no aparelho e já entrega a <b>ficha completa</b> pra aplicar no criador do FC 26.
     Se preferir, dá pra fazer o passo a passo manual também.</p>
+    <div class="gamebar" role="group" aria-label="Escolha as métricas do jogo">
+      <button class="gamebtn" id="btn-fc26" type="button">🎮 FC 26<small>métricas do FC 26</small></button>
+      <button class="gamebtn" id="btn-fc27" type="button">🎮 FC 27<small>métricas do FC 27</small></button>
+    </div>
+    <p class="gamenote" id="game-note"></p>
   </header>
 
   <div class="privacy">
@@ -201,7 +227,7 @@
 
   <main id="stage"></main>
 
-  <footer>
+  <footer id="hero-footer">
     Feito por fãs, sem ligação com a EA. As opções seguem as categorias reais do criador
     do FC 26; onde o jogo usa grade numerada (cabelo/barba), a ficha traz a descrição
     visual pra você achar o número na sua tela. A análise automática usa IA de landmarks
@@ -286,6 +312,24 @@ const HAIR_COLORS = [
   {v:"Castanho Escuro (Dark Brown)", sw:"#3a2417"}, {v:"Castanho Médio (Medium Brown)", sw:"#5d3d24"},
   {v:"Loiro Sujo (Dirty Blonde)", sw:"#8a6f42"}, {v:"Loiro", sw:"#c9a45c"},
   {v:"Ruivo", sw:"#9c4a1f"}, {v:"Grisalho", sw:"#9a9a9a"}, {v:"Branco", sw:"#e8e8e8"}
+];
+/* Arquétipos do Clubs FC 27: faixas de altura/peso medidas pela comunidade
+   (guia PRO11, checado no jogo; a EA não publica a tabela) — pesquisa
+   fc27-faces 2026-12-19, §2.4. Valem para Clubs; Player Career pode diferir. */
+const ARCHETYPES_FC27 = [
+  {v:"Shot Stopper",   hMin:179,hMax:197,wMin:80,wMax:100,h0:188,w0:90},
+  {v:"Sweeper Keeper", hMin:184,hMax:200,wMin:80,wMax:100,h0:192,w0:90},
+  {v:"Boss",           hMin:180,hMax:196,wMin:80,wMax:100,h0:188,w0:90},
+  {v:"Progressor",     hMin:177,hMax:195,wMin:75,wMax:95, h0:186,w0:85},
+  {v:"Marauder",       hMin:168,hMax:188,wMin:65,wMax:85, h0:178,w0:75},
+  {v:"Disruptor",      hMin:168,hMax:188,wMin:65,wMax:85, h0:178,w0:75},
+  {v:"Recycler",       hMin:172,hMax:192,wMin:65,wMax:85, h0:182,w0:75},
+  {v:"Maestro",        hMin:162,hMax:188,wMin:65,wMax:85, h0:175,w0:75},
+  {v:"Creator",        hMin:162,hMax:188,wMin:65,wMax:85, h0:175,w0:75},
+  {v:"Spark",          hMin:162,hMax:188,wMin:60,wMax:80, h0:175,w0:70},
+  {v:"Magician",       hMin:162,hMax:188,wMin:60,wMax:80, h0:175,w0:70},
+  {v:"Finisher",       hMin:164,hMax:190,wMin:70,wMax:90, h0:177,w0:80},
+  {v:"Target",         hMin:177,hMax:195,wMin:80,wMax:100,h0:186,w0:90}
 ];
 const STEPS = [
   { id:"foto", title:"1 · Sua foto", type:"photo" },
@@ -392,13 +436,133 @@ const STEPS = [
 
 /* ============ ESTADO ============ */
 const state = { photo:null, answers:{}, step:0, analyzed:false, conf:{}, returnFinal:false, analysisNote:"",
-  scanShots:[] }; // miniaturas da captura ao vivo (só referência visual local, §13)
+  scanShots:[], // miniaturas da captura ao vivo (só referência visual local, §13)
+  gameVersion:"fc26", archetype:"", heightCm:"", weightKg:"" }; // seletor FC 26 x FC 27 (§14)
 const stage = document.getElementById('stage');
 const btnNext = document.getElementById('btn-next');
 const btnBack = document.getElementById('btn-back');
 const photobar = document.getElementById('photobar');
 const progress = document.getElementById('progress');
 
+/* ============ SELETOR DE MÉTRICAS FC 26 x FC 27 (proposta do primo, §14) ============
+   A escolha muda textos, menus citados, apresentação dos sliders e (no FC 27)
+   arquétipo/altura/peso + aviso do Photofit. Trocar NÃO apaga foto nem respostas.
+   Onde a pesquisa não confirmou diferença FC 26→FC 27, a receita usa a mesma
+   base Cranium e diz isso — sem fingir diferença. */
+function isFC27(){ return state.gameVersion === "fc27"; }
+function gameLabel(){ return isFC27() ? "FC 27" : "FC 26"; }
+function loadGameVersion(){
+  try{
+    const v = localStorage.getItem("monteSeuBoneco.jogo");
+    if(v === "fc26" || v === "fc27") state.gameVersion = v;
+  }catch(e){ /* localStorage indisponível: fica o padrão FC 26 */ }
+}
+function setGameVersion(v){
+  if(v !== "fc26" && v !== "fc27") return;
+  state.gameVersion = v;
+  try{ localStorage.setItem("monteSeuBoneco.jogo", v); }catch(e){}
+  updateGameUI();
+  render(); // redesenha a tela atual já nas métricas novas, sem perder nada
+}
+function updateGameUI(){
+  const b26 = document.getElementById('btn-fc26');
+  const b27 = document.getElementById('btn-fc27');
+  if(b26) b26.classList.toggle('sel', !isFC27());
+  if(b27) b27.classList.toggle('sel', isFC27());
+  document.title = "Monte Seu Boneco — EA " + gameLabel();
+  const badge = document.getElementById('hero-badge');
+  if(badge) badge.textContent = isFC27()
+    ? "EA FC 27 · The Grounds / Clubs / Carreira"
+    : "EA FC 26 · Pro Clubs & Carreira";
+  const sub = document.getElementById('hero-sub');
+  if(sub) sub.innerHTML = isFC27()
+    ? 'Tire uma foto ou envie da galeria: a <b>análise automática</b> mede seu rosto aqui no aparelho e já entrega a <b>ficha completa</b> pra aplicar no criador do <b>FC 27</b> (menus Gear · Info · Head · Animations · Emotes).'
+    : 'Tire uma foto ou envie da galeria: a <b>análise automática</b> mede seu rosto aqui no aparelho e já entrega a <b>ficha completa</b> pra aplicar no criador do <b>FC 26</b>. Se preferir, dá pra fazer o passo a passo manual também.';
+  const note = document.getElementById('game-note');
+  if(note) note.textContent = isFC27()
+    ? "Métricas do FC 27: Head → SCULPT + VISUAL AGE, arquétipo com altura/peso e aviso do Photofit. Pode trocar quando quiser — foto e respostas ficam."
+    : "Métricas do FC 26: sliders em 3 níveis (esquerda / centro / direita). Pode trocar quando quiser — foto e respostas ficam.";
+  const foot = document.getElementById('hero-footer');
+  if(foot) foot.innerHTML = isFC27()
+    ? 'Feito por fãs, sem ligação com a EA. Métricas do FC 27 segundo a pesquisa de 19/12/2026: o que não foi confirmado entra marcado <b>A CONFIRMAR</b> na ficha. A foto nunca sai do aparelho; a análise usa IA de landmarks (MediaPipe) baixada uma única vez.'
+    : 'Feito por fãs, sem ligação com a EA. As opções seguem as categorias reais do criador do FC 26; onde o jogo usa grade numerada (cabelo/barba), a ficha traz a descrição visual pra você achar o número na sua tela. A análise automática usa IA de landmarks faciais (MediaPipe) baixada uma única vez — precisa de internet só pra isso, nunca pra foto.';
+}
+function gameSelectorHTML(){
+  return '<div class="gamebar" role="group" aria-label="Escolha as métricas do jogo">'
+    + '<button class="gamebtn'+(!isFC27()?' sel':'')+'" type="button" data-game="fc26">🎮 FC 26<small>métricas do FC 26</small></button>'
+    + '<button class="gamebtn'+(isFC27()?' sel':'')+'" type="button" data-game="fc27">🎮 FC 27<small>métricas do FC 27</small></button>'
+    + '</div>';
+}
+function bindGameSelector(){
+  stage.querySelectorAll('[data-game]').forEach(el=>{
+    el.addEventListener('click', ()=> setGameVersion(el.dataset.game));
+  });
+}
+function photofitHTML(){
+  if(!isFC27()) return "";
+  return '<div class="photofit">📸 <b>Photofit (face scan do FC 27):</b> a EA confirmou em <b>09/12/2026</b> que ele vem numa atualização futura (roadmap: <b>Season 4</b>). '
+    + 'Na data da pesquisa ele <b>ainda não estava no jogo</b> — por isso esta ficha manual continua valendo. '
+    + 'Data exata, método de captura, plataformas e modos: <b>A CONFIRMAR</b> (a EA não detalhou).</div>';
+}
+/* Posição normalizada do slider no FC 27: direção + posição aprox. x/15.
+   O x/15 vem de tutorial da comunidade (contagem de passos), NÃO é número
+   oficial exibido pelo jogo — a faixa oficial segue A CONFIRMAR (pesquisa §3.5). */
+function sculptPos(val){
+  const low  = ["Estreito","Estreita","Pequenas","Finos","Magras","Baixa","Recuado","Pouco pra frente","Discretas/fundas","Coladas na cabeça"];
+  const mid  = ["Médio","Média","Médios","Médias","Normal","Neutro","Neutra","Normais","Proporcionais","Amendoados"];
+  const high = ["Largo","Larga","Grandes","Cheios","Cheias","Alta","Projetado pra frente","Bem projetado","Marcadas e altas","Abertas (de abano)"];
+  if(low.indexOf(val) >= 0)  return "posição aprox. 4/15 (lado esquerdo/baixo da barra)";
+  if(mid.indexOf(val) >= 0)  return "posição aprox. 7–8/15 (centro da barra)";
+  if(high.indexOf(val) >= 0) return "posição aprox. 11/15 (lado direito/alto da barra)";
+  return "";
+}
+function archetypeByName(name){
+  return ARCHETYPES_FC27.find(a=>a.v===name) || null;
+}
+function bodyValidation(){
+  const a = archetypeByName(state.archetype);
+  if(!a) return { status:"empty",
+    msg:"Opcional. Escolha o arquétipo pra validar altura e peso nas faixas do Clubs FC 27 (medidas pela comunidade; a EA não publica a tabela)." };
+  const range = "Faixa do "+a.v+": altura "+a.hMin+"–"+a.hMax+" cm · peso "+a.wMin+"–"+a.wMax+" kg (corpo inicial relatado: "+a.h0+" cm · "+a.w0+" kg).";
+  const h = parseFloat(String(state.heightCm).replace(",","."));
+  const w = parseFloat(String(state.weightKg).replace(",","."));
+  const hasH = state.heightCm !== "" && !isNaN(h);
+  const hasW = state.weightKg !== "" && !isNaN(w);
+  if(!hasH && !hasW) return { status:"partial", msg:range+" Preencha altura e/ou peso pra conferir." };
+  const bad = [];
+  if(hasH && (h < a.hMin || h > a.hMax)) bad.push("altura "+h+" cm fora de "+a.hMin+"–"+a.hMax+" cm");
+  if(hasW && (w < a.wMin || w > a.wMax)) bad.push("peso "+w+" kg fora de "+a.wMin+"–"+a.wMax+" kg");
+  if(bad.length) return { status:"warn", msg:"⚠ Fora da faixa do arquétipo: "+bad.join(" · ")+". Ajuste no jogo pra um valor dentro da faixa. "+range };
+  return { status:"ok", msg:"✔ Dentro da faixa do "+a.v+". "+range };
+}
+function bodyCardHTML(){
+  if(!isFC27()) return "";
+  const opts = ['<option value="">— escolher arquétipo (opcional) —</option>']
+    .concat(ARCHETYPES_FC27.map(a=>'<option value="'+a.v+'"'+(state.archetype===a.v?' selected':'')+'>'+a.v+' · '+a.hMin+'–'+a.hMax+' cm · '+a.wMin+'–'+a.wMax+' kg</option>'))
+    .join("");
+  const v = bodyValidation();
+  return '<div class="bodycard"><div class="bt">🧍 Arquétipo + altura/peso (Clubs FC 27)</div>'
+    + '<div class="bh">Foto de rosto não mede corpo — por isso é você quem informa. Opcional: sem preencher, a ficha sai do mesmo jeito.</div>'
+    + '<label for="body-archetype">Arquétipo</label><select id="body-archetype">'+opts+'</select>'
+    + '<div class="bodygrid"><div><label for="body-height">Altura (cm)</label>'
+    + '<input id="body-height" type="number" inputmode="numeric" min="140" max="220" placeholder="ex.: 175" value="'+state.heightCm+'"></div>'
+    + '<div><label for="body-weight">Peso (kg)</label>'
+    + '<input id="body-weight" type="number" inputmode="numeric" min="40" max="140" placeholder="ex.: 75" value="'+state.weightKg+'"></div></div>'
+    + '<div class="valid '+(v.status==="ok"?"ok":v.status==="warn"?"warn":"")+'" id="body-valid">'+v.msg+'</div></div>';
+}
+function bindBodyCard(){
+  const sel = document.getElementById('body-archetype');
+  if(!sel) return;
+  const refresh = ()=>{
+    const v = bodyValidation();
+    const box = document.getElementById('body-valid');
+    box.textContent = v.msg;
+    box.className = "valid" + (v.status==="ok" ? " ok" : v.status==="warn" ? " warn" : "");
+  };
+  sel.addEventListener('change', ()=>{ state.archetype = sel.value; refresh(); });
+  document.getElementById('body-height').addEventListener('input', e=>{ state.heightCm = e.target.value; refresh(); });
+  document.getElementById('body-weight').addEventListener('input', e=>{ state.weightKg = e.target.value; refresh(); });
+}
 function totalSteps(){ return STEPS.length; }
 function stepDone(i){
   const s = STEPS[i];
@@ -449,8 +613,9 @@ function render(){
   if(s.type==="final"){ renderFinal(); return; }
 
   let html = '<section class="card step"><h2>'+s.title+'</h2><p class="hint">'+s.hint+'</p>'
+    + (isFC27() ? '<div class="photofit">🎮 <b>FC 27</b> · menus observados: <b>Gear · Info · Head · Animations · Emotes</b> — rosto em <b>Head → SCULPT</b> (Cranium Basic/Advanced) + <b>VISUAL AGE</b>. Onde a pesquisa não confirmou diferença pro FC 26, a receita usa a mesma base.</div>' : '')
     + '<div class="prevbar"><div class="av">'+avatarSVG()+'</div>'
-    + '<div class="tx"><b>Prévia do seu boneco</b><br>Ela muda ao vivo conforme suas escolhas. É só uma ilustração das opções — o visual final é o do criador do FC 26.</div></div>';
+    + '<div class="tx"><b>Prévia do seu boneco</b><br>Ela muda ao vivo conforme suas escolhas. É só uma ilustração das opções — o visual final é o do criador do '+gameLabel()+'.</div></div>';
   s.groups.forEach(g=>{
     html += '<div class="group-title">'+g.label+'</div>';
     if(g.type==="swatches"){
@@ -492,6 +657,7 @@ function render(){
 function renderPhoto(){
   let html = '<section class="card step"><h2>Sua foto</h2>'
     + '<p class="hint">Foto <b>de frente</b>, com luz boa e sem filtro. Você pode <b>tirar na hora</b> com a câmera frontal ou <b>enviar da galeria</b> — depois a análise automática mede seu rosto e monta a ficha.</p>'
+    + gameSelectorHTML() + photofitHTML() + bodyCardHTML()
     + '<div class="big-actions">'
     + '<button class="btn btn-live" id="btn-scan" type="button">🎥 Escanear ao vivo — sem tirar foto por foto</button>'
     + '<div class="live-note">A câmera abre <b>uma vez</b> e guia você por 5 direções, capturando sozinha. '
@@ -517,6 +683,7 @@ function renderPhoto(){
   stage.innerHTML = html;
   const prev = document.getElementById('preview');
   if(state.photo){ prev.src = state.photo; prev.style.display='block'; }
+  bindGameSelector(); bindBodyCard();
   document.getElementById('btn-scan').addEventListener('click', openScan);
   document.getElementById('btn-camera').addEventListener('click', openCamera);
   document.getElementById('btn-gallery').addEventListener('click', ()=> document.getElementById('file-gallery').click());
@@ -746,9 +913,9 @@ function avatarSVG(){
 function fichaItems(){
   const a = state.answers;
   let nariz = "largura " + (a.narizLargura||"—");
-  const tipN = sliderTip(a.narizLargura); if(tipN) nariz += " ("+tipN+")";
+  const tipN = isFC27() ? sculptPos(a.narizLargura) : sliderTip(a.narizLargura); if(tipN) nariz += " ("+tipN+")";
   nariz += " · Projeção: " + (a.narizProjecao||"—") + " · Ponta: " + (a.narizPonta||"—");
-  return [
+  const items = [
     { n:1,  title:"CABEÇA BASE (Select Head)", value:"procure a cabeça de formato " + (a.cabeca||"—") + " · Testa (Forehead): " + (a.testa||"—"), keys:["cabeca","testa"], step:"cabeca" },
     { n:2,  title:"PELE", value:(a.tom||"—") + " · Detalhe: " + (a.pele||"—") + " (Skin Tone / Complexion / Skin Surface)", keys:["tom","pele"], step:"pele" },
     { n:3,  title:"CABELO", value:"cor " + (a.cabeloCor||"—") + " · Estilo: " + (a.cabeloEstilo||"—") + " — na grade numerada do Hair Style, ache o nº com essa descrição e anote aqui: ____", keys:["cabeloCor","cabeloEstilo"], step:"cabelocor" },
@@ -763,18 +930,48 @@ function fichaItems(){
     { n:12, title:"BARBA (Facial Hair)", value:(a.barba||"—") + " — na grade numerada, ache o nº com essa descrição e anote aqui: ____", keys:["barba"], step:"barba" },
     { n:13, title:"PESCOÇO (Neck)", value:(a.pescoco||"—"), keys:["pescoco"], step:"pescoco" }
   ];
+  if(!isFC27()) return items;
+  /* --- Métricas FC 27 (pesquisa 2026-12-19; proposta do primo, spec §14) --- */
+  const byN = n => items.find(i=>i.n===n);
+  const addPos = (n, label, val)=>{ const p = sculptPos(val); if(p) byN(n).value += " · "+label+": "+p; };
+  byN(1).title = "CABEÇA (Head → SCULPT · Cranium Basic/Advanced)";
+  byN(1).value += " · Regiões do Sculpt: Skull, Skull Crown, Skull Back, Temples, Forehead (estrutura grande primeiro; nomes PT-BR oficiais A CONFIRMAR)";
+  addPos(1, "Testa (Forehead)", a.testa);
+  byN(2).value += " · VISUAL AGE: botão observado na tela Head do FC 27 — faixa e efeito A CONFIRMAR, ajuste no jogo se a sua tela tiver";
+  byN(3).value += " · No FC 27 o Hair Style tem filtros observados: Premium / Short / Medium / Long";
+  addPos(6, "Nose — largura", a.narizLargura);
+  addPos(7, "Mouth — largura", a.bocaLargura);
+  addPos(7, "Lábios", a.labios);
+  addPos(8, "Cheeks — volume", a.bochechaCheia);
+  addPos(10, "Jaw — mandíbula", a.mandibula);
+  addPos(11, "Ears — tamanho", a.orelhaTamanho);
+  byN(13).value += " (Neck costuma ser preset numerado, não slider livre — A CONFIRMAR no seu modo)";
+  const arch = archetypeByName(state.archetype);
+  const bv = bodyValidation();
+  const corpoValue = arch
+    ? arch.v + " · Altura: " + (state.heightCm ? state.heightCm+" cm" : "preencher") +
+      " · Peso: " + (state.weightKg ? state.weightKg+" kg" : "preencher") + " — " + bv.msg
+    : "opcional, não preenchido — escolha arquétipo/altura/peso na tela da foto pra validar nas faixas do Clubs FC 27 (comunidade; EA não publica a tabela)";
+  items.unshift({ n:0, title:"ARQUÉTIPO + CORPO (Clubs FC 27)", value:corpoValue, keys:[], step:"foto", noBadge:true });
+  return items;
 }
 // Selo do item: "auto" só se TODAS as chaves foram preenchidas pela análise com confiança alta.
 // "check" se algo foi sugestão fraca, ficou vazio ou veio do motor reserva. Sem análise, sem selo.
 function itemBadge(item){
-  if(!state.analyzed) return "";
+  if(item.noBadge || !state.analyzed) return "";
   const ok = item.keys.every(k => state.answers[k] && state.conf[k]==="auto");
   return ok ? "auto" : "check";
 }
 function fichaText(){
   const L = [];
-  L.push("⚽ MEU BONECO — EA FC 26 (Pro Clubs / Carreira)");
+  L.push(isFC27() ? "⚽ MEU BONECO — EA FC 27 (The Grounds / Clubs / Carreira)"
+                   : "⚽ MEU BONECO — EA FC 26 (Pro Clubs / Carreira)");
   L.push("Ficha gerada pelo app Monte Seu Boneco" + (state.analyzed ? " (análise automática no aparelho)" : ""));
+  if(isFC27()){
+    L.push("Menus observados no FC 27: Gear · Info · Head · Animations · Emotes — rosto em Head → SCULPT (Cranium Basic/Advanced) + VISUAL AGE.");
+    L.push("Sliders: direção + posição aprox. x/15 (contagem de passos da comunidade) — NÃO é número oficial do jogo; a faixa oficial segue A CONFIRMAR.");
+    L.push("📸 Photofit: face scan confirmado pela EA em 09/12/2026, previsto pra Season 4; na pesquisa ainda não estava no jogo, então a ficha manual vale por enquanto. Data/método/plataformas/modos A CONFIRMAR.");
+  }
   L.push("");
   fichaItems().forEach(it=>{
     let line = it.n + ". " + it.title + ": " + it.value;
@@ -784,6 +981,7 @@ function fichaText(){
     L.push(line);
   });
   L.push("");
+  if(isFC27()) L.push("Onde a pesquisa não confirmou diferença FC 26 → FC 27 (núcleo Cranium, presets e sliders), esta ficha usa a mesma base — sem fingir diferença. Itens A CONFIRMAR dependem do seu modo/plataforma.");
   L.push("⚠ É a aproximação máxima com as opções do jogo — não é scan 3D. TODOS os itens vêm preenchidos: os [✔ automático] foram medidos da sua foto; os [⚠ confira] são a sugestão mais próxima que a análise encontrou — inclusive o que foto de frente não mede (projeção do nariz/queixo, dentes, orelhas). Preenchido NÃO significa certeza: confira os itens [⚠ confira] na sua foto antes de aplicar. O estilo de cabelo/barba é descrito por aparência; o número exato na grade do jogo é você quem acha na sua tela.");
   return L.join("\n");
 }
@@ -795,10 +993,11 @@ function renderFinal(){
     ? '<div class="group-title">Você x Seu boneco</div>'
       + '<div class="vs"><figure><img class="ph" src="'+state.photo+'" alt="Sua foto"><figcaption>VOCÊ</figcaption></figure>'
       + '<figure><div class="av">'+avatarSVG()+'</div><figcaption>SEU BONECO (prévia)</figcaption></figure></div>'
-      + '<p class="prevnote">⚠ <b>Prévia ilustrativa</b> das suas escolhas, desenhada pelo app a partir desta ficha. O boneco de verdade é montado no criador do FC 26 com os itens abaixo — o visual final é o do jogo, não o deste desenho. Tocou num item e ajustou? A prévia muda junto.</p>'
+      + '<p class="prevnote">⚠ <b>Prévia ilustrativa</b> das suas escolhas, desenhada pelo app a partir desta ficha. O boneco de verdade é montado no criador do '+gameLabel()+' com os itens abaixo — o visual final é o do jogo, não o deste desenho. Tocou num item e ajustou? A prévia muda junto.</p>'
     : '';
   let html = '<section class="card step"><h2>Sua ficha de configuração 🎉</h2>'
-    + '<p class="hint">Abra o criador do FC 26 (Pro Clubs ou Carreira), deixe esta ficha do lado e aplique item por item, na ordem. <b>Toque num item pra ajustar</b> qualquer medida.'
+    + gameSelectorHTML() + photofitHTML()
+    + '<p class="hint">Abra o criador do '+gameLabel()+(isFC27() ? ' (Head → SCULPT)' : ' (Pro Clubs ou Carreira)')+', deixe esta ficha do lado e aplique item por item, na ordem. <b>Toque num item pra ajustar</b> qualquer medida.'
     + (state.analyzed ? ' Itens com selo <span class="pill auto">✔ automático</span> foram medidos da sua foto; os com <span class="pill check">⚠ confira</span> são sugestões ou medidas que a foto de frente não mostra — confira antes de aplicar.' : '')
     + '</p>' + vsHtml + scanRefStrip() + '<div id="fitems">';
   items.forEach(it=>{
@@ -821,6 +1020,7 @@ function renderFinal(){
     + '<div class="warn"><b>Seja honesto consigo mesmo 😉:</b> o resultado é a aproximação máxima que as opções do jogo permitem — presets e sliders têm limite. Se no jogo ficar 90% parecido, você venceu.</div>'
     + '</section>';
   stage.innerHTML = html;
+  bindGameSelector();
   stage.querySelectorAll('.fitem').forEach(el=>{
     el.addEventListener('click', ()=>{
       state.returnFinal = true;
@@ -1553,6 +1753,10 @@ document.getElementById('scan-cancel').addEventListener('click', ()=>{
   render();
 });
 
+loadGameVersion();
+updateGameUI();
+document.getElementById('btn-fc26').addEventListener('click', ()=> setGameVersion('fc26'));
+document.getElementById('btn-fc27').addEventListener('click', ()=> setGameVersion('fc27'));
 render();
 </script>
 </body>
