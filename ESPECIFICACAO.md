@@ -4,7 +4,8 @@
 trabalham no MESMO projeto seguindo ESTE documento. Se algo aqui conflitar com uma ideia nova,
 a ideia nova só vale depois de ser escrita aqui, com os dois de acordo.
 
-Última atualização: 2026-12-19 (V2 — análise automática no aparelho + foto pela câmera)
+Última atualização: 2026-12-19 (V2 — análise automática no aparelho + foto pela câmera;
+regra "nenhum campo vazio" §11.6 + prévia do boneco em SVG §12)
 
 ---
 
@@ -185,9 +186,10 @@ A V1 foca no **rosto**; físico/kit podem entrar numa V2.
 
 **Selos da V2:** quando a ficha vem da análise automática, cada linha termina com
 `[✔ automático]` (todas as medidas do item foram calculadas da foto com confiança)
-ou `[⚠ confira na sua foto]` (sugestão fraca, item vazio ou medida que foto de
+ou `[⚠ confira na sua foto]` (sugestão fraca, inferência ou medida que foto de
 frente não mostra). No fluxo manual não há selos. Os itens seguem numerados 1–13
 na implementação (Queixo e Mandíbula são linhas separadas, 9 e 10).
+**Desde 2026-12-19 a ficha da análise NUNCA tem item vazio** — ver a regra no §11.6.
 
 ## 9. Fontes da pesquisa (2026-12-19)
 
@@ -224,6 +226,10 @@ detalhes do FC 27 (jogo ainda não lançado na data desta spec).
 - ✅ V1: `index.html` — fluxo completo foto → passos → ficha, 100% local.
 - ✅ V2: análise automática no aparelho (§11) + foto pela câmera frontal (§11.4),
   ficha pré-preenchida com selos, mesmos seletores pra ajustar.
+- ✅ Regra "nenhum campo vazio" (§11.6): a análise preenche 100% da ficha —
+  medição fraca/inferência entra como sugestão mais próxima + selo "confira".
+- ✅ Prévia do boneco (§12): avatar em SVG gerado dos valores da ficha, lado a
+  lado com a foto na ficha final e em miniatura ao vivo nos passos de ajuste.
 - ⏭️ Primo: preencher o §7 com o FC 26 aberto; testar 2–3 fichas reais no jogo.
 - ⏭️ Futuro (depois do catálogo fino): números reais de cabelo/barba na ficha, faixa
   real dos sliders, talvez passo de físico/kit.
@@ -284,22 +290,29 @@ como manda a §6.4.
 | Cor do cabelo | média de pixels da faixa acima da testa; **guardas**: desvio alto (fundo) ou cor ≈ pele (careca) → não chuta | cor mais próxima das swatches do app | confira |
 | Cor da sobrancelha | luminância da sobrancelha vs luminância do cabelo | Δ > 14 mais clara · Δ < −14 mais escura · senão igual | confira |
 | Barba (presença) | luminância da região do queixo (landmark 200) vs bochecha | Δ > 30 "barba curta e desenhada" · Δ > 14 "barba por fazer" · senão "sem barba" | **sempre confira** — é sugestão; sombra confunde |
+| Nariz — projeção | **inferida** da largura frontal (nariz largo tende a projetar mais) | largo → "Bem projetado" · estreito → "Pouco pra frente" · senão "Normal" | confira (sem perfil não se mede profundidade) |
+| Nariz — ponta | posição vertical da ponta vs base do nariz (MP 1 vs 94; face-api 30 vs 33) | razão > 0,16 "Pra cima" · < 0,02 "Pra baixo" · senão "Neutra" | confira |
+| Queixo — projeção | **inferida** da altura do queixo (lábio inferior → ponta) / altura do rosto | > 0,16 "Projetado pra frente" · < 0,10 "Recuado" · senão "Neutro" | confira (sem perfil é estimativa) |
+| Pescoço | **inferido** da largura da mandíbula | ≥ 0,90 "Grosso" · < 0,80 "Fino" · senão "Médio" | confira (fora da malha facial) |
+| Detalhe da pele | desvio de luminância médio das bochechas amostradas | > 26 "Com sardas" · senão "Lisa e uniforme" | confira (sardas são ambíguas em foto) |
+| Estilo de cabelo | comprimento: até onde a cor do cabelo desce nas laterais da cabeça (níveis sobrancelha=1, olho=2, nariz=3, boca=4) + textura (desvio da amostra; cacheado varia mais) + volume no topo | nível 4 "Longo" · 3 "Médio, jogado pra trás"/"Cacheado médio" · topo alto "Topete" · curto: "Curto cacheado com degradê"/"Curto com degradê (fade)" · amostra ≈ pele "Careca" | confira — **sugestão genérica**; o número exato na grade numerada do jogo continua sendo escolha do usuário no jogo, e a ficha avisa isso ao lado da sugestão |
+| Dentes / orelhas (tamanho e posição) | sem medida possível em foto de frente comum | valor mais provável: dentes "Retos e alinhados" · orelhas "Médias"/"Neutras" | confira (preenchimento pela regra do §11.6) |
 
-**Nunca prometido pela análise** (ficam vazios com selo "confira", o usuário
-preenche no passo correspondente):
-- **Estilo de cabelo** — a grade do jogo é numerada e estilo não se deduz de
-  landmark; continua escolha visual guiada.
-- **Projeção do nariz, ponta do nariz e projeção do queixo** — pedem foto de
-  **perfil**; foto de frente não mede profundidade.
+**O que a análise continua NÃO medindo** (entra por inferência ou pelo valor
+mais provável, sempre com selo "confira" — ver §11.6):
+- **Projeção do nariz e do queixo** — pedem foto de **perfil**; foto de frente
+  não mede profundidade, só permite inferir o nível mais provável.
+- **Estilo de cabelo exato** — a grade do jogo é numerada; a análise sugere o
+  estilo genérico mais próximo (comprimento/textura), nunca o número.
 - **Dentes** — foto de frente costuma ser de boca fechada.
-- **Detalhe da pele** (sardas/marcas) — ambíguo em foto comum.
 - **Orelhas e pescoço** — fora/cobertos na malha facial frontal.
 
 ### 11.3 Selos e edição
 
 - Item da ficha = **"✔ automático"** só se **todas** as suas medidas vieram da
-  análise com confiança alta; qualquer sugestão fraca, item vazio ou motor
-  reserva rebaixa o item pra **"⚠ confira"**.
+  análise com confiança alta; qualquer sugestão fraca, inferência, valor
+  preenchido pela regra do §11.6 ou motor reserva rebaixa o item pra
+  **"⚠ confira"**.
 - Na ficha, **tocar num item abre o passo dele** com os seletores da V1; ao
   salvar, volta direto pra ficha. Ajuste manual troca o selo interno pra
   "manual" (o item continua exibido normalmente).
@@ -330,3 +343,68 @@ Nos dois caminhos, a foto resultante é a mesma entrada do fluxo de análise.
   entre 3 níveis do criador do jogo, não pra identificar ninguém.
 - O motor reserva (face-api) é menos preciso que o MediaPipe; a ficha diz
   quando as medidas são estimadas rebaixando os selos.
+
+### 11.6 Regra: NENHUM campo vazio (decisão do Bryan, 2026-12-19)
+
+A análise automática **não pode deixar nenhum campo da ficha vazio**. Todo
+campo sai preenchido com o valor **mais próximo** que a análise encontrar:
+
+1. **Medição boa** → valor medido, selo **"✔ automático"**.
+2. **Medição fraca ou inferência** (projeções sem foto de perfil, estilo de
+   cabelo por comprimento/textura, detalhe da pele por variação, pescoço pela
+   mandíbula...) → **valor sugerido mais próximo + selo "⚠ confira"**. Nunca
+   vazio.
+3. **Sem nenhuma base de medida** (dentes, orelhas) → **valor mais provável**
+   (nível do meio / opção mais comum) + selo "⚠ confira".
+4. **Estilo de cabelo:** a sugestão é o estilo genérico mais próximo
+   (curto/médio/longo, liso/cacheado pela textura aparente). O **número exato**
+   na grade do jogo continua sendo escolha do usuário no jogo — a ficha diz
+   isso ao lado da sugestão ("ache o nº com essa descrição e anote").
+5. **Honestidade mantida:** preencher tudo **não** significa certeza. Os selos
+   e o aviso no fim da ficha deixam claro que item "confira" é sugestão pra
+   checar na foto — o usuário sempre pode tocar no item e ajustar.
+
+Na implementação, `computeAnswers()` termina com um passe de preenchimento
+(tabela `FALLBACK`) que cobre qualquer chave que tenha restado vazia, sempre
+com confiança "confira". Teste obrigatório: a ficha gerada pela análise sai
+com **100% dos campos preenchidos** (nenhum item com "—").
+
+---
+
+## 12. Prévia do boneco — avatar em SVG (pedido do Bryan, 2026-12-19)
+
+Pra ver "como ficou" antes de abrir o jogo, o app desenha um **avatar em SVG
+gerado por código** (rosto estilizado, vista de frente, arte própria — nada
+copiado do jogo) a partir dos **valores atuais da ficha**.
+
+**Onde aparece:**
+1. **Na ficha final**, no bloco **"Você x Seu boneco"**: a foto do usuário de
+   um lado e o avatar do outro (lado a lado compacto no celular).
+2. **Nos passos de ajuste**, como **miniatura ao vivo** no topo do passo:
+   cada toque numa opção redesenha a tela e o avatar muda junto.
+
+**O que o desenho reflete** (função `avatarSVG()`, lê `state.answers`):
+- **Formato de cabeça** — contorno (testa/bochecha/comprimento por formato:
+  Oval, Redondo, Quadrado, Longo, Coração, Triangular).
+- **Tom de pele** — preenchimento do rosto, pescoço e orelhas (escala de 6).
+- **Testa** — altura da linha do cabelo.
+- **Sobrancelhas** — espessura e desenho (retas, grossas, finas, arqueadas,
+  juntas) e cor (derivada da cor do cabelo ± ajuste da ficha).
+- **Olhos** — espaçamento, formato (arredondados/amendoados/pequenos) e cor
+  da íris.
+- **Nariz** — largura. **Bochechas** — volume (sombreado) e maçãs marcadas.
+- **Boca/lábios** — largura e espessura dos lábios.
+- **Queixo e mandíbula** — largura da mandíbula e formato do queixo
+  (arredondado/quadrado/covinha).
+- **Cabelo** — cor + desenho genérico por estilo escolhido/sugerido (curto,
+  degradê com laterais claras, cacheado com contorno ondulado, topete,
+  repartido, médio, longo, tranças/dreads, moicano, raspado, careca).
+- **Barba** — presença/estilo desenhado como faixa no queixo/mandíbula
+  (por fazer = faixa translúcida; curta/média/longa = faixa cheia, longa
+  passa do queixo; só bigode; bigode + cavanhaque).
+- **Orelhas e pescoço** — tamanho/posição das orelhas e largura do pescoço.
+
+**Aviso honesto (obrigatório, exibido junto da prévia):** é uma **prévia
+ilustrativa das escolhas** — o visual final é o do criador do FC 26, não o
+deste desenho. A prévia serve pra conferir se as escolhas combinam entre si,
+não promete que o boneco do jogo fica igual ao desenho.

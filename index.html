@@ -101,6 +101,21 @@
   .fitem .v{flex:1;font-size:14px;line-height:1.45}
   .fitem .v small{display:block;color:var(--mut);margin-top:2px}
   .fitem .go{color:var(--mut);font-size:18px;line-height:1}
+  /* prévia do boneco (avatar SVG) */
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .vs figure{margin:0;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 8px 8px;text-align:center}
+  .vs figure img.ph{width:100%;height:190px;object-fit:cover;border-radius:10px;display:block}
+  .vs figure .av{height:190px;display:flex;align-items:flex-end;justify-content:center}
+  .vs figure .av svg{height:190px;width:auto;max-width:100%}
+  .vs figcaption{font-size:12.5px;color:var(--mut);margin-top:7px;font-weight:700}
+  .prevnote{font-size:12.5px;color:var(--mut);line-height:1.5;margin-top:9px}
+  .prevnote b{color:var(--txt)}
+  .prevbar{display:flex;gap:12px;align-items:center;background:var(--card2);border:1px solid var(--line);
+    border-radius:13px;padding:10px 12px;margin-bottom:14px}
+  .prevbar .av{flex:0 0 auto;line-height:0}
+  .prevbar .av svg{height:104px;width:auto}
+  .prevbar .tx{font-size:12.5px;color:var(--mut);line-height:1.5}
+  .prevbar .tx b{color:var(--txt);font-size:13.5px}
   /* overlay de análise */
   .analyzer{position:fixed;inset:0;z-index:60;background:rgba(6,10,8,.97);display:none;
     align-items:center;justify-content:center;padding:22px}
@@ -250,7 +265,7 @@ const STEPS = [
     ]},
   { id:"cabelocor", title:"Cabelo — cor", hint:"No jogo: <b>Hair Colour</b>. As cores confirmadas nos menus do FC 26 incluem Preto Quente (Warm Black), Castanho Escuro (Dark Brown), Castanho Médio (Medium Brown) e Loiro Sujo (Dirty Blonde).",
     groups:[{ key:"cabeloCor", label:"Cor do cabelo", type:"swatches", options:HAIR_COLORS.concat([{v:"Careca / sem cabelo", sw:"#d9c1a3"}]) }]},
-  { id:"cabeloestilo", title:"Cabelo — estilo", hint:"No jogo: <b>Hair Style</b> é uma grade <b>numerada</b> (os números vão às centenas). A análise automática <b>não</b> detecta o estilo — escolha a descrição mais parecida com o seu corte; na ficha vai a descrição pra você achar o número na sua tela.",
+  { id:"cabeloestilo", title:"Cabelo — estilo", hint:"No jogo: <b>Hair Style</b> é uma grade <b>numerada</b> (os números vão às centenas). A análise automática <b>sugere</b> o estilo mais próximo pelo comprimento e pela textura do cabelo na foto (selo “confira”) — se não bater com o seu corte, escolha aqui a descrição mais parecida; na ficha vai a descrição pra você achar o número na sua tela.",
     groups:[{ key:"cabeloEstilo", label:"Estilo de cabelo", type:"cards", options:[
       {v:"Raspado / bem curto", d:"Quase careca, máquina baixa"},
       {v:"Curto liso", d:"Curto por igual, sem degradê marcado"},
@@ -390,7 +405,9 @@ function render(){
   if(s.type==="photo"){ renderPhoto(); return; }
   if(s.type==="final"){ renderFinal(); return; }
 
-  let html = '<section class="card step"><h2>'+s.title+'</h2><p class="hint">'+s.hint+'</p>';
+  let html = '<section class="card step"><h2>'+s.title+'</h2><p class="hint">'+s.hint+'</p>'
+    + '<div class="prevbar"><div class="av">'+avatarSVG()+'</div>'
+    + '<div class="tx"><b>Prévia do seu boneco</b><br>Ela muda ao vivo conforme suas escolhas. É só uma ilustração das opções — o visual final é o do criador do FC 26.</div></div>';
   s.groups.forEach(g=>{
     html += '<div class="group-title">'+g.label+'</div>';
     if(g.type==="swatches"){
@@ -462,6 +479,220 @@ function renderPhoto(){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
+/* ============ PRÉVIA DO BONECO (avatar em SVG, gerado das respostas) ============
+   Desenho próprio e estilizado (vista de frente), montado por código a partir
+   dos valores ATUAIS da ficha — análise automática ou escolhas manuais.
+   É uma PRÉVIA ILUSTRATIVA das escolhas: o visual final é o do criador do
+   FC 26, não o deste desenho. Reusado na ficha ("Você x Seu boneco") e, em
+   miniatura, nos passos de ajuste (a cada toque a tela redesenha → ao vivo). */
+function shadeHex(hex, f){
+  const c = hexRgb(hex);
+  const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+  return "rgb(" + m(c.r) + "," + m(c.g) + "," + m(c.b) + ")";
+}
+const EYE_HEX = {
+  "Castanho escuro (Brown)":"#2a1608", "Castanho (Brown)":"#4a2a12",
+  "Castanho claro (Light Brown)":"#7a4a1e", "Mel / avelã":"#8a6a1f",
+  "Verde":"#2e7d46", "Azul claro (Light Blue)":"#7fb3e8",
+  "Azul":"#2f6fb3", "Cinza":"#8a939c"
+};
+function pickV(o, k, d){ return (k && (k in o)) ? o[k] : d; }
+function avatarSVG(){
+  const a = state.answers;
+  const cx = 100, y0 = 14;
+  const SH = pickV({
+    "Oval":{top:56,cheek:60,len:188}, "Redondo":{top:62,cheek:67,len:170},
+    "Quadrado":{top:60,cheek:62,len:182}, "Longo / Retangular":{top:50,cheek:54,len:206},
+    "Coração":{top:64,cheek:58,len:184}, "Triangular":{top:47,cheek:56,len:184}
+  }, a.cabeca, {top:56,cheek:60,len:188});
+  const len = SH.len, chinY = y0 + len;
+  // Mandíbula manda na largura; o formato da cabeça só dá um empurrão
+  // (multiplicador) — nunca um piso/teto que engula o ajuste da mandíbula.
+  const jawMul = pickV({"Triangular":1.18,"Quadrado":1.10,"Coração":0.85}, a.cabeca, 1);
+  let jawW = (SH.top * pickV({"Estreita/fina":0.60,"Média":0.74,"Larga e marcada":0.90}, a.mandibula, 0.74) + 6) * jawMul;
+  const chinHW = a.queixoFormato === "Quadrado" ? 17 : 9;
+  const tomMatch = String(a.tom || "").match(/\d+/); // "Tom 2 de 6" → 2 (só o 1º número!)
+  const tomI = tomMatch ? parseInt(tomMatch[0], 10) : 3;
+  const skin = SKIN_TONES[Math.min(6, Math.max(1, tomI || 3)) - 1];
+  const skinDk = shadeHex(skin, 0.84), skinLn = shadeHex(skin, 0.60);
+  const hairOpt = HAIR_COLORS.find(o => o.v === a.cabeloCor);
+  const hairHex = (a.cabeloCor === "Careca / sem cabelo") ? null : (hairOpt ? hairOpt.sw : "#241a16");
+  const estilo = a.cabeloEstilo || "";
+  const bald = !hairHex || estilo === "Careca";
+  let browHex = hairHex || "#2a2019";
+  if(a.sobrancelhaCor === "Mais clara que o cabelo") browHex = shadeHex(browHex, 1.5);
+  else if(a.sobrancelhaCor === "Mais escura que o cabelo") browHex = shadeHex(browHex, 0.55);
+  const eyeHex = pickV(EYE_HEX, a.olhoCor, "#3a2312");
+  const R = n => Math.round(n * 10) / 10;
+  const P = (x, y) => R(x) + "," + R(y);
+  let s = "";
+  /* pescoço + ombros (atrás da cabeça) */
+  const nw = pickV({"Fino":15,"Médio":20,"Grosso":26}, a.pescoco, 20);
+  s += '<path d="M' + P(cx - 82, 250) + ' C' + P(cx - 74, 230) + ' ' + P(cx - nw - 8, 226) + ' ' + P(cx - nw, 224)
+     + ' L' + P(cx + nw, 224) + ' C' + P(cx + nw + 8, 226) + ' ' + P(cx + 74, 230) + ' ' + P(cx + 82, 250) + ' Z" fill="#232d27"/>';
+  s += '<rect x="' + (cx - nw) + '" y="' + (chinY - 18) + '" width="' + (nw * 2) + '" height="' + (268 - chinY) + '" fill="' + skinDk + '"/>';
+  /* orelhas (o cabelo comprido, desenhado depois, cobre o topo delas) */
+  const earY = y0 + len * 0.52;
+  const earRx = pickV({"Pequenas":6,"Médias":8,"Grandes":11}, a.orelhaTamanho, 8);
+  const earRy = pickV({"Pequenas":10,"Médias":13,"Grandes":17}, a.orelhaTamanho, 13);
+  const earOff = a.orelhaPosicao === "Abertas (de abano)" ? 5 : a.orelhaPosicao === "Coladas na cabeça" ? 0 : 2;
+  [-1, 1].forEach(sd => {
+    s += '<ellipse cx="' + R(cx + sd * (SH.cheek * 0.97 + earOff)) + '" cy="' + R(earY) + '" rx="' + earRx + '" ry="' + earRy + '" fill="' + skin + '" stroke="' + skinLn + '" stroke-width="1"/>';
+  });
+  /* contorno da cabeça: testa → bochecha → mandíbula → queixo (e volta) */
+  const head =
+    "M" + P(cx, y0) +
+    " C" + P(cx + SH.top * 0.9, y0 + len * 0.03) + " " + P(cx + SH.top, y0 + len * 0.16) + " " + P(cx + SH.top * 0.99, y0 + len * 0.30) +
+    " C" + P(cx + SH.cheek, y0 + len * 0.40) + " " + P(cx + SH.cheek, y0 + len * 0.52) + " " + P(cx + SH.cheek * 0.96, y0 + len * 0.64) +
+    " C" + P(cx + jawW, y0 + len * 0.75) + " " + P(cx + jawW * 0.98, y0 + len * 0.83) + " " + P(cx + jawW * 0.88, y0 + len * 0.89) +
+    " C" + P(cx + chinHW * 1.8, chinY - len * 0.03) + " " + P(cx + chinHW, chinY) + " " + P(cx, chinY) +
+    " C" + P(cx - chinHW, chinY) + " " + P(cx - chinHW * 1.8, chinY - len * 0.03) + " " + P(cx - jawW * 0.88, y0 + len * 0.89) +
+    " C" + P(cx - jawW * 0.98, y0 + len * 0.83) + " " + P(cx - jawW, y0 + len * 0.75) + " " + P(cx - SH.cheek * 0.96, y0 + len * 0.64) +
+    " C" + P(cx - SH.cheek, y0 + len * 0.52) + " " + P(cx - SH.cheek, y0 + len * 0.40) + " " + P(cx - SH.top * 0.99, y0 + len * 0.30) +
+    " C" + P(cx - SH.top, y0 + len * 0.16) + " " + P(cx - SH.top * 0.9, y0 + len * 0.03) + " " + P(cx, y0) + " Z";
+  s += '<path d="' + head + '" fill="' + skin + '"/>';
+  /* bochechas: volume e maçãs */
+  const chY = y0 + len * 0.60;
+  if(a.bochechaCheia === "Cheias")
+    [-1, 1].forEach(sd => { s += '<ellipse cx="' + R(cx + sd * SH.cheek * 0.5) + '" cy="' + R(chY) + '" rx="16" ry="10" fill="' + skinDk + '" opacity="0.20"/>'; });
+  if(a.bochechas === "Marcadas e altas")
+    [-1, 1].forEach(sd => {
+      s += '<ellipse cx="' + R(cx + sd * SH.cheek * 0.52) + '" cy="' + R(y0 + len * 0.55) + '" rx="13" ry="6" fill="#ffffff" opacity="0.10"/>';
+      s += '<path d="M' + P(cx + sd * SH.cheek * 0.30, chY + 7) + ' Q' + P(cx + sd * SH.cheek * 0.55, chY + 12) + ' ' + P(cx + sd * SH.cheek * 0.72, chY + 3) + '" fill="none" stroke="' + skinLn + '" stroke-width="2" opacity="0.35" stroke-linecap="round"/>';
+    });
+  if(a.bochechas === "Discretas/fundas")
+    [-1, 1].forEach(sd => { s += '<ellipse cx="' + R(cx + sd * SH.cheek * 0.45) + '" cy="' + R(chY + 4) + '" rx="11" ry="8" fill="' + skinDk + '" opacity="0.16"/>'; });
+  /* barba (atrás do nariz e da boca, desenhados depois) */
+  const beardHex = hairHex || "#241a16";
+  const mouthY = y0 + len * 0.80;
+  const jawBand = (topF, innerF, op, extra) =>
+    '<path d="M' + P(cx - jawW * 0.90, y0 + len * topF) +
+    ' C' + P(cx - jawW * 0.95, y0 + len * 0.86) + ' ' + P(cx - chinHW * 1.9, chinY + extra) + ' ' + P(cx, chinY + extra) +
+    ' C' + P(cx + chinHW * 1.9, chinY + extra) + ' ' + P(cx + jawW * 0.95, y0 + len * 0.86) + ' ' + P(cx + jawW * 0.90, y0 + len * topF) +
+    ' C' + P(cx + jawW * 0.55, y0 + len * innerF) + ' ' + P(cx - jawW * 0.55, y0 + len * innerF) + ' ' + P(cx - jawW * 0.90, y0 + len * topF) +
+    ' Z" fill="' + beardHex + '" opacity="' + op + '"/>';
+  const mustache = '<path d="M' + P(cx - 17, mouthY - 6) + ' Q' + P(cx, mouthY - 13) + ' ' + P(cx + 17, mouthY - 6)
+    + ' Q' + P(cx + 8, mouthY - 1) + ' ' + P(cx, mouthY - 4) + ' Q' + P(cx - 8, mouthY - 1) + ' ' + P(cx - 17, mouthY - 6) + ' Z" fill="' + beardHex + '"/>';
+  const barba = a.barba || "";
+  if(barba === "Barba por fazer") s += jawBand(0.76, 0.88, 0.30, 0);
+  else if(barba === "Barba curta e desenhada") s += jawBand(0.76, 0.875, 0.92, 0);
+  else if(barba === "Barba média") s += jawBand(0.68, 0.86, 0.95, 2);
+  else if(barba === "Barba longa") s += jawBand(0.68, 0.86, 0.97, 18);
+  else if(barba === "Bigode + cavanhaque") s += '<ellipse cx="' + cx + '" cy="' + R(chinY - 9) + '" rx="' + (chinHW + 9) + '" ry="13" fill="' + beardHex + '"/>';
+  if(barba === "Só bigode" || barba === "Bigode + cavanhaque" || barba.indexOf("Barba") === 0) s += mustache;
+  /* nariz */
+  const noseY = y0 + len * 0.665;
+  const noseHW = pickV({"Estreito":8,"Médio":11,"Largo":14}, a.narizLargura, 11);
+  [-1, 1].forEach(sd => {
+    s += '<path d="M' + P(cx + sd * noseHW * 0.5, noseY - 15) + ' L' + P(cx + sd * noseHW * 0.72, noseY - 2) + '" stroke="' + skinLn + '" stroke-width="2" fill="none" opacity="0.4" stroke-linecap="round"/>';
+    s += '<ellipse cx="' + R(cx + sd * noseHW * 0.45) + '" cy="' + R(noseY - 0.5) + '" rx="2.2" ry="1.5" fill="' + skinLn + '" opacity="0.85"/>';
+  });
+  s += '<path d="M' + P(cx - noseHW, noseY) + ' Q' + P(cx, noseY + 6) + ' ' + P(cx + noseHW, noseY) + '" stroke="' + skinLn + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  /* boca e lábios */
+  const mHW = pickV({"Estreita":15,"Média":20,"Larga":25}, a.bocaLargura, 20);
+  const lt = pickV({"Finos":2.6,"Médios":4.6,"Cheios":7}, a.labios, 4.6);
+  s += '<ellipse cx="' + cx + '" cy="' + R(mouthY - lt * 0.28) + '" rx="' + mHW + '" ry="' + R(lt * 0.72) + '" fill="#9c554a"/>';
+  s += '<ellipse cx="' + cx + '" cy="' + R(mouthY + lt * 0.5) + '" rx="' + R(mHW * 0.9) + '" ry="' + R(lt) + '" fill="#b06a5c"/>';
+  s += '<path d="M' + P(cx - mHW, mouthY) + ' Q' + P(cx, mouthY + 1.6) + ' ' + P(cx + mHW, mouthY) + '" stroke="' + shadeHex("#9c554a", 0.7) + '" stroke-width="1.6" fill="none"/>';
+  if(a.queixoFormato === "Com covinha")
+    s += '<path d="M' + P(cx, chinY - 11) + ' L' + P(cx, chinY - 4) + '" stroke="' + skinLn + '" stroke-width="2" stroke-linecap="round"/>';
+  /* olhos */
+  const eyeY = y0 + len * 0.45;
+  const gap = pickV({"Juntos":26,"Proporcionais":31,"Afastados":36}, a.olhoEspacamento, 31);
+  [-1, 1].forEach(sd => {
+    const ex = cx + sd * gap;
+    if(a.olhoFormato === "Arredondados")
+      s += '<ellipse cx="' + ex + '" cy="' + R(eyeY) + '" rx="10.5" ry="6.8" fill="#ffffff"/>';
+    else if(a.olhoFormato === "Pequenos/fechados")
+      s += '<path d="M' + P(ex - 10, eyeY) + ' Q' + P(ex, eyeY - 5.5) + ' ' + P(ex + 10, eyeY) + ' Q' + P(ex, eyeY + 4) + ' ' + P(ex - 10, eyeY) + ' Z" fill="#ffffff"/>';
+    else
+      s += '<path d="M' + P(ex - 11, eyeY) + ' Q' + P(ex, eyeY - 8) + ' ' + P(ex + 11, eyeY) + ' Q' + P(ex, eyeY + 6) + ' ' + P(ex - 11, eyeY) + ' Z" fill="#ffffff"/>';
+    const ir = a.olhoFormato === "Pequenos/fechados" ? 3.4 : 4.4;
+    s += '<circle cx="' + ex + '" cy="' + R(eyeY + 0.4) + '" r="' + ir + '" fill="' + eyeHex + '"/>';
+    s += '<circle cx="' + ex + '" cy="' + R(eyeY + 0.4) + '" r="' + R(ir * 0.45) + '" fill="#0b0b0b"/>';
+    s += '<circle cx="' + R(ex + 1.4) + '" cy="' + R(eyeY - 1.2) + '" r="1.1" fill="#ffffff"/>';
+  });
+  /* sobrancelhas */
+  const browY = eyeY - 15;
+  const bTh = a.sobrancelha === "Grossas e marcadas" ? 6.5 : a.sobrancelha === "Finas" ? 2.6 : 4.2;
+  [-1, 1].forEach(sd => {
+    const ex = cx + sd * gap;
+    let d;
+    if(a.sobrancelha === "Juntas no meio")
+      d = "M" + P(ex + sd * 13, browY + 1.5) + " Q" + P(ex, browY - 3) + " " + P(ex - sd * 18, browY + 1);
+    else if(a.sobrancelha === "Arqueadas")
+      d = "M" + P(ex - 13, browY + 2) + " Q" + P(ex, browY - 6.5) + " " + P(ex + 13, browY + 1);
+    else if(a.sobrancelha === "Retas e médias")
+      d = "M" + P(ex - 13, browY + 1) + " L" + P(ex + 13, browY);
+    else
+      d = "M" + P(ex - 13, browY + 1.5) + " Q" + P(ex, browY - 3.5) + " " + P(ex + 13, browY + 1.5);
+    s += '<path d="' + d + '" stroke="' + browHex + '" stroke-width="' + bTh + '" fill="none" stroke-linecap="round"/>';
+  });
+  /* cabelo (por cima de tudo) — desenho genérico por estilo, arte própria */
+  if(bald){
+    s += '<ellipse cx="' + R(cx - SH.top * 0.3) + '" cy="' + R(y0 + len * 0.12) + '" rx="15" ry="8" fill="#ffffff" opacity="0.10" transform="rotate(-18 ' + R(cx - SH.top * 0.3) + ' ' + R(y0 + len * 0.12) + ')"/>';
+  } else {
+    const hlY = y0 + len * (a.testa === "Baixa" ? 0.235 : a.testa === "Alta" ? 0.13 : 0.185);
+    const w1 = SH.top * 1.04;
+    const sideShort = y0 + len * 0.30;
+    const cap = (sideY, top, op) =>
+      '<path d="M' + P(cx - w1, sideY) +
+      ' C' + P(cx - w1, y0 + len * 0.06) + ' ' + P(cx - SH.top * 0.55, top) + ' ' + P(cx, top) +
+      ' C' + P(cx + SH.top * 0.55, top) + ' ' + P(cx + w1, y0 + len * 0.06) + ' ' + P(cx + w1, sideY) +
+      ' C' + P(cx + w1 * 0.55, hlY + 7) + ' ' + P(cx + 15, hlY) + ' ' + P(cx, hlY + 4) +
+      ' C' + P(cx - 15, hlY) + ' ' + P(cx - w1 * 0.55, hlY + 7) + ' ' + P(cx - w1, sideY) + ' Z" fill="' + hairHex + '" opacity="' + op + '"/>';
+    const capBumpy = (sideY, top, op) => {
+      let d = "M" + P(cx - w1, sideY) +
+        ' C' + P(cx - w1, y0 + len * 0.06) + ' ' + P(cx - SH.top * 0.55, top) + ' ' + P(cx, top) +
+        ' C' + P(cx + SH.top * 0.55, top) + ' ' + P(cx + w1, y0 + len * 0.06) + ' ' + P(cx + w1, sideY) +
+        ' C' + P(cx + w1 * 0.8, hlY + 10) + ' ' + P(cx + w1 * 0.68, hlY + 6) + ' ' + P(cx + w1 * 0.6, hlY + 4);
+      const steps = 6, xa0 = cx + w1 * 0.6, xa1 = cx - w1 * 0.6;
+      for(let i = 0; i < steps; i++){
+        const xa = xa0 + (xa1 - xa0) * i / steps, xb = xa0 + (xa1 - xa0) * (i + 1) / steps;
+        d += ' Q' + P((xa + xb) / 2, hlY + 11) + ' ' + P(xb, hlY + 4);
+      }
+      d += ' C' + P(cx - w1 * 0.68, hlY + 6) + ' ' + P(cx - w1 * 0.8, hlY + 10) + ' ' + P(cx - w1, sideY) + ' Z';
+      return '<path d="' + d + '" fill="' + hairHex + '" opacity="' + op + '"/>';
+    };
+    const fadeSides = () => [-1, 1].map(sd =>
+      '<path d="M' + P(cx + sd * w1 * 0.99, y0 + len * 0.16) + ' L' + P(cx + sd * w1 * 0.99, sideShort) + ' L' + P(cx + sd * w1 * 0.80, sideShort) + ' L' + P(cx + sd * w1 * 0.82, y0 + len * 0.16) + ' Z" fill="' + skin + '" opacity="0.45"/>'
+    ).join("");
+    if(estilo === "Raspado / bem curto") s += cap(y0 + len * 0.235, y0 - 1, 0.85);
+    else if(estilo === "Curto cacheado com degradê"){ s += capBumpy(sideShort, y0 - 5, 1); s += fadeSides(); }
+    else if(estilo === "Curto com degradê (fade)"){ s += cap(sideShort, y0 - 4, 1); s += fadeSides(); }
+    else if(estilo === "Topete"){
+      s += cap(sideShort, y0 - 4, 1);
+      s += '<path d="M' + P(cx - w1 * 0.7, hlY + 2) + ' C' + P(cx - w1 * 0.75, y0 - 26) + ' ' + P(cx + w1 * 0.4, y0 - 30) + ' ' + P(cx + w1 * 0.72, hlY - 2)
+         + ' C' + P(cx + w1 * 0.4, hlY + 8) + ' ' + P(cx - w1 * 0.4, hlY + 8) + ' ' + P(cx - w1 * 0.7, hlY + 2) + ' Z" fill="' + hairHex + '"/>';
+    }
+    else if(estilo === "Repartido de lado"){
+      s += cap(sideShort, y0 - 4, 1);
+      s += '<path d="M' + P(cx - 15, y0 - 1) + ' L' + P(cx - 19, hlY + 3) + '" stroke="' + skin + '" stroke-width="2.6" fill="none"/>';
+    }
+    else if(estilo === "Médio, jogado pra trás") s += cap(y0 + len * 0.50, y0 - 5, 1);
+    else if(estilo === "Cacheado médio") s += capBumpy(y0 + len * 0.48, y0 - 7, 1);
+    else if(estilo === "Longo"){
+      [-1, 1].forEach(sd => {
+        s += '<path d="M' + P(cx + sd * SH.cheek * 0.86, y0 + len * 0.20) + ' L' + P(cx + sd * SH.cheek * 1.06, y0 + len * 0.22) + ' L' + P(cx + sd * SH.cheek * 1.02, chinY + 10) + ' L' + P(cx + sd * SH.cheek * 0.80, chinY + 4) + ' Z" fill="' + hairHex + '"/>';
+      });
+      s += cap(y0 + len * 0.34, y0 - 5, 1);
+    }
+    else if(estilo === "Tranças / dreads"){
+      s += cap(sideShort, y0 - 4, 1);
+      [-1, 1].forEach(sd => { for(let i = 0; i < 3; i++){
+        const sx = cx + sd * SH.cheek * (0.88 + i * 0.10);
+        s += '<path d="M' + P(sx, y0 + len * 0.26) + ' L' + P(sx + sd * 2, chinY - 14 - i * 6) + '" stroke="' + hairHex + '" stroke-width="5.5" stroke-linecap="round" fill="none"/>';
+      }});
+    }
+    else if(estilo === "Moicano / espetado"){
+      s += '<path d="M' + P(cx - 14, sideShort) + ' L' + P(cx - 13, y0 - 4) + ' L' + P(cx - 7, y0 - 22) + ' L' + P(cx - 2, y0 - 9) + ' L' + P(cx + 3, y0 - 24) + ' L' + P(cx + 8, y0 - 9) + ' L' + P(cx + 13, y0 - 19) + ' L' + P(cx + 14, sideShort)
+         + ' C' + P(cx + 8, hlY + 4) + ' ' + P(cx - 8, hlY + 4) + ' ' + P(cx - 14, sideShort) + ' Z" fill="' + hairHex + '"/>';
+    }
+    else s += cap(sideShort, y0 - 4, 1); // Curto liso e padrão
+  }
+  return '<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Prévia ilustrativa do seu boneco">' + s + '</svg>';
+}
+
 /* ============ FICHA ============ */
 // Itens da ficha: título, texto do valor, chaves de resposta que compõem o item e o passo onde se ajusta.
 function fichaItems(){
@@ -505,17 +736,23 @@ function fichaText(){
     L.push(line);
   });
   L.push("");
-  L.push("⚠ É a aproximação máxima com as opções do jogo — não é scan 3D. Itens com [⚠ confira] são sugestões da análise ou medidas que foto de frente não mostra (perfil, dentes, orelhas): ajuste olhando sua foto.");
+  L.push("⚠ É a aproximação máxima com as opções do jogo — não é scan 3D. TODOS os itens vêm preenchidos: os [✔ automático] foram medidos da sua foto; os [⚠ confira] são a sugestão mais próxima que a análise encontrou — inclusive o que foto de frente não mede (projeção do nariz/queixo, dentes, orelhas). Preenchido NÃO significa certeza: confira os itens [⚠ confira] na sua foto antes de aplicar. O estilo de cabelo/barba é descrito por aparência; o número exato na grade do jogo é você quem acha na sua tela.");
   return L.join("\n");
 }
 
 function renderFinal(){
   const txt = fichaText();
   const items = fichaItems();
+  const vsHtml = state.photo
+    ? '<div class="group-title">Você x Seu boneco</div>'
+      + '<div class="vs"><figure><img class="ph" src="'+state.photo+'" alt="Sua foto"><figcaption>VOCÊ</figcaption></figure>'
+      + '<figure><div class="av">'+avatarSVG()+'</div><figcaption>SEU BONECO (prévia)</figcaption></figure></div>'
+      + '<p class="prevnote">⚠ <b>Prévia ilustrativa</b> das suas escolhas, desenhada pelo app a partir desta ficha. O boneco de verdade é montado no criador do FC 26 com os itens abaixo — o visual final é o do jogo, não o deste desenho. Tocou num item e ajustou? A prévia muda junto.</p>'
+    : '';
   let html = '<section class="card step"><h2>Sua ficha de configuração 🎉</h2>'
     + '<p class="hint">Abra o criador do FC 26 (Pro Clubs ou Carreira), deixe esta ficha do lado e aplique item por item, na ordem. <b>Toque num item pra ajustar</b> qualquer medida.'
     + (state.analyzed ? ' Itens com selo <span class="pill auto">✔ automático</span> foram medidos da sua foto; os com <span class="pill check">⚠ confira</span> são sugestões ou medidas que a foto de frente não mostra — confira antes de aplicar.' : '')
-    + '</p><div id="fitems">';
+    + '</p>' + vsHtml + '<div id="fitems">';
   items.forEach(it=>{
     const b = itemBadge(it);
     const pill = b==="auto" ? '<span class="pill auto">✔ automático</span>'
@@ -758,6 +995,9 @@ function colorDist(a, b){ // distância ponderada (olho humano é mais sensível
 function computeAnswers(m, S){
   const A = {}, C = {}; // respostas e confiança: "auto" | "confira"
   const set = (k, v, conf)=>{ if(v){ A[k]=v; C[k]=conf; } };
+  // fill: preenche SÓ se estiver vazio, sempre como sugestão (selo "confira").
+  // É a base da regra "nenhum campo vazio" (ver fim desta função e spec §11.6).
+  const fill = (k, v)=>{ if(!A[k] && v){ A[k]=v; C[k]="confira"; } };
 
   /* Formato da cabeça — combina razão altura/largura com mandíbula x testa:
      - razão A/L >= 1,42 → Longo/Retangular
@@ -784,18 +1024,31 @@ function computeAnswers(m, S){
     const r = m.foreheadH / m.faceH;
     set("testa", r < 0.30 ? "Baixa" : r <= 0.37 ? "Média" : "Alta", "auto");
   }
+  // Motor sem topo da testa (face-api): testa entra com o nível mais provável.
+  fill("testa", m.faceH ? "Média" : null);
   /* Mandíbula (Jaw): largura da mandíbula / largura do rosto.
      < 0,80 Estreita/fina · 0,80–0,89 Média · >= 0,90 Larga e marcada */
   if(m.jawW && m.faceW){
     const r = m.jawW / m.faceW;
     set("mandibula", r < 0.80 ? "Estreita/fina" : r < 0.90 ? "Média" : "Larga e marcada", "auto");
+    /* Pescoço — fora da malha facial: INFERIDO da mandíbula (mandíbula larga
+       costuma vir com pescoço mais grosso) → selo confira. */
+    fill("pescoco", r >= 0.90 ? "Grosso" : r < 0.80 ? "Fino" : "Médio");
   }
   /* Nariz (Nose) — largura: largura das asas do nariz / largura do rosto.
      < 0,205 Estreito · 0,205–0,265 Médio · > 0,265 Largo.
-     Projeção e ponta NÃO se medem em foto de frente (pedem perfil) → confira. */
+     Projeção NÃO se mede em foto de frente (pede perfil): é INFERIDA da
+     largura frontal (nariz largo tende a projetar mais) → selo confira.
+     Ponta: posição vertical da ponta vs base do nariz (MediaPipe 1 vs 94;
+     face-api 30 vs 33) — ponta acima da base sugere ponta pra cima. */
   if(m.noseW && m.faceW){
     const r = m.noseW / m.faceW;
     set("narizLargura", r < 0.205 ? "Estreito" : r <= 0.265 ? "Médio" : "Largo", "auto");
+    fill("narizProjecao", r > 0.265 ? "Bem projetado" : r < 0.205 ? "Pouco pra frente" : "Normal");
+  }
+  if(m.noseTipRel !== null && m.noseTipRel !== undefined){
+    const r = m.noseTipRel;
+    fill("narizPonta", r > 0.16 ? "Pra cima" : r < 0.02 ? "Pra baixo" : "Neutra");
   }
   /* Olhos — espaçamento: distância entre os cantos internos / largura média do olho.
      < 0,85 Juntos · 0,85–1,25 Proporcionais (o clássico "um olho de distância") · > 1,25 Afastados */
@@ -841,6 +1094,13 @@ function computeAnswers(m, S){
     const r = m.chinW / m.jawW;
     set("queixoFormato", r >= 0.52 ? "Quadrado" : "Arredondado", "confira");
   }
+  /* Queixo — projeção: pede perfil; INFERIDA da altura do queixo (lábio
+     inferior → ponta do queixo) sobre a altura do rosto. Queixo mais longo
+     tende a ser mais projetado → selo confira. */
+  if(m.chinH && m.faceH){
+    const r = m.chinH / m.faceH;
+    fill("queixo", r > 0.16 ? "Projetado pra frente" : r < 0.10 ? "Recuado" : "Neutro");
+  }
   /* Sobrancelhas — espessura média das sobrancelhas / largura do rosto.
      >= 0,030 Grossas e marcadas · <= 0,018 Finas · meio → Retas e médias.
      Arco/desenho não sai da espessura → selo confira. */
@@ -861,6 +1121,9 @@ function computeAnswers(m, S){
         SKIN_TONES.forEach((hex, i)=>{ const d = colorDist(avg, hexRgb(hex)); if(d < bestD){ bestD = d; best = i; } });
         set("tom", "Tom " + (best+1) + " de 6", "auto");
         m._skin = avg;
+        /* Detalhe da pele: variação (desvio de luminância) alta nas bochechas
+           sugere sardas/marcas; pele lisa varia pouco → sugestão, confira. */
+        fill("pele", (p1.std + p2.std) / 2 > 26 ? "Com sardas" : "Lisa e uniforme");
       }
     }
     // Cor dos olhos: amostra da íris (só MediaPipe tem landmark de íris).
@@ -875,7 +1138,9 @@ function computeAnswers(m, S){
         else if(b > r && b >= g) eye = L > 115 ? "Azul claro (Light Blue)" : "Azul";
         else if(g > r && g >= b) eye = "Verde";
         else if(r >= g && g >= b) eye = L < 95 ? "Castanho (Brown)" : L <= 135 ? "Castanho claro (Light Brown)" : "Mel / avelã";
-        if(eye) set("olhoCor", eye, "auto");
+        // MediaPipe: íris de verdade → automático. Motor reserva: centro do
+        // olho estimado pelos landmarks → sugestão, selo confira.
+        if(eye) set("olhoCor", eye, m.estimated ? "confira" : "auto");
       }
     }
     // Cor do cabelo: amostra da faixa logo acima da testa. Guardas: se a cor
@@ -887,7 +1152,38 @@ function computeAnswers(m, S){
         let best = null, bestD = 1e9;
         HAIR_COLORS.forEach(o=>{ const d = colorDist(hp, hexRgb(o.sw)); if(d < bestD){ bestD = d; best = o.v; } });
         if(best) set("cabeloCor", best, "confira");
+        m._hair = hp; // amostra do cabelo: base da sugestão de estilo abaixo
+      } else if(hp && hp.std < 42){
+        // faixa acima da testa ≈ cor da pele → provável careca (não é fundo)
+        fill("cabeloCor", "Careca / sem cabelo");
+        m._bald = true;
       }
+    }
+    /* Estilo de cabelo — SUGESTÃO (selo confira), nunca campo vazio:
+       comprimento estimado por até onde a cor do cabelo desce nas laterais
+       da cabeça (níveis: sobrancelha=1, olho=2, nariz=3, boca=4) e textura
+       pelo desvio da amostra (cacheado varia mais que liso). Volume no topo
+       sugere topete. O NÚMERO exato do estilo na grade do FC 26 continua
+       sendo escolha do usuário no jogo — a ficha avisa isso ao lado. */
+    if(m._bald || A.cabeloCor === "Careca / sem cabelo"){
+      fill("cabeloEstilo", "Careca");
+    } else if(m._hair){
+      let depth = 0;
+      (m.hairSides || []).forEach(pt=>{
+        const sp = S.patch(pt.x, pt.y, Math.max(3, Math.round(S.w*0.012)));
+        if(sp && colorDist(sp, m._hair) < 46 && pt.lvl > depth) depth = pt.lvl;
+      });
+      let tall = false;
+      if(m.hairTop2){
+        const tp = S.patch(m.hairTop2.x, m.hairTop2.y, Math.max(3, Math.round(S.w*0.016)));
+        if(tp && colorDist(tp, m._hair) < 46) tall = true;
+      }
+      const curly = m._hair.std > 30;
+      fill("cabeloEstilo",
+        depth >= 4 ? "Longo" :
+        depth === 3 ? (curly ? "Cacheado médio" : "Médio, jogado pra trás") :
+        tall ? "Topete" :
+        curly ? "Curto cacheado com degradê" : "Curto com degradê (fade)");
     }
     // Cor da sobrancelha vs cabelo: compara a luminância da sobrancelha com a do cabelo
     if(m.browPt && A.cabeloCor && m.hairPt){
@@ -912,12 +1208,24 @@ function computeAnswers(m, S){
       }
     }
   }
-  /* NÃO medidos em foto de frente (ficam vazios, selo confira na ficha):
-     narizProjecao e queixo (pedem perfil), narizPonta (ângulo sutil),
-     dentes (boca fechada), pele/detalhe (sardas são ambíguas em foto),
-     orelhas (cobertas/fora do recorte do rosto), pescoco (fora da malha
-     facial) e cabeloEstilo (a grade do jogo é numerada; estilo é escolha
-     visual guiada, nunca chute da IA). */
+  /* REGRA DO BRYAN (2026-12-19, spec §11.6): NENHUM campo fica vazio.
+     O que a foto de frente não mede (projeções, dentes, orelhas) ou o motor
+     reserva não alcança entra aqui com o valor MAIS PROVÁVEL — nível do meio
+     ou opção mais comum — sempre com selo "confira". Preencher tudo NÃO é
+     certeza: é a sugestão mais próxima, pra conferir na foto. */
+  const FALLBACK = {
+    cabeca:"Oval", testa:"Média", tom:"Tom 3 de 6", pele:"Lisa e uniforme",
+    cabeloCor:"Castanho Escuro (Dark Brown)", cabeloEstilo:"Curto com degradê (fade)",
+    sobrancelha:"Retas e médias", sobrancelhaCor:"Igual ao cabelo",
+    olhoCor:"Castanho escuro (Brown)", olhoFormato:"Amendoados", olhoEspacamento:"Proporcionais",
+    narizLargura:"Médio", narizProjecao:"Normal", narizPonta:"Neutra",
+    bocaLargura:"Média", labios:"Médios", dentes:"Retos e alinhados",
+    bochechas:"Normais", bochechaCheia:"Médias",
+    queixo:"Neutro", queixoFormato:"Arredondado", mandibula:"Média",
+    orelhaTamanho:"Médias", orelhaPosicao:"Neutras",
+    barba:"Sem barba", pescoco:"Médio"
+  };
+  Object.keys(FALLBACK).forEach(k => fill(k, FALLBACK[k]));
   return { answers:A, conf:C };
 }
 
@@ -942,6 +1250,18 @@ function metricsFromMediaPipe(lm, img){
   const faceH = D(10,152);
   const hairPt = (lm[10].y - 0.10 * (lm[152].y - lm[10].y)) > 0.01
     ? { x: lm[151].x, y: lm[10].y - 0.10 * (lm[152].y - lm[10].y) } : null;
+  // Métricas da regra "nenhum campo vazio": ponta do nariz, altura do queixo,
+  // segundo ponto de cabelo (volume no topo) e laterais da cabeça (comprimento
+  // do cabelo por nível: sobrancelha=1, olho=2, nariz=3, boca=4).
+  const noseBaseY = Math.abs(Y(6) - Y(94));
+  const noseTipRel = noseBaseY > 0.001 ? (Y(94) - Y(1)) / noseBaseY : null;
+  const hairTop2 = (lm[10].y - 0.24 * (lm[152].y - lm[10].y)) > 0.01
+    ? { x: lm[151].x, y: lm[10].y - 0.24 * (lm[152].y - lm[10].y) } : null;
+  const hairSides = [];
+  [[234,105,159,49,61],[454,334,386,279,291]].forEach(([side,brow,eye,nose,mouth], si)=>{
+    const sx = lm[side].x + (si===0 ? -0.02 : 0.02);
+    [[brow,1],[eye,2],[nose,3],[mouth,4]].forEach(([idx,lvl])=> hairSides.push({ x:sx, y:lm[idx].y, lvl }));
+  });
   return {
     faceW: D(234,454), faceH,
     foreheadW: D(109,338), foreheadH: Math.abs((Y(105)+Y(334))/2 - Y(10)),
@@ -954,7 +1274,7 @@ function metricsFromMediaPipe(lm, img){
     irisR: lm.length > 473 ? {x:lm[468].x, y:lm[468].y} : null,
     chinPt:{x:lm[200].x, y:lm[200].y},
     browPt:{x:lm[105].x, y:lm[105].y},
-    hairPt, estimated:false
+    hairPt, hairTop2, hairSides, noseTipRel, chinH: D(17,152), estimated:false
   };
 }
 
@@ -974,6 +1294,26 @@ function metricsFromFaceApi(pts, img){
   const eyeHR = (D(37,41) + D(38,40)) / 2, eyeHL = (D(43,47) + D(44,46)) / 2;
   const mid = (a,b)=>{ const A=N(a), B=N(b); return { x:(A.x+B.x)/2, y:(A.y+B.y)/2 }; };
   const tri = (a,b,c)=>{ const A=N(a), B=N(b), C=N(c); return { x:(A.x+B.x+C.x)/3, y:(A.y+B.y+C.y)/3 }; };
+  // Métricas da regra "nenhum campo vazio" neste motor: cabelo estimado acima
+  // da sobrancelha (a testa é ~43% da distância sobrancelha→queixo), íris pelo
+  // centro do olho, laterais da cabeça e ponta do nariz/altura do queixo.
+  const browYn = (pts[19].y + pts[24].y) / 2 / img.naturalHeight;
+  const chinYn = pts[8].y / img.naturalHeight;
+  const bcN = Math.max(0.01, chinYn - browYn);
+  const midNx = (pts[19].x + pts[24].x) / 2 / img.naturalWidth;
+  const hairPt = (browYn - 0.38 * bcN) > 0.015 ? { x: midNx, y: browYn - 0.38 * bcN } : null;
+  const hairTop2 = (browYn - 0.62 * bcN) > 0.01 ? { x: midNx, y: browYn - 0.62 * bcN } : null;
+  const hairSides = [];
+  [[0,19,36,31,48],[16,24,45,35,54]].forEach(([side,brow,eye,nose,mouth], si)=>{
+    const sx = pts[side].x / img.naturalWidth + (si===0 ? -0.02 : 0.02);
+    [[brow,1],[eye,2],[nose,3],[mouth,4]].forEach(([idx,lvl])=> hairSides.push({ x:sx, y: pts[idx].y / img.naturalHeight, lvl }));
+  });
+  const irisR = {
+    x: [36,37,38,39,40,41].reduce((sum,i)=> sum + pts[i].x, 0) / 6 / img.naturalWidth,
+    y: [36,37,38,39,40,41].reduce((sum,i)=> sum + pts[i].y, 0) / 6 / img.naturalHeight
+  };
+  const noseBaseY = Math.abs(P(27).y - P(33).y);
+  const noseTipRel = noseBaseY > 0.001 ? (P(33).y - P(30).y) / noseBaseY : null;
   return {
     faceW: D(0,16), faceH: browChin / 0.70,
     foreheadW: null, foreheadH: null,
@@ -983,9 +1323,9 @@ function metricsFromFaceApi(pts, img){
     eyeW: (eyeWR+eyeWL)/2, eyeH: (eyeHR+eyeHL)/2, innerEye: D(39,42),
     chinW: D(6,10), browThick: null,
     cheekR: tri(31,2,41), cheekL: tri(35,14,46),
-    irisR: null,
+    irisR,
     chinPt: mid(8,57),
-    browPt: null, hairPt: null, estimated:true
+    browPt: N(19), hairPt, hairTop2, hairSides, noseTipRel, chinH: D(57,8), estimated:true
   };
 }
 
