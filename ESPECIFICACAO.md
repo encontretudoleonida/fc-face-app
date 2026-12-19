@@ -5,7 +5,8 @@ trabalham no MESMO projeto seguindo ESTE documento. Se algo aqui conflitar com u
 a ideia nova só vale depois de ser escrita aqui, com os dois de acordo.
 
 Última atualização: 2026-12-19 (V2 — análise automática no aparelho + foto pela câmera;
-regra "nenhum campo vazio" §11.6 + prévia do boneco em SVG §12)
+regra "nenhum campo vazio" §11.6 + prévia do boneco em SVG §12;
+proposta do primo: captura guiada ao vivo §13, aguardando aprovação do Bryan)
 
 ---
 
@@ -230,6 +231,9 @@ detalhes do FC 27 (jogo ainda não lançado na data desta spec).
   medição fraca/inferência entra como sugestão mais próxima + selo "confira".
 - ✅ Prévia do boneco (§12): avatar em SVG gerado dos valores da ficha, lado a
   lado com a foto na ficha final e em miniatura ao vivo nos passos de ajuste.
+- ⏳ Proposta do primo (§13, 2026-12-19): captura guiada ao vivo sem tirar foto
+  por foto — implementada em branch `primo/*`, **aguardando aprovação do Bryan**
+  pra entrar na `main`.
 - ⏭️ Primo: preencher o §7 com o FC 26 aberto; testar 2–3 fichas reais no jogo.
 - ⏭️ Futuro (depois do catálogo fino): números reais de cabelo/barba na ficha, faixa
   real dos sliders, talvez passo de físico/kit.
@@ -408,3 +412,36 @@ copiado do jogo) a partir dos **valores atuais da ficha**.
 ilustrativa das escolhas** — o visual final é o do criador do FC 26, não o
 deste desenho. A prévia serve pra conferir se as escolhas combinam entre si,
 não promete que o boneco do jogo fica igual ao desenho.
+
+---
+
+## 13. Proposta do primo — captura guiada ao vivo (2026-12-19, aguardando aprovação do Bryan)
+
+Pedido do primo: reconhecer o rosto **sem tirar várias fotos manualmente**.
+Implementado em branch `primo/*` sobre a V3, **sem alterar** análise, ficha,
+selos, catálogo nem a prévia do §12. Só entra na `main` com o Bryan de acordo
+(regra §4.1).
+
+**Como funciona:** na tela da foto, o botão em destaque **"🎥 Escanear ao
+vivo"** abre a câmera frontal **uma vez** (getUserMedia, mesmas condições do
+§11.4) e guia o usuário por 5 direções — **frente → esquerda → direita →
+cima → baixo** — com instrução e seta grandes, barra de progresso e
+miniaturas do que já foi capturado. Cada direção é fotografada
+**automaticamente** após uma contagem curta (3·2·1), sem tocar em capturar.
+Dá pra **cancelar** a qualquer momento. Ao terminar:
+
+- A **foto de frente** alimenta o fluxo existente (`setPhoto` + análise
+  automática V2), exatamente como a foto da câmera/galeria.
+- As outras 4 direções ficam **só como referência visual local**
+  (miniaturas na tela da foto e na ficha final, na memória da página) pra
+  conferir os itens de perfil. **Nenhuma imagem sai do aparelho.**
+
+**Limites honestos (rótulo na tela):** é **captura guiada**, não scan 3D, e
+**não mede perfil** — projeção/ponta do nariz, projeção do queixo, orelhas
+etc. continuam sugestão com selo **"⚠ confira"** (§11.2/§11.6), agora com a
+foto de referência do lado pra conferir. Nenhuma medida nova é prometida.
+
+**Fallback:** se getUserMedia não existir, for negado ou falhar (ex.:
+`file://`, sem HTTPS), o app avisa com clareza na tela da foto e mantém os
+botões atuais (**"📷 Tirar foto agora"** e **"🖼️ Escolher da galeria"**) —
+nunca trava, igual ao §11.4.

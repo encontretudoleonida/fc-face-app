@@ -144,6 +144,29 @@
   .cam .tip{position:absolute;left:0;right:0;top:calc(10px + env(safe-area-inset-top));text-align:center;
     color:#fff;font-size:14px;padding:0 20px;text-shadow:0 1px 6px #000;line-height:1.45}
   .cam .bar{background:#0a0f0d;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:9px}
+  /* captura guiada ao vivo (proposta do primo — ver ESPECIFICACAO.md §13) */
+  .btn-live{background:linear-gradient(135deg,var(--volt),#00b0ff);color:var(--dark);font-size:17px}
+  .live-note{font-size:12.5px;color:var(--mut);text-align:center;margin:2px 6px 0;line-height:1.45}
+  .scan-arrow{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-size:74px;line-height:1;
+    text-shadow:0 2px 14px #000;animation:scanpulse 1s ease-in-out infinite;pointer-events:none}
+  @keyframes scanpulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.18)}}
+  .scan-count{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);font-size:96px;font-weight:900;
+    color:var(--volt);text-shadow:0 2px 18px #000;pointer-events:none}
+  .scan-head{background:#0a0f0d;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;text-align:center}
+  .scan-head .dir{font-size:21px;font-weight:900}
+  .scan-head .sub2{color:var(--mut);font-size:13px;margin-top:2px}
+  .scan-track{height:9px;background:var(--card2);border-radius:99px;overflow:hidden;margin:12px 2px 0}
+  .scan-fill{height:100%;background:linear-gradient(90deg,var(--volt2),#00b0ff);width:0%;transition:width .5s}
+  .scan-thumbs{display:flex;gap:8px;justify-content:center;padding:10px 12px 2px;background:#0a0f0d;min-height:64px}
+  .scan-thumbs figure{margin:0;text-align:center}
+  .scan-thumbs img{width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid var(--volt);display:block}
+  .scan-thumbs figcaption{font-size:10.5px;color:var(--mut);margin-top:3px}
+  .scan-thumbs .slot{width:52px;height:52px;border-radius:10px;border:2px dashed var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--mut)}
+  .refstrip{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:2px}
+  .refstrip figure{margin:0;text-align:center;flex:0 0 auto}
+  .refstrip img{width:64px;height:64px;object-fit:cover;border-radius:11px;border:1px solid var(--line);display:block}
+  .refstrip figcaption{font-size:10.5px;color:var(--mut);margin-top:3px}
   footer{text-align:center;color:var(--mut);font-size:12px;margin-top:26px;line-height:1.6}
   .hidden{display:none!important}
 </style>
@@ -224,6 +247,24 @@
   <div class="bar">
     <button class="btn ghost" id="cam-cancel" type="button" style="flex:0 0 110px">Cancelar</button>
     <button class="btn primary" id="cam-shot" type="button">📸 Capturar</button>
+  </div>
+</div>
+<!-- captura guiada ao vivo (proposta do primo, §13): câmera abre 1 vez, 5 direções, captura automática -->
+<div class="cam" id="scan" role="dialog" aria-label="Captura guiada ao vivo">
+  <div class="scan-head">
+    <div class="dir" id="scan-dir">Olhe pra frente 🙂</div>
+    <div class="sub2" id="scan-step">Direção 1 de 5 · fique parado, a foto sai sozinha</div>
+    <div class="scan-track"><div class="scan-fill" id="scan-fill"></div></div>
+  </div>
+  <div class="stage-cam">
+    <video id="scan-video" autoplay playsinline muted></video>
+    <div class="guide"></div>
+    <div class="scan-arrow" id="scan-arrow">🙂</div>
+    <div class="scan-count" id="scan-count"></div>
+  </div>
+  <div class="scan-thumbs" id="scan-thumbs"></div>
+  <div class="bar">
+    <button class="btn ghost" id="scan-cancel" type="button" style="flex:1">✕ Cancelar</button>
   </div>
 </div>
 <canvas id="cam-canvas" class="hidden"></canvas>
@@ -350,7 +391,8 @@ const STEPS = [
 ];
 
 /* ============ ESTADO ============ */
-const state = { photo:null, answers:{}, step:0, analyzed:false, conf:{}, returnFinal:false, analysisNote:"" };
+const state = { photo:null, answers:{}, step:0, analyzed:false, conf:{}, returnFinal:false, analysisNote:"",
+  scanShots:[] }; // miniaturas da captura ao vivo (só referência visual local, §13)
 const stage = document.getElementById('stage');
 const btnNext = document.getElementById('btn-next');
 const btnBack = document.getElementById('btn-back');
@@ -382,6 +424,7 @@ function stepIndexById(id){ return STEPS.findIndex(s=>s.id===id); }
 function setPhoto(dataUrl){
   state.photo = dataUrl;
   state.answers = {}; state.conf = {}; state.analyzed = false; state.analysisNote = "";
+  state.scanShots = []; // foto nova fora da captura ao vivo apaga as referências antigas
   document.getElementById('pb-img').src = dataUrl;
   render();
 }
@@ -450,6 +493,9 @@ function renderPhoto(){
   let html = '<section class="card step"><h2>Sua foto</h2>'
     + '<p class="hint">Foto <b>de frente</b>, com luz boa e sem filtro. Você pode <b>tirar na hora</b> com a câmera frontal ou <b>enviar da galeria</b> — depois a análise automática mede seu rosto e monta a ficha.</p>'
     + '<div class="big-actions">'
+    + '<button class="btn btn-live" id="btn-scan" type="button">🎥 Escanear ao vivo — sem tirar foto por foto</button>'
+    + '<div class="live-note">A câmera abre <b>uma vez</b> e guia você por 5 direções, capturando sozinha. '
+    + 'É <b>captura guiada</b>, não scan 3D: a análise usa a foto de frente e as outras viram referência pra conferir.</div>'
     + '<button class="btn btn-cam" id="btn-camera" type="button">📷 Tirar foto agora</button>'
     + '<button class="btn btn-gal" id="btn-gallery" type="button">🖼️ Escolher da galeria</button>'
     + '</div>'
@@ -463,6 +509,7 @@ function renderPhoto(){
   if(state.analysisNote){
     html += '<div class="failbox">'+state.analysisNote+'</div>';
   }
+  html += scanRefStrip();
   html += '<ul class="tips"><li>Frente, olhando pra câmera, expressão neutra.</li>'
     + '<li>Sem óculos de sol, boné ou filtro de beleza.</li>'
     + '<li>Se der, prenda o cabelo pra trás numa segunda foto — ajuda nos passos de testa e orelhas.</li></ul>'
@@ -470,6 +517,7 @@ function renderPhoto(){
   stage.innerHTML = html;
   const prev = document.getElementById('preview');
   if(state.photo){ prev.src = state.photo; prev.style.display='block'; }
+  document.getElementById('btn-scan').addEventListener('click', openScan);
   document.getElementById('btn-camera').addEventListener('click', openCamera);
   document.getElementById('btn-gallery').addEventListener('click', ()=> document.getElementById('file-gallery').click());
   if(state.photo){
@@ -752,7 +800,7 @@ function renderFinal(){
   let html = '<section class="card step"><h2>Sua ficha de configuração 🎉</h2>'
     + '<p class="hint">Abra o criador do FC 26 (Pro Clubs ou Carreira), deixe esta ficha do lado e aplique item por item, na ordem. <b>Toque num item pra ajustar</b> qualquer medida.'
     + (state.analyzed ? ' Itens com selo <span class="pill auto">✔ automático</span> foram medidos da sua foto; os com <span class="pill check">⚠ confira</span> são sugestões ou medidas que a foto de frente não mostra — confira antes de aplicar.' : '')
-    + '</p>' + vsHtml + '<div id="fitems">';
+    + '</p>' + vsHtml + scanRefStrip() + '<div id="fitems">';
   items.forEach(it=>{
     const b = itemBadge(it);
     const pill = b==="auto" ? '<span class="pill auto">✔ automático</span>'
@@ -796,7 +844,7 @@ function renderFinal(){
   document.getElementById('btn-showtext').addEventListener('click', ()=>{
     document.getElementById('ficha').classList.toggle('hidden');
   });
-  document.getElementById('btn-restart').addEventListener('click', ()=>{ state.answers = {}; state.conf = {}; state.analyzed = false; state.returnFinal = false; state.step = 0; render(); });
+  document.getElementById('btn-restart').addEventListener('click', ()=>{ state.answers = {}; state.conf = {}; state.analyzed = false; state.returnFinal = false; state.scanShots = []; state.step = 0; render(); });
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -829,18 +877,22 @@ function closeCamera(){
   if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream = null; }
 }
 document.getElementById('cam-cancel').addEventListener('click', closeCamera);
-document.getElementById('cam-shot').addEventListener('click', ()=>{
-  const video = document.getElementById('cam-video');
+// Fotografa o frame atual de um <video> da câmera frontal, desespelhado
+// (o preview é espelhado com scaleX(-1); a foto salva é a imagem real).
+// Usado pela câmera de foto única (§11.4) e pela captura guiada ao vivo (§13).
+function captureFrame(video){
+  if(!video || !video.videoWidth) return null;
   const cv = document.getElementById('cam-canvas');
-  if(!video.videoWidth){ closeCamera(); return; }
   cv.width = video.videoWidth; cv.height = video.videoHeight;
   const cx = cv.getContext('2d');
-  // espelha de volta: o preview é espelhado (scaleX(-1)), a foto salva é a imagem real
   cx.translate(cv.width, 0); cx.scale(-1, 1);
   cx.drawImage(video, 0, 0);
-  const url = cv.toDataURL('image/jpeg', 0.92);
+  return cv.toDataURL('image/jpeg', 0.92);
+}
+document.getElementById('cam-shot').addEventListener('click', ()=>{
+  const url = captureFrame(document.getElementById('cam-video'));
   closeCamera();
-  setPhoto(url);
+  if(url) setPhoto(url);
 });
 
 /* ============ ARQUIVOS (galeria e câmera nativa) ============ */
@@ -1383,6 +1435,123 @@ async function analyze(){
     render();
   }
 }
+
+/* =====================================================================
+   CAPTURA GUIADA AO VIVO (proposta do primo, 2026-12-19 — spec §13)
+   A câmera frontal abre UMA vez e guia o usuário por 5 direções
+   (frente → esquerda → direita → cima → baixo), capturando cada uma
+   automaticamente após uma contagem curta — sem tocar em "capturar".
+   NÃO é scan 3D e NÃO mede perfil: a foto de FRENTE alimenta o fluxo
+   existente (setPhoto + análise automática V2) e as outras direções
+   ficam só como referência visual local (miniaturas na memória da
+   página) pra conferir os itens de perfil, que seguem com selo
+   "⚠ confira" como manda a spec. Nenhuma imagem sai do aparelho.
+   Se getUserMedia não existir/for negado/falhar, avisa com clareza e
+   volta pra tela da foto com os botões atuais (câmera/galeria).
+   ===================================================================== */
+const SCAN_DIRS = [
+  { id:"frente",   label:"Frente",   arrow:"🙂",  text:"Olhe pra frente 🙂" },
+  { id:"esquerda", label:"Esquerda", arrow:"⬅️", text:"Vire o rosto pra sua esquerda ⬅️" },
+  { id:"direita",  label:"Direita",  arrow:"➡️", text:"Vire o rosto pra sua direita ➡️" },
+  { id:"cima",     label:"Cima",     arrow:"⬆️", text:"Levante um pouco o rosto ⬆️" },
+  { id:"baixo",    label:"Baixo",    arrow:"⬇️", text:"Abaixe um pouco o rosto ⬇️" }
+];
+let scanStream = null, scanTimer = null, scanIdx = 0, scanShotsLocal = [];
+
+function scanRefStrip(){
+  if(!state.scanShots || !state.scanShots.length) return "";
+  let h = '<div class="group-title">Suas fotos de referência (captura ao vivo)</div><div class="refstrip">';
+  state.scanShots.forEach(s=>{
+    h += '<figure><img src="'+s.url+'" alt="Foto '+s.label.toLowerCase()+'"><figcaption>'+s.label+'</figcaption></figure>';
+  });
+  h += '</div><p class="live-note" style="text-align:left;margin:6px 2px 0">A análise mediu a foto de <b>frente</b>. '
+     + 'As outras são só referência visual pra você conferir os itens de perfil (nariz, queixo, orelhas) — eles continuam com selo <b>⚠ confira</b>.</p>';
+  return h;
+}
+function scanRenderThumbs(){
+  const box = document.getElementById('scan-thumbs');
+  let h = "";
+  SCAN_DIRS.forEach((d, i)=>{
+    const shot = scanShotsLocal[i];
+    h += shot
+      ? '<figure><img src="'+shot.url+'" alt=""><figcaption>'+d.label+'</figcaption></figure>'
+      : '<figure><div class="slot">'+d.arrow+'</div><figcaption>'+d.label+'</figcaption></figure>';
+  });
+  box.innerHTML = h;
+}
+function scanStopStream(){
+  if(scanTimer){ clearInterval(scanTimer); scanTimer = null; }
+  if(scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream = null; }
+  document.getElementById('scan').classList.remove('on');
+  document.getElementById('scan-count').textContent = "";
+}
+function scanFail(msg){
+  scanStopStream();
+  state.analysisNote = msg;
+  state.step = 0;
+  render();
+}
+async function openScan(){
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+    scanFail("<b>⚠ A captura ao vivo não abre neste navegador.</b> Sem problema: use <b>“📷 Tirar foto agora”</b> ou <b>“🖼️ Escolher da galeria”</b> aqui embaixo — a análise funciona do mesmo jeito.");
+    return;
+  }
+  try{
+    scanStream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:"user", width:{ideal:1280}, height:{ideal:1280} }, audio:false
+    });
+  }catch(e){
+    scanFail("<b>⚠ Não consegui abrir a câmera pra captura ao vivo</b> (permissão negada ou página sem HTTPS). Sem problema: use <b>“📷 Tirar foto agora”</b> ou <b>“🖼️ Escolher da galeria”</b> aqui embaixo — a análise funciona do mesmo jeito.");
+    return;
+  }
+  scanIdx = 0; scanShotsLocal = [];
+  document.getElementById('scan-video').srcObject = scanStream;
+  document.getElementById('scan').classList.add('on');
+  scanRenderThumbs();
+  scanDirection();
+}
+function scanDirection(){
+  const d = SCAN_DIRS[scanIdx];
+  document.getElementById('scan-dir').textContent = d.text;
+  document.getElementById('scan-arrow').textContent = d.arrow;
+  document.getElementById('scan-step').textContent =
+    "Direção " + (scanIdx+1) + " de " + SCAN_DIRS.length + " · fique parado, a foto sai sozinha 📸";
+  document.getElementById('scan-fill').style.width = Math.round(scanIdx / SCAN_DIRS.length * 100) + "%";
+  let count = 3;
+  const countEl = document.getElementById('scan-count');
+  countEl.textContent = count;
+  scanTimer = setInterval(()=>{
+    count--;
+    if(count > 0){ countEl.textContent = count; return; }
+    clearInterval(scanTimer); scanTimer = null;
+    countEl.textContent = "📸";
+    const url = captureFrame(document.getElementById('scan-video'));
+    if(!url){
+      scanFail("<b>⚠ A câmera não entregou a imagem da captura ao vivo.</b> Tente de novo com luz boa, ou use <b>“📷 Tirar foto agora”</b> / <b>“🖼️ Escolher da galeria”</b>.");
+      return;
+    }
+    scanShotsLocal[scanIdx] = { id:d.id, label:d.label, url:url };
+    scanRenderThumbs();
+    document.getElementById('scan-fill').style.width = Math.round((scanIdx+1) / SCAN_DIRS.length * 100) + "%";
+    scanIdx++;
+    if(scanIdx < SCAN_DIRS.length){
+      setTimeout(()=>{ if(scanStream) scanDirection(); }, 450);
+    }else{
+      const shots = scanShotsLocal.slice();
+      scanStopStream();
+      // A foto de frente alimenta o fluxo existente; as demais são referência.
+      setPhoto(shots[0].url);
+      state.scanShots = shots;
+      render();
+      analyze();
+    }
+  }, 800);
+}
+document.getElementById('scan-cancel').addEventListener('click', ()=>{
+  scanStopStream();
+  state.step = 0;
+  render();
+});
 
 render();
 </script>
