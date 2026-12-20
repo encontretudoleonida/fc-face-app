@@ -1,0 +1,1813 @@
+{
+ "campos_itens_jogo": [
+  "cabeca_base",
+  "tom_de_pele",
+  "tez_complexion",
+  "superficie_pele",
+  "detalhes_pele",
+  "pescoco",
+  "dentes",
+  "cor_olhos",
+  "sobrancelhas_numero",
+  "cor_sobrancelha_barba",
+  "cor_cabelo",
+  "cabelo_numero",
+  "barba_numero",
+  "sculpt",
+  "observacoes"
+ ],
+ "data": "2026-12-19",
+ "descricao": "Base de receitas públicas de face builds do EA FC 25/26 colhidas da comunidade (ideia do Bryan: aprender com as receitas publicadas pra saber como é cada número). Só entra o que a fonte REALMENTE publicou — campo não publicado fica null. Nada foi inventado.",
+ "presets_autorais_app": {
+  "descricao": "Os 10 presets ATUAIS do app (index.html, array PRESETS), escritos por nós a partir das feições — NÃO são receitas da comunidade e NÃO têm números do jogo. Ficam separados das receitas da comunidade de propósito (spec §13). Formato: { nome, frase, valores } com os 26 campos das STEPS.",
+  "origem": "index.html (V4) — cópia fiel em 2026-12-19",
+  "presets": [
+   {
+    "frase": "Rosto fino, queixo com covinha, cabelo longo e liso",
+    "nome": "Michael Jackson",
+    "valores": {
+     "barba": "Sem barba",
+     "bocaLargura": "Média",
+     "bochechaCheia": "Magras",
+     "bochechas": "Marcadas e altas",
+     "cabeca": "Oval",
+     "cabeloCor": "Preto",
+     "cabeloEstilo": "Longo",
+     "dentes": "Retos e alinhados",
+     "labios": "Médios",
+     "mandibula": "Estreita/fina",
+     "narizLargura": "Estreito",
+     "narizPonta": "Neutra",
+     "narizProjecao": "Pouco pra frente",
+     "olhoCor": "Castanho escuro (Brown)",
+     "olhoEspacamento": "Proporcionais",
+     "olhoFormato": "Amendoados",
+     "orelhaPosicao": "Neutras",
+     "orelhaTamanho": "Médias",
+     "pele": "Lisa e uniforme",
+     "pescoco": "Fino",
+     "queixo": "Neutro",
+     "queixoFormato": "Com covinha",
+     "sobrancelha": "Arqueadas",
+     "sobrancelhaCor": "Igual ao cabelo",
+     "testa": "Média",
+     "tom": "Tom 2 de 6"
+    }
+   },
+   {
+    "frase": "Careca, mandíbula forte e pescoço grosso (Todo Mundo Odeia o Chris)",
+    "nome": "Julius Rock",
+    "valores": {
+     "barba": "Sem barba",
+     "bocaLargura": "Larga",
+     "bochechaCheia": "Médias",
+     "bochechas": "Normais",
+     "cabeca": "Quadrado",
+     "cabeloCor": "Careca / sem cabelo",
+     "cabeloEstilo": "Careca",
+     "dentes": "Retos e alinhados",
+     "labios": "Cheios",
+     "mandibula": "Larga e marcada",
+     "narizLargura": "Largo",
+     "narizPonta": "Neutra",
+     "narizProjecao": "Bem projetado",
+     "olhoCor": "Castanho escuro (Brown)",
+     "olhoEspacamento": "Proporcionais",
+     "olhoFormato": "Amendoados",
+     "orelhaPosicao": "Neutras",
+     "orelhaTamanho": "Médias",
+     "pele": "Lisa e uniforme",
+     "pescoco": "Grosso",
+     "queixo": "Projetado pra frente",
+     "queixoFormato": "Quadrado",
+     "sobrancelha": "Grossas e marcadas",
+     "sobrancelhaCor": "Igual ao cabelo",
+     "testa": "Média",
+     "tom": "Tom 6 de 6"
+    }
+   },
+   {
+    "frase": "Fade certinho, maçãs marcadas e mandíbula definida",
+    "nome": "Cristiano Ronaldo",
+    "valores": {
+     "barba": "Sem barba",
+     "bocaLargura": "Média",
+     "bochechaCheia": "Magras",
+     "bochechas": "Marcadas e altas",
+     "cabeca": "Oval",
+     "cabeloCor": "Preto Quente (Warm Black)",
+     "cabeloEstilo": "Curto com degradê (fade)",
+     "dentes": "Retos e alinhados",
+     "labios": "Médios",
+     "mandibula": "Larga e marcada",
+     "narizLargura": "Médio",
+     "narizPonta": "Neutra",
+     "narizProjecao": "Normal",
+     "olhoCor": "Castanho escuro (Brown)",
+     "olhoEspacamento": "Proporcionais",
+     "olhoFormato": "Amendoados",
+     "orelhaPosicao": "Neutras",
+     "orelhaTamanho": "Médias",
+     "pele": "Lisa e uniforme",
+     "pescoco": "Médio",
+     "queixo": "Neutro",
+     "queixoFormato": "Quadrado",
+     "sobrancelha": "Grossas e marcadas",
+     "sobrancelhaCor": "Igual ao cabelo",
+     "testa": "Média",
+     "tom": "Tom 3 de 6"
+    }
+   },
+   {
+    "frase": "Moicano clássico, rosto leve e barba curta desenhada",
+    "nome": "Neymar Jr",
+    "valores": {
+     "barba": "Barba curta e desenhada",
+     "bocaLargura": "Média",
+     "bochechaCheia": "Magras",
+     "bochechas": "Normais",
+     "cabeca": "Oval",
+     "cabeloCor": "Castanho Escuro (Dark Brown)",
+     "cabeloEstilo": "Moicano / espetado",
+     "dentes": "Retos e alinhados",
+     "labios": "Médios",
+     "mandibula": "Média",
+     "narizLargura": "Médio",
+     "narizPonta": "Neutra",
+     "narizProjecao": "Normal",
+     "olhoCor": "Castanho escuro (Brown)",
+     "olhoEspacamento": "Proporcionais",
+     "olhoFormato": "Amendoados",
+     "orelhaPosicao": "Neutras",
+     "orelhaTamanho": "Médias",
+     "pele": "Lisa e uniforme",
+     "pescoco": "Médio",
+     "queixo": "Neutro",
+     "queixoFormato": "Arredondado",
+     "sobrancelha": "Retas e médias",
+     "sobrancelhaCor": "Igual ao cabelo",
+     "testa": "Média",
+     "tom": "Tom 3 de 6"
+    }
+   },
+   {
+    "frase": "Barba cheia ruiva-castanha e cabelo curto simples",
+    "nome": "Lionel Messi",
+    "valores": {
+     "barba": "Barba média",
+     "bocaLargura": "Média",
+     "bochechaCheia": "Médias",
+     "bochechas": "Normais",
+     "cabeca": "Oval",
+     "cabeloCor": "Castanho Médio (Medium Brown)",
+     "cabeloEstilo": "Curto liso",
+     "dentes": "Retos e alinhados",
+     "labios": "Médios",
+     "mandibula": "Média",
+     "narizLargura": "Médio",
+     "narizPonta": "Neutra",
+     "narizProjecao": "Normal",
+     "olhoCor": "Castanho claro (Light Brown)",
+     "olhoEspacamento": "Proporcionais",
+     "olhoFormato": "Amendoados",
+     "orelhaPosicao": "Neutras",
+     "orelhaTamanho": "Médias",
+     "pele": "Lisa e uniforme",
+     "pescoco": "Médio",
+     "queixo": "Neutro",
+     "queixoFormato": "Arredondado",
+     "sobrancelha": "Retas e médias",
+     "sobrancelhaCor": "Igual ao cabelo",
+     "testa": "Média",
+     "tom": "Tom 2 de 6"
+    }
+   },
+   {
+    "frase": "Careca, enorme: mandíbula larga, pescoço grosso e cavanhaque",
+    "nome": "Dwayne \"The Rock\" Johnson",
+    "valores": {
+     "barba": "Bigode + cavanhaque",
+     "bocaLargura": "Larga",
+     "bochechaCheia": "Médias",
+     "bochechas": "Marcadas e altas",
+     "cabeca": "Quadrado",
+     "cabeloCor": "Careca / sem cabelo",
+     "cabeloEstilo": "Careca",
+     "dentes": "Retos e alinhados",
+     "labios": "Cheios",
+     "mandibula": "Larga e marcada",
+     "narizLargura": "Largo",
+     "narizPonta": "Neutra",
+     "narizProjecao": "Bem projetado",
+     "olhoCor": "Castanho escuro (Brown)",
+     "olhoEspacamento": "Proporcionais",
+     "olhoFormato": "Amendoados",
+     "orelhaPosicao": "Neutras",
+     "orelhaTamanho": "Médias",
+     "pele": "Lisa e uniforme",
+     "pescoco": "Grosso",
+     "queixo": "Projetado pra frente",
+     "queixoFormato": "Quadrado",
+     "sobrancelha": "Grossas e marcadas",
+     "sobrancelhaCor": "Igual ao cabelo",
+     "testa": "Alta",
+     "tom": "Tom 4 de 6"
+    }
+   },
+   {
+    "frase": "Testa alta, orelhas de abano, pinta na bochecha e repartido de lado",
+    "nome": "Mr. Bean",
+    "valores": {
+     "barba": "Sem barba",
+     "bocaLargura": "Larga",
+     "bochechaCheia": "Magras",
+     "bochechas": "Discretas/fundas",
+     "cabeca": "Longo / Retangular",
+     "cabeloCor": "Preto",
+     "cabeloEstilo": "Repartido de lado",
+     "dentes": "Levemente tortos",
+     "labios": "Finos",
+     "mandibula": "Estreita/fina",
+     "narizLargura": "Largo",
+     "narizPonta": "Pra baixo",
+     "narizProjecao": "Bem projetado",
+     "olhoCor": "Castanho escuro (Brown)",
+     "olhoEspacamento": "Proporcionais",
+     "olhoFormato": "Arredondados",
+     "orelhaPosicao": "Abertas (de abano)",
+     "orelhaTamanho": "Grandes",
+     "pele": "Com pintas ou marcas",
+     "pescoco": "Fino",
+     "queixo": "Recuado",
+     "queixoFormato": "Arredondado",
+     "sobrancelha": "Grossas e marcadas",
+     "sobrancelhaCor": "Igual ao cabelo",
+     "testa": "Alta",
+     "tom": "Tom 1 de 6"
+    }
+   },
+   {
+    "frase": "Cabelo branco bagunçado, bigodão e marcas de expressão",
+    "nome": "Albert Einstein",
+    "valores": {
+     "barba": "Só bigode",
+     "bocaLargura": "Média",
+     "bochechaCheia": "Magras",
+     "bochechas": "Discretas/fundas",
+     "cabeca": "Oval",
+     "cabeloCor": "Branco",
+     "cabeloEstilo": "Cacheado médio",
+     "dentes": "Levemente tortos",
+     "labios": "Finos",
+     "mandibula": "Média",
+     "narizLargura": "Largo",
+     "narizPonta": "Pra baixo",
+     "narizProjecao": "Bem projetado",
+     "olhoCor": "Castanho escuro (Brown)",
+     "olhoEspacamento": "Proporcionais",
+     "olhoFormato": "Pequenos/fechados",
+     "orelhaPosicao": "Neutras",
+     "orelhaTamanho": "Médias",
+     "pele": "Com linhas/rugas leves",
+     "pescoco": "Médio",
+     "queixo": "Neutro",
+     "queixoFormato": "Arredondado",
+     "sobrancelha": "Grossas e marcadas",
+     "sobrancelhaCor": "Igual ao cabelo",
+     "testa": "Alta",
+     "tom": "Tom 1 de 6"
+    }
+   },
+   {
+    "frase": "Dreads longos, barba média e rosto magro",
+    "nome": "Bob Marley",
+    "valores": {
+     "barba": "Barba média",
+     "bocaLargura": "Média",
+     "bochechaCheia": "Magras",
+     "bochechas": "Normais",
+     "cabeca": "Longo / Retangular",
+     "cabeloCor": "Preto",
+     "cabeloEstilo": "Tranças / dreads",
+     "dentes": "Retos e alinhados",
+     "labios": "Cheios",
+     "mandibula": "Média",
+     "narizLargura": "Largo",
+     "narizPonta": "Neutra",
+     "narizProjecao": "Bem projetado",
+     "olhoCor": "Castanho escuro (Brown)",
+     "olhoEspacamento": "Proporcionais",
+     "olhoFormato": "Amendoados",
+     "orelhaPosicao": "Neutras",
+     "orelhaTamanho": "Médias",
+     "pele": "Lisa e uniforme",
+     "pescoco": "Médio",
+     "queixo": "Neutro",
+     "queixoFormato": "Arredondado",
+     "sobrancelha": "Retas e médias",
+     "sobrancelhaCor": "Igual ao cabelo",
+     "testa": "Média",
+     "tom": "Tom 5 de 6"
+    }
+   },
+   {
+    "frase": "Cabelo médio jogado pra trás e barba curta marcada",
+    "nome": "John Wick",
+    "valores": {
+     "barba": "Barba curta e desenhada",
+     "bocaLargura": "Média",
+     "bochechaCheia": "Magras",
+     "bochechas": "Discretas/fundas",
+     "cabeca": "Oval",
+     "cabeloCor": "Preto",
+     "cabeloEstilo": "Médio, jogado pra trás",
+     "dentes": "Retos e alinhados",
+     "labios": "Médios",
+     "mandibula": "Média",
+     "narizLargura": "Médio",
+     "narizPonta": "Neutra",
+     "narizProjecao": "Normal",
+     "olhoCor": "Castanho escuro (Brown)",
+     "olhoEspacamento": "Proporcionais",
+     "olhoFormato": "Amendoados",
+     "orelhaPosicao": "Neutras",
+     "orelhaTamanho": "Médias",
+     "pele": "Lisa e uniforme",
+     "pescoco": "Médio",
+     "queixo": "Neutro",
+     "queixoFormato": "Quadrado",
+     "sobrancelha": "Retas e médias",
+     "sobrancelhaCor": "Mais escura que o cabelo",
+     "testa": "Média",
+     "tom": "Tom 2 de 6"
+    }
+   }
+  ]
+ },
+ "receitas_comunidade": [
+  {
+   "criador": "@ak.10hd (Instagram)",
+   "extracao": "numeros_extraidos",
+   "fonte": "https://www.instagram.com/reel/DEQDF3ntgOg/",
+   "id": "neymar-2017-fc25",
+   "itens_jogo": {
+    "barba_numero": 287,
+    "cabeca_base": null,
+    "cabelo_numero": 113,
+    "cor_cabelo": "Blonde",
+    "cor_olhos": "Light Green",
+    "cor_sobrancelha_barba": "Warm Black",
+    "dentes": 1,
+    "detalhes_pele": null,
+    "observacoes": "Visual: cabelo curto descolorido (loiro platinado). Comentários acusam uso de mod/ícone em alguns builds do canal — conferir no jogo.",
+    "pescoco": 9,
+    "sculpt": "Custom em Forehead, Jaw, Ears, Cheeks, Chin + Eye Sockets, Nose, Mouth (valores de slider dentro do vídeo)",
+    "sobrancelhas_numero": 218,
+    "superficie_pele": 19,
+    "tez_complexion": 5,
+    "tom_de_pele": 6
+   },
+   "jogo": "FC 25",
+   "nome": "Neymar 2017",
+   "nota_valores_app": "Parcial e seguro: só campos com grafia exata nas opções do app. cor_olhos 'Light Green' não tem grafia exata no app (há 'Verde') — ficou fora de propósito.",
+   "tipo": "jogador",
+   "valores_app_parcial": {
+    "cabeloCor": "Loiro"
+   },
+   "vetor_perfil": {
+    "cabelo": {
+     "comprimento": "curto",
+     "textura": "liso",
+     "estilo": "solto",
+     "fade": "fade marcado (visual do jogador na epoca)"
+    },
+    "barba": {
+     "comprimento": "curto",
+     "bigode": "presente",
+     "cavanhaque": "sim"
+    },
+    "pele_tom_faixa": "medio-escuro (tom 6)",
+    "olhos": "Light Green"
+   }
+  },
+  {
+   "criador": "@ak.10hd (Instagram)",
+   "extracao": "numeros_extraidos",
+   "fonte": "https://www.instagram.com/reel/DFAcSmWN5pI/",
+   "id": "ronaldo-nazario-fc25",
+   "itens_jogo": {
+    "barba_descricao": "nenhum",
+    "barba_numero": null,
+    "cabeca_base": null,
+    "cabelo_numero": 25,
+    "cor_cabelo": "Warm Black",
+    "cor_olhos": "Dark Brown",
+    "cor_sobrancelha_barba": null,
+    "dentes": 6,
+    "detalhes_pele": null,
+    "observacoes": "Visual: careca/raspado. Barba: nenhum (a fonte não usa número — é a opção nenhum).",
+    "pescoco": 52,
+    "sculpt": "Custom (Forehead/Jaw/Ears/Cheeks/Chin) — valores dentro do vídeo",
+    "sobrancelhas_numero": 221,
+    "superficie_pele": 21,
+    "tez_complexion": 4,
+    "tom_de_pele": 5
+   },
+   "jogo": "FC 25",
+   "nome": "Ronaldo Nazário (R9)",
+   "nota_valores_app": "Parcial e seguro: só campos com grafia exata nas opções do app.",
+   "tipo": "jogador",
+   "valores_app_parcial": {
+    "barba": "Sem barba",
+    "cabeloCor": "Preto Quente (Warm Black)",
+    "olhoCor": "Castanho escuro (Dark Brown)"
+   },
+   "vetor_perfil": {
+    "cabelo": {
+     "comprimento": "raspado",
+     "estilo": "careca/raspado"
+    },
+    "barba": {
+     "comprimento": "nenhum"
+    },
+    "pele_tom_faixa": "medio (tom 5)",
+    "olhos": "Dark Brown"
+   }
+  },
+  {
+   "criador": "@ak.10hd (Instagram)",
+   "extracao": "numeros_extraidos",
+   "fonte": "https://www.instagram.com/reel/DEZzegyNt4J/",
+   "id": "ronaldinho-fc25",
+   "itens_jogo": {
+    "barba_numero": 287,
+    "cabeca_base": null,
+    "cabelo_numero": 524,
+    "cor_cabelo": "Cool Black",
+    "cor_olhos": "Dark Brown",
+    "cor_sobrancelha_barba": "Warm Black",
+    "dentes": 5,
+    "detalhes_pele": null,
+    "observacoes": "Visual: cabelo longo preso pra trás. A grade de sobrancelhas mostra NOME em algumas variantes (219 = 'Hard Angled').",
+    "pescoco": 52,
+    "sculpt": "Custom (Forehead/Jaw/Ears/Cheeks/Chin) — valores dentro do vídeo",
+    "sobrancelhas_nome_grade": "Hard Angled",
+    "sobrancelhas_numero": 219,
+    "superficie_pele": 19,
+    "tez_complexion": 9,
+    "tom_de_pele": 6
+   },
+   "jogo": "FC 25",
+   "nome": "Ronaldinho",
+   "nota_valores_app": "Parcial e seguro: cor_cabelo 'Cool Black' não tem grafia exata no app (há 'Preto' e 'Preto Quente (Warm Black)') — ficou fora de propósito.",
+   "tipo": "jogador",
+   "valores_app_parcial": {
+    "olhoCor": "Castanho escuro (Dark Brown)"
+   },
+   "vetor_perfil": {
+    "cabelo": {
+     "comprimento": "longo",
+     "textura": "cacheado",
+     "estilo": "preso pra tras"
+    },
+    "barba": {
+     "comprimento": "curto",
+     "bigode": "presente",
+     "cavanhaque": "sim"
+    },
+    "pele_tom_faixa": "medio-escuro (tom 6)",
+    "olhos": "Dark Brown"
+   }
+  },
+  {
+   "criador": "@ak.10hd (Instagram)",
+   "extracao": "numeros_extraidos",
+   "fonte": "https://www.instagram.com/reel/DEzj5J8tjwD/",
+   "id": "cristiano-ronaldo-2008-fc25",
+   "itens_jogo": {
+    "barba_descricao": "nenhum",
+    "barba_numero": null,
+    "cabeca_base": null,
+    "cabelo_numero": 94,
+    "cor_cabelo": "Warm Black",
+    "cor_olhos": "Light Brown",
+    "cor_sobrancelha_barba": null,
+    "dentes": null,
+    "detalhes_pele": null,
+    "observacoes": "Visual: cabelo curto clássico anos 2000. Pescoço 175 — a grade de Neck passa de 175.",
+    "pescoco": 175,
+    "sculpt": "Basic Sculpt em Head/Face",
+    "sobrancelhas_numero": 215,
+    "superficie_pele": 10,
+    "tez_complexion": 4,
+    "tom_de_pele": 5
+   },
+   "jogo": "FC 25",
+   "nome": "Cristiano Ronaldo \"Prime 2008\"",
+   "nota_valores_app": "Parcial e seguro: só campos com grafia exata nas opções do app.",
+   "tipo": "jogador",
+   "valores_app_parcial": {
+    "barba": "Sem barba",
+    "cabeloCor": "Preto Quente (Warm Black)",
+    "olhoCor": "Castanho claro (Light Brown)"
+   },
+   "vetor_perfil": {
+    "cabelo": {
+     "comprimento": "curto",
+     "textura": "liso",
+     "estilo": "classico anos 2000"
+    },
+    "barba": {
+     "comprimento": "nenhum"
+    },
+    "pele_tom_faixa": "medio (tom 5)",
+    "olhos": "Light Brown"
+   }
+  },
+  {
+   "criador": "@ak.10hd (Instagram)",
+   "extracao": "numeros_extraidos",
+   "fonte": "https://www.instagram.com/reel/DEkRVcXNJOI/",
+   "id": "maradona-fc25",
+   "itens_jogo": {
+    "barba_numero": null,
+    "cabeca_base": null,
+    "cabelo_numero": 3,
+    "cor_cabelo": "Black",
+    "cor_olhos": "Brown",
+    "cor_sobrancelha_barba": null,
+    "dentes": 3,
+    "detalhes_pele": null,
+    "observacoes": "Visual: cabelo cacheado médio, preto. Skin Surface 32 é o maior valor visto até aqui.",
+    "pescoco": null,
+    "sculpt": "Sliders em Forehead/Jaw/Ears/Cheeks/Chin/Neck — valores dentro do vídeo",
+    "sobrancelhas_numero": null,
+    "superficie_pele": 32,
+    "tez_complexion": 5,
+    "tom_de_pele": 4
+   },
+   "jogo": "FC 25",
+   "nome": "Diego Maradona",
+   "nota_valores_app": "Parcial e seguro: 'curly medium length' da fonte = opção 'Cacheado médio' do app.",
+   "tipo": "jogador",
+   "valores_app_parcial": {
+    "cabeloCor": "Preto",
+    "cabeloEstilo": "Cacheado médio",
+    "olhoCor": "Castanho escuro (Brown)"
+   },
+   "vetor_perfil": {
+    "cabelo": {
+     "comprimento": "medio",
+     "textura": "cacheado",
+     "estilo": "solto volumoso"
+    },
+    "barba": {
+     "comprimento": "nenhum (nao citado)"
+    },
+    "pele_tom_faixa": "claro-medio (tom 4)",
+    "olhos": "Brown"
+   }
+  },
+  {
+   "criador": "@ak.10hd (Instagram)",
+   "extracao": "numeros_extraidos",
+   "fonte": "https://www.instagram.com/reel/DYpAjbssQ4Y/",
+   "id": "neymar-world-cup-fc26",
+   "itens_jogo": {
+    "barba_numero": 243,
+    "cabeca_base": null,
+    "cabelo_numero": 21,
+    "cor_cabelo": "Warm Black",
+    "cor_olhos": "Light Brown",
+    "cor_sobrancelha_barba": null,
+    "dentes": null,
+    "detalhes_pele": null,
+    "observacoes": "Visual: cabelo curto, barba curta aparada com bigode. ATENÇÃO: no FC 26 o cabelo do Neymar é o nº 21 — no FC 25 era 113. Numeração muda entre jogos.",
+    "pescoco": null,
+    "sculpt": "Sliders em Forehead/Jaw/Ears/Cheeks/Chin/Neck — valores dentro do vídeo",
+    "sobrancelhas_numero": null,
+    "superficie_pele": null,
+    "tez_complexion": null,
+    "tom_de_pele": null
+   },
+   "jogo": "FC 26",
+   "nome": "Neymar (World Cup 2026)",
+   "nota_valores_app": "Parcial e seguro: só campos com grafia exata nas opções do app.",
+   "tipo": "jogador",
+   "valores_app_parcial": {
+    "cabeloCor": "Preto Quente (Warm Black)",
+    "olhoCor": "Castanho claro (Light Brown)"
+   },
+   "vetor_perfil": {
+    "cabelo": {
+     "comprimento": "curto"
+    },
+    "barba": {
+     "comprimento": "curto",
+     "bigode": "presente"
+    },
+    "olhos": "Light Brown"
+   }
+  },
+  {
+   "criador": "@ak.10hd (Instagram)",
+   "extracao": "numeros_extraidos",
+   "fonte": "https://www.instagram.com/reel/DTAaZr0jIpU/",
+   "id": "cristiano-ronaldo-2018-fc26",
+   "itens_jogo": {
+    "barba_descricao": "nenhum",
+    "barba_numero": null,
+    "cabeca_base": null,
+    "cabelo_numero": 21,
+    "cor_cabelo": "Medium Brown",
+    "cor_olhos": "Brown",
+    "cor_sobrancelha_barba": "Warm Black",
+    "dentes": null,
+    "detalhes_pele": null,
+    "observacoes": "A fonte descreve o nº 21 como 'short curly top' (curto cacheado no topo).",
+    "pescoco": null,
+    "sculpt": "Sliders (Forehead alargada/angular, Jaw estreita, Ears menores, Cheeks alargadas/angular, Chin, Nose, Mouth) — valores dentro do vídeo",
+    "sobrancelhas_numero": null,
+    "superficie_pele": null,
+    "tez_complexion": null,
+    "tom_de_pele": null
+   },
+   "jogo": "FC 26",
+   "nome": "Cristiano Ronaldo 2018",
+   "nota_valores_app": "Parcial e seguro: só campos com grafia exata nas opções do app.",
+   "tipo": "jogador",
+   "valores_app_parcial": {
+    "barba": "Sem barba",
+    "cabeloCor": "Castanho Médio (Medium Brown)",
+    "olhoCor": "Castanho escuro (Brown)"
+   },
+   "vetor_perfil": {
+    "cabelo": {
+     "comprimento": "curto",
+     "textura": "cacheado (topo)",
+     "estilo": "curto cacheado no topo — descricao da fonte"
+    },
+    "barba": {
+     "comprimento": "nenhum"
+    },
+    "olhos": "Brown"
+   }
+  },
+  {
+   "criador": "@ak.10hd (Instagram)",
+   "extracao": "numeros_extraidos",
+   "fonte": "https://www.instagram.com/reel/DY12Govsodx/",
+   "fonte_secundaria": "https://www.instagram.com/reel/DUS5jK_jBUK/",
+   "id": "lamine-yamal-fc26",
+   "itens_jogo": {
+    "barba_descricao": "nenhum",
+    "barba_numero": null,
+    "cabeca_base": null,
+    "cabelo_numero": 82,
+    "cor_cabelo": "Dirty Blonde",
+    "cor_olhos": "Brown",
+    "cor_sobrancelha_barba": "Warm Black",
+    "dentes": null,
+    "detalhes_pele": null,
+    "observacoes": "A fonte descreve o nº 82 como 'short curly top with faded sides' (curto cacheado com degradê nas laterais); o visual final tem pontas descoloridas. Dois reels do mesmo criador = a MESMA receita (não conta como 2 fontes no consenso).",
+    "pescoco": null,
+    "sculpt": "Sliders — valores dentro do vídeo",
+    "sobrancelhas_numero": null,
+    "superficie_pele": null,
+    "tez_complexion": null,
+    "tom_de_pele": null,
+    "tom_descricao": "medium-brown (descritivo, sem número lido)"
+   },
+   "jogo": "FC 26",
+   "nome": "Lamine Yamal",
+   "nota_valores_app": "Parcial e seguro: cabeloEstilo traduz a descrição literal da fonte, que casa com a descrição da opção do app.",
+   "tipo": "jogador",
+   "valores_app_parcial": {
+    "barba": "Sem barba",
+    "cabeloCor": "Loiro Sujo (Dirty Blonde)",
+    "cabeloEstilo": "Curto cacheado com degradê",
+    "olhoCor": "Castanho escuro (Brown)"
+   },
+   "vetor_perfil": {
+    "cabelo": {
+     "comprimento": "curto",
+     "textura": "cacheado",
+     "fade": "fade nas laterais — descricao da fonte",
+     "observacao": "pontas descoloridas no visual"
+    },
+    "barba": {
+     "comprimento": "nenhum"
+    },
+    "olhos": "Brown"
+   }
+  },
+  {
+   "criador": "@ak.10hd (Instagram)",
+   "extracao": "numeros_extraidos",
+   "fonte": "https://www.instagram.com/reel/DY9kT9Us41G/",
+   "id": "desire-doue-fc26",
+   "itens_jogo": {
+    "barba_numero": 243,
+    "cabeca_base": null,
+    "cabelo_numero": 21,
+    "cor_cabelo": "Warm Black",
+    "cor_olhos": "Light Brown",
+    "cor_sobrancelha_barba": null,
+    "dentes": null,
+    "detalhes_pele": null,
+    "observacoes": "Terceira receita do FC 26 com cabelo nº 21 e segunda com barba nº 243 — base do consenso dessas duas grades.",
+    "pescoco": null,
+    "sculpt": "Sliders (Forehead narrow/widen, up/down, angular/round etc.) — valores dentro do vídeo",
+    "sobrancelhas_numero": 209,
+    "superficie_pele": null,
+    "tez_complexion": null,
+    "tom_de_pele": null,
+    "tom_descricao": "medium-brown (descritivo, sem número lido)"
+   },
+   "jogo": "FC 26",
+   "nome": "Désiré Doué",
+   "nota_valores_app": "Parcial e seguro: só campos com grafia exata nas opções do app.",
+   "tipo": "jogador",
+   "valores_app_parcial": {
+    "cabeloCor": "Preto Quente (Warm Black)",
+    "olhoCor": "Castanho claro (Light Brown)"
+   },
+   "vetor_perfil": {
+    "cabelo": {
+     "comprimento": "curto"
+    },
+    "barba": {
+     "comprimento": "curto"
+    },
+    "olhos": "Light Brown"
+   }
+  },
+  {
+   "criador": "@ak.10hd (Instagram)",
+   "extracao": "so_link",
+   "fonte": "https://www.instagram.com/reel/DTNQL9rDG-Y/",
+   "id": "neymar-2020-fc26",
+   "itens_jogo": {
+    "observacoes": "A receita parte de um TEMPLATE pronto ('Neymar 2020') da grade de rostos + ajustes finos em sliders; nenhum número de grade foi extraível por texto. Comentários apontam tatuagens de pescoço (não existem no FC 26 vanilla) — suspeita de mod; tratar com cautela."
+   },
+   "jogo": "FC 26",
+   "nome": "Neymar 2020",
+   "tipo": "jogador",
+   "valores_app_parcial": {}
+  },
+  {
+   "criador": "@incrediblegaminglab (Instagram)",
+   "extracao": "numeros_extraidos",
+   "fonte": "https://www.instagram.com/reel/Dc0lcDRDA-e/",
+   "id": "manager-autorretrato-fc26",
+   "itens_jogo": {
+    "barba_numero": null,
+    "cabeca_base": null,
+    "cabelo_numero": null,
+    "cor_cabelo": null,
+    "cor_olhos": null,
+    "cor_sobrancelha_barba": null,
+    "dentes": null,
+    "detalhes_pele": "Freckles: None · Scarring: None · Moles: None · Rosacea: 1 · Face Makeup: 2 · Lip Makeup: None",
+    "observacoes": "Modo Manager (Career). Prova pública de que o Skin Tone vai pelo menos até 10 — a escala NÃO é 'de 6'. Criador queniano se recriando (pele bem escura).",
+    "pescoco": null,
+    "sculpt": null,
+    "sobrancelhas_numero": null,
+    "superficie_pele": 1,
+    "tez_complexion": 1,
+    "tom_de_pele": 10
+   },
+   "jogo": "FC 26",
+   "nome": "Manager — autorretrato do criador",
+   "nota_valores_app": "Nada mapeado de propósito: o tom do app é uma escala própria ('Tom X de 6'), diferente da grade numerada do jogo — mapear seria inventar correspondência.",
+   "tipo": "personagem (manager)",
+   "valores_app_parcial": {},
+   "vetor_perfil": {
+    "pele_tom_faixa": "bem escuro (tom 10) — amplia a escala conhecida"
+   }
+  },
+  {
+   "criador": "@talentosfutebolclube_ (Instagram)",
+   "extracao": "parcial_descritiva",
+   "fonte": "https://www.instagram.com/p/DdCmtPAJdmR/",
+   "id": "talentos-bolivia-fc26",
+   "itens_jogo": {
+    "barba_descricao": "Goatee & Mustache, Stubble-Medium (descritivo, sem número lido)",
+    "cabeca_base": null,
+    "cabelo_descricao": "Slicked Back (jogado pra trás — descrição da postagem, sem número lido)",
+    "cor_cabelo": "Black",
+    "cor_olhos": "Brown",
+    "cor_sobrancelha_barba": null,
+    "dentes": null,
+    "detalhes_pele": null,
+    "observacoes": "Print do criador do Pro Clubs postado pelo time. Valores de pele numéricos; cabelo/barba só descritivos.",
+    "pescoco": null,
+    "sculpt": null,
+    "sobrancelhas_numero": null,
+    "superficie_pele": null,
+    "tez_complexion": 2,
+    "tom_de_pele": 4
+   },
+   "jogo": "FC 26",
+   "nome": "Talentos FC — camisa 10 \"Bolívia\"",
+   "nota_valores_app": "Parcial e seguro: só a cor dos olhos tem grafia exata no app.",
+   "tipo": "personagem (Pro Clubs)",
+   "valores_app_parcial": {
+    "olhoCor": "Castanho escuro (Brown)"
+   },
+   "vetor_perfil": {
+    "cabelo": {
+     "estilo": "jogado pra tras (slicked back) — descritivo"
+    },
+    "barba": {
+     "cavanhaque": "sim",
+     "bigode": "presente",
+     "comprimento": "por fazer/medio (stubble-medium) — descritivo"
+    },
+    "pele_tom_faixa": "claro-medio (tom 4)",
+    "olhos": "Brown"
+   }
+  }
+ ],
+ "receitas_so_link": [
+  {
+   "criador": "JaxStash (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=WMEQgTUKC2s",
+   "jogo": "FC 26",
+   "nome": "Michael Jackson",
+   "observacoes": "Receita completa passo a passo DENTRO do vídeo; a descrição não traz números."
+  },
+  {
+   "criador": "JaxStash (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=fTB73nAzmUk",
+   "jogo": "FC 26",
+   "nome": "Eden Hazard",
+   "observacoes": "Números só na tela do vídeo."
+  },
+  {
+   "criador": "JaxStash (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=yGgc4co_cu4",
+   "jogo": "FC 26",
+   "nome": "Saul Goodman",
+   "observacoes": "Números só na tela do vídeo."
+  },
+  {
+   "criador": "JaxStash (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=VCQ9-MPro_s",
+   "jogo": "FC 26",
+   "nome": "Baby Alien",
+   "observacoes": "Números só na tela do vídeo."
+  },
+  {
+   "criador": "happyfredd_creations (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=q2y5PcJyce0",
+   "jogo": "FC 26",
+   "nome": "Endrick",
+   "observacoes": "Tutorial detalhado por região (timestamps na descrição); números só na tela do vídeo."
+  },
+  {
+   "criador": "happyfredd_creations (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=xzZy7fSXm0w",
+   "jogo": "FC 26",
+   "nome": "Dominik Szoboszlai",
+   "observacoes": "Inclui variações de barba; números só na tela do vídeo."
+  },
+  {
+   "criador": "happyfredd_creations (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=ktIUJmWhHjo",
+   "jogo": "FC 26",
+   "nome": "João Cancelo",
+   "observacoes": "Números só na tela do vídeo."
+  },
+  {
+   "criador": "happyfredd_creations (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=3ndC9--Tbk8",
+   "jogo": "FC 26",
+   "nome": "Ryosuke Kira (Blue Lock)",
+   "observacoes": "Personagem de anime com rosto humano. Números só na tela do vídeo."
+  },
+  {
+   "criador": "YouTube (série 'Rising Star')",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=i-rDIvQ5k-Y",
+   "jogo": "FC 26",
+   "nome": "Riccardo Calafiori",
+   "observacoes": "Foco em Advanced Sculpt; números só na tela do vídeo."
+  },
+  {
+   "criador": "YouTube (canal não identificado no resumo público)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=xzH0FcfTBhQ",
+   "jogo": "FC 26",
+   "nome": "Ronaldo Jr",
+   "observacoes": "Timestamps completos na descrição; números só na tela do vídeo."
+  },
+  {
+   "criador": "Nirsera (YouTube/Instagram, série Game Face)",
+   "extracao": "so_link",
+   "fonte": "https://www.instagram.com/reel/DSzy0giAUTV/",
+   "jogo": "FC 26",
+   "nome": "Jair Bolsonaro",
+   "observacoes": "Reel é prévia; o passo a passo completo fica no YouTube do criador. Números só na tela do vídeo."
+  },
+  {
+   "criador": "Nirsera (YouTube, Game Face ep. 121)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/shorts/k0OpBqTCNqg",
+   "jogo": "FC 26",
+   "nome": "Woody (Toy Story)",
+   "observacoes": "Números só na tela do vídeo."
+  },
+  {
+   "criador": "Nirsera (YouTube, Game Face ep. 72)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/watch?v=Jne5SuY0_Rc",
+   "jogo": "FC 26",
+   "nome": "Shrek",
+   "observacoes": "Timestamps por região na descrição; números só na tela do vídeo."
+  },
+  {
+   "criador": "Jee 92Edition (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/channel/UCufQMMyw1dSZiWMZdx_g6-Q",
+   "jogo": "FC 26",
+   "nome": "Erling Haaland",
+   "observacoes": "Tutorial listado na página do canal (link por vídeo não capturado). Números só na tela do vídeo."
+  },
+  {
+   "criador": "Jee 92Edition (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/channel/UCufQMMyw1dSZiWMZdx_g6-Q",
+   "jogo": "FC 26",
+   "nome": "Kylian Mbappé",
+   "observacoes": "Idem Haaland."
+  },
+  {
+   "criador": "Jee 92Edition (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/channel/UCufQMMyw1dSZiWMZdx_g6-Q",
+   "jogo": "FC 26",
+   "nome": "David Beckham",
+   "observacoes": "Idem Haaland."
+  },
+  {
+   "criador": "Jee 92Edition (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/channel/UCufQMMyw1dSZiWMZdx_g6-Q",
+   "jogo": "FC 26",
+   "nome": "IShowSpeed",
+   "observacoes": "Idem Haaland."
+  },
+  {
+   "criador": "Jee 92Edition (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/channel/UCufQMMyw1dSZiWMZdx_g6-Q",
+   "jogo": "FC 26",
+   "nome": "Lionel Messi",
+   "observacoes": "Idem Haaland."
+  },
+  {
+   "criador": "Jee 92Edition (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/channel/UCufQMMyw1dSZiWMZdx_g6-Q",
+   "jogo": "FC 26",
+   "nome": "Cristiano Ronaldo",
+   "observacoes": "Idem Haaland."
+  },
+  {
+   "criador": "Jee 92Edition (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/channel/UCufQMMyw1dSZiWMZdx_g6-Q",
+   "jogo": "FC 26",
+   "nome": "Neymar Jr",
+   "observacoes": "Idem Haaland."
+  },
+  {
+   "criador": "Jee 92Edition (YouTube)",
+   "extracao": "so_link",
+   "fonte": "https://www.youtube.com/channel/UCufQMMyw1dSZiWMZdx_g6-Q",
+   "jogo": "FC 26",
+   "nome": "Cristiano Ronaldo Jr",
+   "observacoes": "Idem Haaland."
+  }
+ ],
+ "regras": {
+  "campo_null": "A fonte não publicou esse item (ou ele está só dentro do vídeo, sem leitura possível por texto). NUNCA preencher por chute.",
+  "confianca": "🟢 números exibidos na tela do criador na fonte · 🟡 fonte estruturada/modder · 🔴 descritivo sem número de grade",
+  "extracao": "números lidos de resumos/descrições públicas das postagens (a tela do criador aparece nos vídeos/reels); receitas 'so_link' têm a configuração completa dentro do vídeo, sem números extraíveis por texto — entram com a fonte pra consulta e pra colheita futura assistindo ao vídeo.",
+  "versao_jogo": "Número do FC 25 NÃO é garantia no FC 26 e vice-versa — cada receita guarda a versão da fonte."
+ },
+ "showcases_sem_numeros": [
+  {
+   "criador": "@d_stefano10 (Instagram)",
+   "fonte": "https://www.instagram.com/p/DP5-xB3Dsrj/",
+   "jogo": "FC 26",
+   "nome": "Dusan Vlahović",
+   "observacoes": "Carrossel de fotos (showcase); settings só sob pedido nos comentários/DM. Sem números públicos."
+  },
+  {
+   "criador": "@d_stefano10 (Instagram)",
+   "fonte": "https://www.instagram.com/p/DTEGFoFEfip/",
+   "jogo": "FC 26",
+   "nome": "Lionel Messi",
+   "observacoes": "Carrossel de variações de cabelo sobre a mesma base; sem números públicos."
+  },
+  {
+   "criador": "@d_stefano10 (Instagram)",
+   "fonte": "https://www.instagram.com/p/DTvekWQkRnM/",
+   "jogo": "FC 26",
+   "nome": "Ronaldo Nazário",
+   "observacoes": "Carrossel de fotos; sem números públicos."
+  }
+ ],
+ "versao": "1.0",
+ "sistema_aprendizado": {
+  "principio": "O catálogo não é uma lista: é um sistema que aprende número→aparência a partir de receitas reais, calcula consenso POR ATRIBUTO, registra conflito como dado e aceita verdade do jogo por cima de tudo.",
+  "hierarquia_verdade": [
+   {
+    "nivel": 5,
+    "confianca": 100,
+    "rotulo": "CONFIRMADO NO JOGO",
+    "definicao": "Bryan ou o primo abriram o FC, selecionaram o número e registraram o que viram (com print/foto quando possível). SOBRESCREVE qualquer consenso aprendido."
+   },
+   {
+    "nivel": 4,
+    "confianca": 80,
+    "rotulo": "CONSENSO FORTE",
+    "definicao": "3+ fontes INDEPENDENTES (criadores diferentes) usando o mesmo número em perfis compatíveis, sem divergência de atributo."
+   },
+   {
+    "nivel": 3,
+    "confianca": 60,
+    "rotulo": "CONSENSO",
+    "definicao": "2 fontes independentes concordando."
+   },
+   {
+    "nivel": 2,
+    "confianca": 35,
+    "rotulo": "FONTE ÚNICA",
+    "definicao": "1 receita só. Vale como pista, nunca como fato — a ficha do app marca ⚠ confira."
+   },
+   {
+    "nivel": 1,
+    "confianca": 15,
+    "rotulo": "AUTORAL",
+    "definicao": "Preset escrito por nós a partir das feições, sem receita pública por trás. Nunca se apresenta como número do jogo."
+   }
+  ],
+  "regras": [
+   "Consenso é calculado POR ATRIBUTO da taxonomia, nunca pela frase inteira: duas receitas podem concordar no comprimento da barba e divergir na densidade — cada atributo tem seu próprio placar.",
+   "Fontes do MESMO criador contam como UMA fonte (ex.: 2 reels do @ak.10hd com a mesma receita = 1 fonte).",
+   "Consistência multi-receita do MESMO especialista: 2+ receitas consistentes do mesmo criador sobem o item 1 nível, com teto no nível 3 — nível 4 exige criadores diferentes de verdade.",
+   "Divergência entre fontes = CONFLITO registrado no item, com as duas versões e suas fontes; a confiança do atributo em conflito cai um nível. Nunca forçar uma descrição única.",
+   "Número de um jogo NÃO migra pro outro: FC 25 e FC 26 têm camadas separadas (prova: cabelo do Neymar = 113 no FC 25 e 21 no FC 26).",
+   "Confirmação no jogo (nível 5) congela o item: consenso posterior não altera sem nova confirmação no jogo.",
+   "Toda descrição aprendida carrega: nível, confiança numérica, lista de fontes e referência visual (link + onde o número aparece)."
+  ],
+  "taxonomia_visual": {
+   "barba": {
+    "atributos": [
+     "comprimento: nenhum|por fazer|curto|medio|longo",
+     "densidade: rala|media|cheia",
+     "cobertura: so queixo|queixo+bochecha parcial|rosto todo",
+     "bigode: ausente|presente|destaque (so bigode)",
+     "cavanhaque: sim|nao",
+     "contorno: desenhado|natural"
+    ]
+   },
+   "cabelo": {
+    "atributos": [
+     "comprimento: raspado|curto|medio|longo",
+     "textura: liso|ondulado|cacheado|crespo",
+     "estilo: solto|preso pra tras|topete|moicano|trancas/dreads|repartido",
+     "fade: sem fade|fade baixo|fade alto|degrade marcado",
+     "topo: curto|medio|alto/volume"
+    ]
+   },
+   "sobrancelha": {
+    "atributos": [
+     "espessura: fina|media|grossa",
+     "arco: reto/sem arco|arqueado leve|arqueado forte|angular",
+     "ponta: caida|neutra|levantada"
+    ]
+   },
+   "pele": {
+    "atributos": [
+     "tom_de_pele: numero da grade (escala propria, NAO mapear pro 'Tom X de 6' do app)",
+     "tez_complexion: numero da grade",
+     "superficie_pele: numero da grade",
+     "detalhes: sardas|cicatriz|pintas|rosacea|maquiagem (nomeados no jogo quando houver)"
+    ],
+    "nota": "Pele NÃO ganha descrição visual por número a partir de receita: o que se aprende é FAIXA DE USO (quais tons aparecem em quais perfis). Descrição visual de tom só com confirmação no jogo."
+   },
+   "dentes": {
+    "atributos": [
+     "numero da grade",
+     "descricao visual: desconhecida ate confirmacao no jogo"
+    ]
+   },
+   "pescoco": {
+    "atributos": [
+     "numero da grade",
+     "perfil de uso: quais receitas/rostos usam"
+    ]
+   },
+   "olhos": {
+    "atributos": [
+     "cor nomeada no jogo (grade nomeada, nao numerada)"
+    ]
+   }
+  }
+ },
+ "numeros_aprendidos": [
+  {
+   "categoria": "cabelo",
+   "jogo": "FC 26",
+   "numero": 21,
+   "nivel": 3,
+   "confianca": 60,
+   "fontes": [
+    "https://www.instagram.com/reel/DYpAjbssQ4Y/",
+    "https://www.instagram.com/reel/DTAaZr0jIpU/",
+    "https://www.instagram.com/reel/DY9kT9Us41G/"
+   ],
+   "usado_nas_receitas": [
+    "Neymar World Cup 2026",
+    "Cristiano Ronaldo 2018",
+    "Désiré Doué"
+   ],
+   "atributos_consenso": {
+    "comprimento": {
+     "valor": "curto",
+     "placar": "3/3 fontes",
+     "conflito": false
+    },
+    "textura": {
+     "valor": "cacheado/ondulado no topo",
+     "placar": "1 descricao explicita da fonte (CR7 2018: 'short curly top') + visuais compativeis nas outras 2",
+     "conflito": false
+    },
+    "fade": {
+     "valor": "desconhecido",
+     "placar": "nenhuma fonte descreve as laterais do nº 21",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Cabelo curto, topo curto cacheado/texturizado (consenso de especialista — 3 receitas do mesmo criador).",
+   "referencia_visual": "Reels das 3 receitas acima — o nº 21 aparece selecionado na tela Hair Style de cada uma.",
+   "perfil_de_uso": "Perfis de cabelo curto com textura no topo (jogadores jovens de corte baixo).",
+   "nota_nivel": "3 receitas consistentes de UM criador (@ak.10hd): fonte única (nível 2) + bônus de consistência multi-receita = nível 3. NÃO é nível 4 — falta um segundo criador independente ou a confirmação no jogo."
+  },
+  {
+   "categoria": "cabelo",
+   "jogo": "FC 26",
+   "numero": 82,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DY12Govsodx/",
+    "https://www.instagram.com/reel/DUS5jK_jBUK/"
+   ],
+   "fontes_independentes": 1,
+   "nota_fontes": "2 reels do MESMO criador (@ak.10hd) com a mesma receita = 1 fonte.",
+   "usado_nas_receitas": [
+    "Lamine Yamal"
+   ],
+   "atributos_consenso": {
+    "comprimento": {
+     "valor": "curto",
+     "placar": "fonte unica",
+     "conflito": false
+    },
+    "textura": {
+     "valor": "cacheado",
+     "placar": "descricao da fonte: 'short curly top'",
+     "conflito": false
+    },
+    "fade": {
+     "valor": "fade nas laterais",
+     "placar": "descricao da fonte: 'faded sides'",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Curto cacheado com degradê nas laterais (fonte única — conferir no jogo).",
+   "referencia_visual": "Reels da receita do Lamine Yamal acima.",
+   "perfil_de_uso": "Cabelo curto cacheado com fade."
+  },
+  {
+   "categoria": "cabelo",
+   "jogo": "FC 25",
+   "numero": 25,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DFAcSmWN5pI/"
+   ],
+   "usado_nas_receitas": [
+    "Ronaldo Nazário (R9)"
+   ],
+   "atributos_consenso": {
+    "comprimento": {
+     "valor": "raspado/careca",
+     "placar": "fonte unica + visual do jogador",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Raspado / quase careca (fonte única).",
+   "referencia_visual": "Reel da receita do R9 acima.",
+   "perfil_de_uso": "Perfis carecas/raspados."
+  },
+  {
+   "categoria": "cabelo",
+   "jogo": "FC 25",
+   "numero": 94,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEzj5J8tjwD/"
+   ],
+   "usado_nas_receitas": [
+    "Cristiano Ronaldo Prime 2008"
+   ],
+   "atributos_consenso": {
+    "comprimento": {
+     "valor": "curto",
+     "placar": "fonte unica",
+     "conflito": false
+    },
+    "estilo": {
+     "valor": "classico anos 2000",
+     "placar": "visual do jogador na epoca",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Curto clássico anos 2000 (fonte única).",
+   "referencia_visual": "Reel da receita do CR7 2008 acima.",
+   "perfil_de_uso": "Cabelo curto classico."
+  },
+  {
+   "categoria": "cabelo",
+   "jogo": "FC 25",
+   "numero": 113,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEQDF3ntgOg/"
+   ],
+   "usado_nas_receitas": [
+    "Neymar 2017"
+   ],
+   "atributos_consenso": {
+    "comprimento": {
+     "valor": "curto",
+     "placar": "fonte unica",
+     "conflito": false
+    },
+    "observacao": {
+     "valor": "na receita, usado com cor Blonde (descolorido)",
+     "placar": "a COR e da grade de cores, nao do numero",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Curto (na receita, descolorido pela cor Blonde) — fonte única.",
+   "referencia_visual": "Reel da receita do Neymar 2017 acima.",
+   "perfil_de_uso": "Cabelo curto; combinado com cor clara vira o look descolorido."
+  },
+  {
+   "categoria": "cabelo",
+   "jogo": "FC 25",
+   "numero": 524,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEZzegyNt4J/"
+   ],
+   "usado_nas_receitas": [
+    "Ronaldinho"
+   ],
+   "atributos_consenso": {
+    "comprimento": {
+     "valor": "longo",
+     "placar": "fonte unica + visual do jogador",
+     "conflito": false
+    },
+    "estilo": {
+     "valor": "preso pra tras",
+     "placar": "visual do jogador",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Longo preso pra trás (fonte única).",
+   "referencia_visual": "Reel da receita do Ronaldinho acima.",
+   "perfil_de_uso": "Perfis de cabelo longo preso."
+  },
+  {
+   "categoria": "cabelo",
+   "jogo": "FC 25",
+   "numero": 3,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEkRVcXNJOI/"
+   ],
+   "usado_nas_receitas": [
+    "Diego Maradona"
+   ],
+   "atributos_consenso": {
+    "comprimento": {
+     "valor": "medio",
+     "placar": "fonte unica ('curly medium length')",
+     "conflito": false
+    },
+    "textura": {
+     "valor": "cacheado",
+     "placar": "descricao da fonte",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Cacheado médio (fonte única).",
+   "referencia_visual": "Reel da receita do Maradona acima.",
+   "perfil_de_uso": "Cabelo cacheado de comprimento medio."
+  },
+  {
+   "categoria": "barba",
+   "jogo": "FC 25",
+   "numero": 287,
+   "nivel": 3,
+   "confianca": 60,
+   "fontes": [
+    "https://www.instagram.com/reel/DEQDF3ntgOg/",
+    "https://www.instagram.com/reel/DEZzegyNt4J/"
+   ],
+   "usado_nas_receitas": [
+    "Neymar 2017",
+    "Ronaldinho"
+   ],
+   "atributos_consenso": {
+    "comprimento": {
+     "valor": "curto",
+     "placar": "2/2 receitas de barba curta",
+     "conflito": false
+    },
+    "bigode": {
+     "valor": "presente",
+     "placar": "2/2 visuais",
+     "conflito": false
+    },
+    "cavanhaque": {
+     "valor": "provavel",
+     "placar": "visuais dos dois jogadores tem cavanhaque marcado; nenhuma fonte descreve por atributo — fica 'provavel', nao fato",
+     "conflito": false
+    },
+    "densidade": {
+     "valor": "desconhecida",
+     "placar": "sem descricao por atributo nas fontes",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Barba curta com bigode (cavanhaque provável) — consenso de 2 receitas.",
+   "referencia_visual": "Reels das receitas de Neymar 2017 e Ronaldinho acima.",
+   "perfil_de_uso": "Perfis de barba curta desenhada com bigode."
+  },
+  {
+   "categoria": "barba",
+   "jogo": "FC 26",
+   "numero": 243,
+   "nivel": 3,
+   "confianca": 60,
+   "fontes": [
+    "https://www.instagram.com/reel/DYpAjbssQ4Y/",
+    "https://www.instagram.com/reel/DY9kT9Us41G/",
+    "CATALOGO-COMUNIDADE.md §9 (registro previo em tutoriais do FC 26)"
+   ],
+   "usado_nas_receitas": [
+    "Neymar World Cup 2026",
+    "Désiré Doué"
+   ],
+   "atributos_consenso": {
+    "comprimento": {
+     "valor": "curto",
+     "placar": "2/2 receitas",
+     "conflito": false
+    },
+    "cavanhaque": {
+     "valor": "sim (registro previo em tutoriais)",
+     "placar": "CATALOGO-COMUNIDADE §9 ja registrava 243 como cavanhaque/bigode em tutoriais FC 26",
+     "conflito": false
+    },
+    "densidade": {
+     "valor": "desconhecida",
+     "placar": "sem descricao por atributo",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Barba curta / cavanhaque com bigode — consenso de 2 receitas + registro em tutoriais.",
+   "referencia_visual": "Reels das receitas de Neymar WC e Doué acima.",
+   "perfil_de_uso": "Perfis jovens de barba curta/cavanhaque."
+  },
+  {
+   "categoria": "barba",
+   "jogo": "FC 26",
+   "numero": 286,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "CATALOGO-COMUNIDADE.md §9 (tutoriais FC 26)"
+   ],
+   "usado_nas_receitas": [],
+   "atributos_consenso": {
+    "cavanhaque": {
+     "valor": "sim",
+     "placar": "registro em tutoriais, sem receita completa propria ainda",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Cavanhaque (fonte única, de tutoriais — sem receita completa colhida).",
+   "referencia_visual": "Ver CATALOGO-COMUNIDADE.md §9.",
+   "perfil_de_uso": "Cavanhaque."
+  },
+  {
+   "categoria": "sobrancelha",
+   "jogo": "FC 26",
+   "numero": 219,
+   "nivel": 5,
+   "confianca": 100,
+   "fontes": [
+    "FOTO DO JOGO DO BRYAN (2026-12-19): tela do criador do FC 26 em pt-BR, 'Sobrancelhas 219' selecionada"
+   ],
+   "usado_nas_receitas": [
+    "personagem de teste do Bryan"
+   ],
+   "atributos_consenso": {
+    "ponta": {
+     "valor": "caida",
+     "placar": "CONFIRMADO NO JOGO — descritor exibido sob o numero: 'Ponta caida'",
+     "conflito": false
+    },
+    "arco": {
+     "valor": "sem arco",
+     "placar": "CONFIRMADO NO JOGO — descritor exibido: 'Sem arco'",
+     "conflito": false
+    },
+    "espessura": {
+     "valor": "desconhecida",
+     "placar": "a foto nao mostra esse descritor",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Ponta caída, sem arco (confirmado no jogo pelo Bryan).",
+   "referencia_visual": "referencias/fc-criador-ptbr-foto-bryan.jpg (foto da TV do Bryan).",
+   "perfil_de_uso": "Sobrancelha de ponta caida e desenho reto.",
+   "nota": "PRIMEIRO item de nivel 5 da base — veio do loop de confirmacao (§18 da spec). No FC 25, a receita do Ronaldinho usa o 219 com o nome de grade 'Hard Angled' (nome de ferramenta da comunidade, nao do jogo) — camadas separadas por jogo, sem conflito real."
+  },
+  {
+   "categoria": "sobrancelha",
+   "jogo": "FC 25",
+   "numero": 219,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEZzegyNt4J/"
+   ],
+   "usado_nas_receitas": [
+    "Ronaldinho"
+   ],
+   "atributos_consenso": {
+    "nome_grade_comunidade": {
+     "valor": "'Hard Angled' (nome de ferramenta da comunidade, NAO do menu do jogo)",
+     "placar": "fonte unica",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Usada na receita do Ronaldinho; nome comunitário 'Hard Angled' (fonte única, FC 25).",
+   "referencia_visual": "Reel da receita do Ronaldinho acima.",
+   "perfil_de_uso": "Sobrancelha marcada/angular no visual do jogador."
+  },
+  {
+   "categoria": "sobrancelha",
+   "jogo": "FC 25",
+   "numero": 215,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEzj5J8tjwD/"
+   ],
+   "usado_nas_receitas": [
+    "Cristiano Ronaldo Prime 2008"
+   ],
+   "atributos_consenso": {},
+   "descricao_final": "Número confirmado em receita; descrição visual desconhecida (fonte única, sem atributos).",
+   "referencia_visual": "Reel da receita do CR7 2008 acima.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "sobrancelha",
+   "jogo": "FC 25",
+   "numero": 218,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEQDF3ntgOg/"
+   ],
+   "usado_nas_receitas": [
+    "Neymar 2017"
+   ],
+   "atributos_consenso": {},
+   "descricao_final": "Número confirmado em receita; descrição visual desconhecida (fonte única, sem atributos).",
+   "referencia_visual": "Reel da receita do Neymar 2017 acima.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "sobrancelha",
+   "jogo": "FC 25",
+   "numero": 221,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DFAcSmWN5pI/"
+   ],
+   "usado_nas_receitas": [
+    "Ronaldo Nazário (R9)"
+   ],
+   "atributos_consenso": {},
+   "descricao_final": "Número confirmado em receita; descrição visual desconhecida (fonte única, sem atributos).",
+   "referencia_visual": "Reel da receita do R9 acima.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "sobrancelha",
+   "jogo": "FC 26",
+   "numero": 209,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DY9kT9Us41G/"
+   ],
+   "usado_nas_receitas": [
+    "Désiré Doué"
+   ],
+   "atributos_consenso": {},
+   "descricao_final": "Número confirmado em receita; descrição visual desconhecida (fonte única, sem atributos).",
+   "referencia_visual": "Reel da receita do Doué acima.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "dentes",
+   "jogo": "FC 25",
+   "numero": 1,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEQDF3ntgOg/"
+   ],
+   "usado_nas_receitas": [
+    "Neymar 2017"
+   ],
+   "atributos_consenso": {},
+   "descricao_final": "Número usado em receita; aparência do preset desconhecida.",
+   "referencia_visual": "Reel da receita do Neymar 2017 acima.",
+   "perfil_de_uso": "Desconhecido — dentes só ganham descrição com confirmação no jogo."
+  },
+  {
+   "categoria": "dentes",
+   "jogo": "FC 25",
+   "numero": 3,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEkRVcXNJOI/"
+   ],
+   "usado_nas_receitas": [
+    "Diego Maradona"
+   ],
+   "atributos_consenso": {},
+   "descricao_final": "Número usado em receita; aparência desconhecida.",
+   "referencia_visual": "Reel da receita do Maradona acima.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "dentes",
+   "jogo": "FC 25",
+   "numero": 5,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEZzegyNt4J/"
+   ],
+   "usado_nas_receitas": [
+    "Ronaldinho"
+   ],
+   "atributos_consenso": {},
+   "descricao_final": "Número usado em receita; aparência desconhecida.",
+   "referencia_visual": "Reel da receita do Ronaldinho acima.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "dentes",
+   "jogo": "FC 25",
+   "numero": 6,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DFAcSmWN5pI/"
+   ],
+   "usado_nas_receitas": [
+    "Ronaldo Nazário (R9)"
+   ],
+   "atributos_consenso": {},
+   "descricao_final": "Número usado em receita; aparência desconhecida.",
+   "referencia_visual": "Reel da receita do R9 acima.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "pescoco",
+   "jogo": "FC 25",
+   "numero": 52,
+   "nivel": 3,
+   "confianca": 60,
+   "fontes": [
+    "https://www.instagram.com/reel/DFAcSmWN5pI/",
+    "https://www.instagram.com/reel/DEZzegyNt4J/"
+   ],
+   "usado_nas_receitas": [
+    "Ronaldo Nazário (R9)",
+    "Ronaldinho"
+   ],
+   "atributos_consenso": {
+    "perfil_de_uso": {
+     "valor": "rostos de mandibula larga/marcada",
+     "placar": "2/2 receitas sao de jogadores de rosto largo — consenso de USO, nao de aparencia do preset",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Uso repetido em rostos largos/de mandíbula marcada; a aparência exata do preset segue desconhecida.",
+   "referencia_visual": "Reels das receitas de R9 e Ronaldinho acima.",
+   "perfil_de_uso": "Rostos largos, mandibula marcada."
+  },
+  {
+   "categoria": "pescoco",
+   "jogo": "FC 25",
+   "numero": 9,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEQDF3ntgOg/"
+   ],
+   "usado_nas_receitas": [
+    "Neymar 2017"
+   ],
+   "atributos_consenso": {},
+   "descricao_final": "Número usado em receita; aparência desconhecida.",
+   "referencia_visual": "Reel da receita do Neymar 2017 acima.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "pescoco",
+   "jogo": "FC 25",
+   "numero": 175,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "https://www.instagram.com/reel/DEzj5J8tjwD/"
+   ],
+   "usado_nas_receitas": [
+    "Cristiano Ronaldo Prime 2008"
+   ],
+   "atributos_consenso": {},
+   "descricao_final": "Número usado em receita; prova que a grade de Neck passa de 175.",
+   "referencia_visual": "Reel da receita do CR7 2008 acima.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "pele_tom",
+   "jogo": "FC 25/26",
+   "numero": null,
+   "nivel": 3,
+   "confianca": 60,
+   "fontes": [
+    "receitas @ak.10hd FC 25 (tons 4, 5, 6)",
+    "https://www.instagram.com/reel/Dc0lcDRDA-e/ (tom 10, FC 26)",
+    "https://www.instagram.com/p/DdCmtPAJdmR/ (tom 4, FC 26)"
+   ],
+   "atributos_consenso": {
+    "faixas_de_uso": {
+     "valor": "tom 4 = pele claro-media (Maradona FC 25; camisa 10 FC 26) · tom 5 = medio (R9, CR7 2008) · tom 6 = medio-escuro (Neymar 2017, Ronaldinho) · tom 10 = bem escuro (manager FC 26)",
+     "placar": "tons 5 e 6 com 2 receitas cada; 4 com 2 fontes; 10 com 1",
+     "conflito": false
+    },
+    "escala": {
+     "valor": "a grade passa de 10 — NAO e 'de 6'",
+     "placar": "tom 10 publicado em receita FC 26",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Faixas de uso por perfil (sem descrição visual por número): 4 claro-médio · 5 médio · 6 médio-escuro · 10 bem escuro. Escala ≥ 10.",
+   "referencia_visual": "Receitas citadas nas fontes.",
+   "perfil_de_uso": "Ordenacao relativa de tons entre perfis conhecidos."
+  },
+  {
+   "categoria": "pele_complexion",
+   "jogo": "FC 25/26",
+   "numero": null,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "receitas @ak.10hd FC 25 (4, 4, 5, 5, 9)",
+    "https://www.instagram.com/reel/Dc0lcDRDA-e/ (1, FC 26)",
+    "https://www.instagram.com/p/DdCmtPAJdmR/ (2, FC 26)"
+   ],
+   "atributos_consenso": {
+    "valores_vistos": {
+     "valor": "1, 2, 4, 5, 9 — 4 e 5 repetem (2 receitas cada)",
+     "placar": "repeticao de uso, sem descricao visual possivel",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Valores vistos: 1, 2, 4, 5, 9. Nenhuma descrição visual por número é sustentável a partir de receitas.",
+   "referencia_visual": "Receitas citadas.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "pele_surface",
+   "jogo": "FC 25/26",
+   "numero": null,
+   "nivel": 2,
+   "confianca": 35,
+   "fontes": [
+    "receitas @ak.10hd FC 25 (19, 19, 21, 10, 32)",
+    "https://www.instagram.com/reel/Dc0lcDRDA-e/ (1, FC 26)"
+   ],
+   "atributos_consenso": {
+    "valores_vistos": {
+     "valor": "1, 10, 19 (2 receitas), 21, 32 — maior visto: 32",
+     "placar": "19 repete; resto fonte unica",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Valores vistos: 1, 10, 19, 21, 32. Sem descrição visual por número a partir de receitas.",
+   "referencia_visual": "Receitas citadas.",
+   "perfil_de_uso": "Desconhecido."
+  },
+  {
+   "categoria": "olhos_cor",
+   "jogo": "FC 25/26",
+   "numero": null,
+   "nivel": 3,
+   "confianca": 60,
+   "fontes": [
+    "9 receitas com cor nomeada (ver receitas_comunidade)"
+   ],
+   "atributos_consenso": {
+    "grade": {
+     "valor": "cores NOMEADAS no jogo (nao numeradas)",
+     "placar": "9/9 receitas usam nome",
+     "conflito": false
+    },
+    "nomes_vistos": {
+     "valor": "Brown (3 receitas) · Dark Brown (2) · Light Brown (3) · Light Green (1)",
+     "placar": "consenso de existencia dos nomes",
+     "conflito": false
+    }
+   },
+   "descricao_final": "Grade de cores nomeadas: Brown, Dark Brown, Light Brown e Light Green confirmados em receitas.",
+   "referencia_visual": "Receitas da base.",
+   "perfil_de_uso": "Mapeia direto pras opcoes de olhoCor do app quando a grafia bate.",
+   "nota_nivel": "9 receitas, mas de 2 criadores independentes (@ak.10hd e @talentosfutebolclube_) — consenso (nivel 3). Nivel 4 pede um terceiro criador."
+  }
+ ],
+ "conflitos_registrados": [
+  {
+   "item": "cabelo do Neymar",
+   "descricao": "FC 25 = nº 113 (receita Neymar 2017) × FC 26 = nº 21 (receita Neymar World Cup). NAO e erro: sao grades de jogos diferentes. Regra aplicada: camadas separadas por jogo; o app usa a versao escolhida no seletor FC 26/FC 27.",
+   "resolucao": "separado por versao do jogo"
+  },
+  {
+   "item": "sobrancelha 219",
+   "descricao": "FC 25: receita do Ronaldinho traz o nome 'Hard Angled' (ferramenta da comunidade). FC 26: o jogo do Bryan mostra os descritores 'Ponta caida' e 'Sem arco'. Resolucao: no FC 26 vale o jogo (nivel 5); o nome comunitaria fica registrado so na camada FC 25 como rotulo de terceiros.",
+   "resolucao": "confirmacao no jogo vence na sua versao"
+  },
+  {
+   "item": "escala do tom de pele",
+   "descricao": "Ferramenta comunitaria dizia '12 tons'; o app usa escala propria 'Tom X de 6'; receitas mostram tom 10 publicado. Nenhuma das tres escalas se converte entre si sem confirmacao no jogo — a base registra FAIXAS DE USO e proibe conversao automatica.",
+   "resolucao": "sem conversao; faixas de uso apenas"
+  }
+ ],
+ "loop_confirmacao": {
+  "como_entra": "Bryan ou o primo abrem o jogo, selecionam o numero e registram: numero, categoria, o que viram (descritores do jogo e/ou descricao por atributo da taxonomia) + foto/print quando der.",
+  "efeito": "O item sobe pra nivel 5 (confianca 100) e fica CONGELADO: consenso de receitas nao altera mais; so outra confirmacao no jogo muda.",
+  "pendencias_abertas": [
+   "ultimo numero da grade de barba do FC 26 (a grade tem 105 opcoes segundo a FIFER — falta o numero final na tela)",
+   "se o Neck passa de 175 no FC 26",
+   "descricao visual dos dentes 1/3/5/6",
+   "atributos dos numeros de sobrancelha 209/215/218/221"
+  ]
+ }
+}

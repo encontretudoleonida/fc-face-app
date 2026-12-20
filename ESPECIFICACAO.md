@@ -942,3 +942,210 @@ alternador abre a 3D procedural (canvas presente, pele procedural); gerar →
 progresso → render no palco; presets sem foto → palco 3D como antes; ficha
 em blocos intacta. Prints em `prints-teste-v7/`. **Nada foi publicado no
 GitHub** (publicação é do agente principal).
+
+## 18. Sistema de aprendizado — catálogo vivo número→aparência (2026-12-19, exigência do Bryan)
+
+> Pedido do Bryan: colher as receitas públicas da comunidade e APRENDER com elas como
+> é cada opção do jogo ("pega todos os jogadores que tiverem a lista de configurações,
+> coloca nos presets e usa e estuda e grava as opções pra saber como é cada barba,
+> cada olho... assim a gente consegue ver visualmente e podemos salvar isso"). E a
+> exigência de reforço: o sistema tem que ser FORTE E INTELIGENTE — não uma lista boba.
+> Arquivos: `receitas-jogadores.json` (base bruta + camada aprendida) e
+> `CATALOGO-APRENDIDO.md` (leitura humana da camada aprendida).
+
+### 18.1 Arquitetura em 4 camadas
+
+1. **Colheita (receitas brutas):** cada receita pública vira um registro com fonte
+   (URL), criador, versão do jogo e os itens que a fonte REALMENTE publicou.
+   Campo não publicado = `null`. Extração tem 3 estados: `numeros_extraidos`
+   (números lidos de texto/descrição pública), `parcial_descritiva` (parte número,
+   parte descrição), `so_link` (a receita existe e a configuração está DENTRO do
+   vídeo — entra com a fonte, sem número nenhum). Nada é "lido" de vídeo não aberto.
+2. **Vetor de perfil:** cada receita é convertida num vetor de atributos da
+   taxonomia (§18.3) — é a representação que o matching consulta (§18.6).
+3. **Camada aprendida (`numeros_aprendidos` no JSON):** por número e por jogo,
+   o consenso calculado POR ATRIBUTO, com nível de confiança, fontes, conflitos,
+   perfil de uso e referência visual.
+4. **Verdade do jogo (loop de confirmação, §18.5):** camada acima de todas —
+   confirmação de Bryan/primo dentro do FC sobrescreve o aprendizado.
+
+### 18.2 Hierarquia de verdade e confiança numérica
+
+| Nível | Confiança | Fonte da verdade |
+|---|---|---|
+| 5 | 100 | Confirmado NO JOGO por Bryan/primo (número selecionado e observado) |
+| 4 | 80 | Consenso de 3+ fontes INDEPENDENTES sem divergência |
+| 3 | 60 | Consenso de 2 fontes independentes |
+| 2 | 35 | Fonte única |
+| 1 | 15 | Autoral (preset nosso, sem receita) |
+
+Regras de cálculo:
+- Independência = criadores diferentes. Mesmo criador, mesma receita, 2 posts = 1 fonte.
+  Consistência multi-receita do mesmo especialista (2+ receitas coerentes) sobe o
+  item 1 nível, com TETO no nível 3 — nível 4 exige criadores diferentes de verdade.
+- Divergência num atributo derruba a confiança DAQUELE atributo um nível e grava o
+  conflito no item (as duas versões + fontes). Conflito nunca é "resolvido" por
+  maioria silenciosa — fica visível até uma fonte nova ou o jogo decidir.
+- Item de nível 5 CONGELA: aprendizado posterior não o altera.
+- Camadas separadas por jogo (FC 25 ≠ FC 26 ≠ FC 27). Promover número entre jogos
+  é proibido sem receita/confirmação na versão destino.
+
+### 18.3 Taxonomia visual estruturada (o consenso roda por atributo)
+
+- **Barba:** comprimento · densidade · cobertura · bigode · cavanhaque · contorno
+- **Cabelo:** comprimento · textura · estilo · fade · topo
+- **Sobrancelha:** espessura · arco · ponta
+- **Pele:** tom / complexion / surface como grades SEPARADAS; aprendizado = faixa
+  de uso por perfil, NUNCA descrição visual por número (só o jogo descreve tom)
+- **Dentes / Pescoço:** número + perfil de uso; aparência só via nível 5
+- **Olhos e cores:** grades NOMEADAS; consenso = existência e grafia dos nomes
+
+(Vocabulários fechados de cada atributo: ver `sistema_aprendizado.taxonomia_visual`
+no JSON e §2 do CATALOGO-APRENDIDO.md.)
+
+### 18.4 Referência visual obrigatória
+
+Todo número aprendido guarda `referencia_visual`: link da fonte + onde o número
+aparece selecionado na tela (receita em vídeo/reel = pausar no trecho da grade;
+confirmação = foto/print salvo em `referencias/`). O catálogo tem que deixar a
+gente VER cada opção — descrição sem referência visual não sobe de nível 2.
+
+### 18.5 Loop de confirmação (desenho)
+
+1. **Entrada:** Bryan ou o primo, no jogo, selecionam o número e registram:
+   categoria, número, descritores que o jogo exibe (quando houver) e/ou os
+   atributos da taxonomia observados + foto/print quando possível.
+2. **Escrita:** o registro entra no JSON como fonte "jogo" e o item vai a
+   **nível 5 / confiança 100**, com data e autor da confirmação.
+3. **Sobrescrita:** a descrição de nível 5 substitui a descrição aprendida em
+   qualquer exibição (ficha, presets, matching). O histórico do consenso fica
+   guardado no item (não apaga — fica como trilha).
+4. **Descongelamento:** só outra confirmação no jogo altera um item nível 5.
+5. **Fila de pendências** (campo `loop_confirmacao.pendencias_abertas` no JSON):
+   último nº da grade de barba FC 26 · teto do Neck FC 26 · dentes 1/3/5/6 ·
+   sobrancelhas 209/215/218/221 · fade do cabelo 21 FC 26.
+6. **Primeira confirmação real (já aconteceu):** sobrancelha 219 no FC 26 —
+   foto da TV do Bryan (2026-12-19) mostra o número selecionado com os
+   descritores "Ponta caída" e "Sem arco". Item nível 5 desde a estreia da base.
+
+### 18.6 Como a base alimenta o app
+
+- **Matching da análise (próxima integração no index.html — frente separada):**
+  a análise da foto produz um vetor de perfil na MESMA taxonomia; o matching
+  ordena as receitas pelo encaixe do vetor e sugere os números das receitas mais
+  próximas, cada sugestão exibindo nível/confiança e fonte. Número de nível 2
+  entra sempre com ⚠ confira; nível 5 entra como ✅. Sem receita próxima, a
+  ficha cai pra descrição visual + direção de slider (comportamento atual) —
+  NUNCA inventa número pra preencher.
+- **Presets:** a base tem duas prateleiras SEPARADAS no JSON —
+  `presets_autorais_app` (os 10 atuais, formato { nome, frase, valores } dos 26
+  campos, nível 1) e `receitas_comunidade` (fichas numéricas do jogo + fonte).
+  Receita da comunidade NÃO é convertida pros 26 campos por atacado: só os
+  campos com correspondência EXATA e segura entram em `valores_app_parcial`
+  (hoje: cores nomeadas de olho/cabelo com grafia idêntica às opções do app,
+  "Sem barba" quando a fonte diz nenhum, e estilo de cabelo quando a descrição
+  da fonte é literalmente a descrição de uma opção do app). O resto fica como
+  ficha numérica consultável — converter o resto seria inventar correspondência.
+- **Regra de confiança na exibição:** toda sugestão vinda da base mostra o selo
+  do seu nível (§18.2). A ficha copiável inclui a fonte das receitas usadas.
+
+### 18.7 Exemplo trabalhado de ponta a ponta — cabelo nº 21 (FC 26)
+
+1. **Fontes (colheita):** 3 receitas do @ak.10hd trazem o nº 21 selecionado na
+   grade Hair Style do FC 26 — Neymar World Cup 2026
+   (instagram.com/reel/DYpAjbssQ4Y), Cristiano Ronaldo 2018
+   (instagram.com/reel/DTAaZr0jIpU) e Désiré Doué
+   (instagram.com/reel/DY9kT9Us41G).
+2. **Vetores de perfil:** os três jogadores têm cabelo curto com textura no topo
+   → vetor comum: comprimento=curto, textura=cacheado/ondulado no topo.
+3. **Consenso por atributo:** comprimento "curto" = 3/3 fontes → forte.
+   Textura: a receita do CR7 2018 descreve o nº 21 textualmente como
+   "short curly top"; os visuais das outras duas são compatíveis, sem
+   divergência → aceito. Fade: nenhuma fonte descreve as laterais do 21 →
+   atributo fica DESCONHECIDO (não se preenche pelo nº 82 do Yamal — número
+   diferente, grade diferente dentro do mesmo jogo).
+4. **Nível (a regra morde — e é assim que tem que ser):** 3 receitas, mas de UM
+   criador só: @ak.10hd = 1 fonte → base nível 2. A consistência das 3 receitas
+   em perfis diferentes sobe 1 nível (regra §18.2), com teto no 3. **Gravado:
+   nível 3, confiança 60** — NÃO 4. Pra virar 4, falta um segundo criador
+   independente usando o 21 em perfil compatível; pra virar 5, só o jogo.
+   Divergência futura (outro criador usando 21 em perfil incompatível) abre
+   conflito no item e derruba o atributo em conflito até o jogo decidir.
+5. **Descrição final gravada:** "Cabelo curto, topo curto cacheado/texturizado"
+   (nível 3, confiança 60, referência visual = os 3 reels).
+6. **Uso no matching:** foto com cabelo curto e textura no topo → vetor próximo
+   dos 3 perfis → ficha sugere "Hair Style nº 21" com o selo do seu nível (3)
+   e as fontes. Se o Bryan abrir o 21 no FC 26 e confirmar/corrigir os atributos,
+   o item vira nível 5 e congela.
+
+### 18.8 Limites declarados da base (v1, 2026-12-19)
+
+36 entradas (12 com números, 21 só-link, 3 showcases); viés de 1 criador nas
+receitas numéricas; sculpt sem NENHUM valor de slider extraído (todos dentro dos
+vídeos); cabeça base nunca nomeada nas receitas; cobertura pequena das grades
+(cabelo ~7 de 575+, barba 3 de 105); FC 27 zerado; risco de mod em parte das
+receitas do canal dominante (receita com suspeita de mod não vira nível 5 sem
+passar pelo jogo). Crescimento: (a) colheita assistida dos vídeos só-link,
+(b) loop de confirmação de Bryan/primo, (c) catálogo fino do primo (§7), que
+quando chegar entra como fonte estruturada e pode elevar vários itens.
+
+---
+
+## 18. V8 — ficha prática passo a passo + correções de análise (2026-12-19)
+
+Pedido do Bryan depois de testar com a própria foto (escura, deitado): a ficha saiu cheia de jargão interno e com medidas erradas (tom máximo, "cabelo Longo", "Sem barba" — ele tem bigode + barba rala).
+
+### 18.1 Ficha do usuário SEM jargão
+- A ficha (tela e texto copiável) virou **passo a passo prático** na ordem dos menus que o Bryan vê no criador em pt-BR (foto da TV dele em `referencias/fc-criador-ptbr-foto-bryan.jpg`): abas **Informações / Cabeça (Pele, Cabeça, Frente, Cabelo) / Modelar**, itens numerados, cada um com onde ir + o que escolher (número confirmado ou descrição visual curta) + direção de slider no Modelar.
+- **Nenhum código interno na ficha do usuário** (nada de hairtypecode, morphs fat·flesh·skeletal, headassetid). Os campos internos ficam só na camada de catálogo: `dados-cranium.json`, `FICHA-CRANIUM.md` e esta spec.
+- Na tela, a ficha mantém os blocos A–D (Base e pele / Cabelo e barba / Rosto / Modelagem) com o caminho de menu em cada bloco.
+
+### 18.2 Qualidade da foto e tom de pele
+- **Referência de exposição = esclera** (branco do olho, ~igual em todo mundo): se ela sai escura, a FOTO está subexposta. Ganho = alvo 200 / luminância da esclera, limitado a [0,85–2,0], aplicado às amostras de pele e cabelo **antes** de classificar.
+- **Aviso de foto escura** na tela da ficha (e no texto) quando a esclera < 125 (ou rosto < 70 sem esclera): "sua foto está escura — isso atrapalha o tom de pele e o cabelo; tire outra com luz de frente". Estado: `state.photoDark`.
+
+### 18.3 Barba: amostragem do bigode
+- A detecção antiga era só no queixo e errou um bigode visível. Agora há ponto próprio do bigode (faixa entre a base do nariz e o lábio superior), limiar sensível (Δ luminância vs bochecha > 8). Bigode detectado ⇒ no mínimo **"Bigode + barba rala"** (nova opção, também no avatar SVG e na prévia 3D), nunca "Sem barba".
+
+### 18.4 Cabelo: comprimento por continuidade
+- A heurística antiga contava qualquer pixel escuro ao lado do rosto (fundo/sombra viravam "cabelo longo"). Nova regra: por lateral, conta níveis **em sequência** a partir do topo; o trecho só conta como cabelo se estiver mais perto da cor do cabelo do topo do que da pele **e** do que do fundo (cantos da foto), com textura (std > 4); o comprimento final é o **mínimo das duas laterais** ("Longo" exige os dois lados); empate curto×médio prefere o mais curto (a classificação sai com selo confira de qualquer forma).
+
+---
+
+## 19. V8.1 — análise reforçada, matching por distância e calibração (2026-12-19)
+
+Reforço do Bryan: "não adianta só salvar um banco de dados — a IA que avalia a foto tem que saber interpretar a foto e ligar nos itens corretos; precisa estar bem treinada", + consumo de confiança (consenso > fonte única; confirmação no jogo vence tudo; divergência ⇒ sem número).
+
+### 19.1 Honestidade sobre o "treino"
+**Nada disso é uma rede neural treinada do zero.** O sistema é: (1) os modelos prontos de detecção (MediaPipe Face Landmarker / face-api) encontram o rosto; (2) por cima deles, **medição rica** escrita por nós (geometria, blendshapes, mapas de textura, pose); (3) **casamento calibrado**: o vetor medido é comparado por distância com os vetores das receitas reais, e os cortes/pesos são **calibrados por casos confirmados no jogo** (§19.5). É isso que "bem treinada" significa aqui — e é auditável caso a caso, sem prometer machine learning pesado.
+
+### 19.2 Sinais da foto (além das distâncias de landmarks)
+- **Blendshapes** do Face Landmarker (52 escores, `outputFaceBlendshapes:true`): entram no vetor como contexto (tensão de sobrancelha, abertura dos olhos, sorriso). São escores de **expressão**, não de morfologia — peso baixo, nunca decidem item sozinhos. No motor reserva (face-api) não existem: o vetor registra `blend: null`s.
+- **Mapa de barba por sub-região**: cobertura em % (grade de amostras; ponto = "pelo" se Δ luminância vs pele > 20) em **bigode / queixo / mandíbula / bochecha baixa**. A classe da barba sai do **padrão** de cobertura (cortes em `calibracao.json`): mandíbula+queixo ≥ 50% ⇒ barba curta; bigode ≥ 45% + queixo/mandíbula parciais ⇒ bigode + barba rala; só bigode ⇒ só bigode; etc.
+- **Textura do cabelo**: densidade de bordas na faixa do cabelo (gradientes horizontais+verticais) → escore 0–1; > 0,55 reforça cacheado, < 0,25 reforça liso (só corrige o estilo quando o sinal é forte).
+- **Pose**: roll (inclinação da linha dos olhos) e yaw (desvio do nariz vs centro dos olhos). |yaw| > 0,10 ou |roll| > 10° ⇒ **aviso na ficha** + medidas de largura atenuadas pro nível do meio com selo confira (formato, bochechas, largura do nariz, espaçamento dos olhos).
+
+### 19.3 Vetor de atributos (a saída oficial da análise)
+`state.attrVector`, na mesma taxonomia do catálogo aprendido (`receitas-jogadores.json`):
+```json
+{ "pele": {"tom": "Tom N de 6"},
+  "cabelo": {"comprimento": "curto|medio|longo|raspado", "textura": "cacheado|liso", "estilo": "…", "cor": "…"},
+  "barba": {"classe": "…", "bigode": true, "cobertura": {"bigode": %, "queixo": %, "mandibula": %, "bochecha": %}},
+  "rosto": {"formato": "…", "pescoco": "…"},
+  "pose": {"yaw": 0.0, "roll": 0.0},
+  "blend": {"sobrancelhaTensao": 0.0, "olhoAbertura": 0.0, "sorriso": 0.0},
+  "qualidade": {"fotoEscura": false, "poseOk": true, "motor": "MediaPipe"} }
+```
+As respostas em 3 níveis (a ficha) são derivadas do vetor; presets e o fluxo manual montam um vetor equivalente a partir das respostas (`vetorDoUsuario()`).
+
+### 19.4 Matching por distância + consumo de confiança
+- Receitas viram vetores em `RECEITAS_VET` (snapshot de `receitas-jogadores.json`): hoje 10 receitas comparáveis (as 4 completas do FC 25 + 5 do FC 26 + 1 descritiva). Distância ponderada 0–1 sobre os atributos presentes nos dois lados (mín. 3 comparações): **pesos** cabeloComp 3 · cabeloTex 2 · barba 2 · tom 1,5 · cabeloCor 1 · formato 1 (espelho em `calibracao.json → pesos_matching`). Bônus de −0,03 pra receita da mesma versão escolhida no app. **Âncora** = receita mais próxima com distância ≤ 0,34: os números dela viram sugestão inicial dos itens, com a distância exibida.
+- **Confiança consumida em toda sugestão** (tags na ficha): `jogo` ✔ confirmado no jogo (vence tudo) · `consenso` ✔ ≥ 2 **criadores distintos** no mesmo número pro mesmo perfil · `unica` ⚠ 1 fonte (destaque menor) · `conflito` ⚠ fontes divergem ⇒ **a ficha não usa número** (descrição + faixa/slider).
+- **Estado real da base hoje (sem maquiagem):** quase todas as receitas extraídas são de **um único criador (@ak.10hd)** — receitas repetidas do mesmo criador contam **1 fonte**. Logo, hoje praticamente tudo é `unica`; `consenso` e `jogo` estão implementados e passam a aparecer quando a base ganhar criadores distintos e confirmações em jogo. Caso concreto de **conflito**: sobrancelhas — as receitas usam 209/215/218/219/221 pros modelos retos ⇒ fora de âncora, a ficha mostra a faixa 215–221 + descrição, **sem cravar número** (a regra antiga sugeria 219 direto; foi revogada). Caso concreto de **versão**: cabelo curto cacheado no FC 26 = nº 21 (3 receitas), no FC 25 o Neymar era 113 — sugestão respeita a versão escolhida e sinaliza quando a receita é de outra versão.
+- O arquivo `CATALOGO-APRENDIDO.md` (taxonomia + confiança por item) está sendo construído em paralelo à base `receitas-jogadores.json`; o app já consome os campos previstos (`confianca`, `fontes`, `conflito`) via o snapshot `RECEITAS_VET` + regras acima. Quando a base crescer, o snapshot é regenerado.
+
+### 19.5 Calibração com verdade de campo
+- Formato e regras: **`CALIBRACAO.md`** + **`calibracao.json`** (cortes atuais, pesos, `casos: []`).
+- No app, a tela da ficha tem o bloco **"📝 Montou no jogo? Ensine o app"**: ✔ Ficou igual / Registrar troca (item + número que funcionou) → gera o caso JSON copiável (vetor + sugestões + correções).
+- Casos entram em `calibracao.json → casos[]` sem edição; confirmações do primo entram iguais. **Nenhum corte muda por um caso só** (≥ 2 casos na mesma direção), e toda mudança de corte/peso é registrada com data/motivo no CALIBRACAO.md e nesta spec.
+- Limite conhecido: o app é estático — ele embute um snapshot dos cortes/pesos; casos novos só passam a valer no app quando o snapshot é atualizado numa nova publicação.

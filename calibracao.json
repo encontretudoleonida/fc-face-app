@@ -1,0 +1,112 @@
+{
+ "casos": [
+  {
+   "tipo": "calibracao",
+   "versao": 1,
+   "data": "2026-12-20",
+   "jogo": "FC 26",
+   "vetor": {
+    "pele": {
+     "tom": "Tom 6 de 6"
+    },
+    "cabelo": {
+     "comprimento": "curto",
+     "textura": "cacheado",
+     "estilo": "Curto cacheado com degradê",
+     "cor": "Loiro"
+    },
+    "barba": {
+     "classe": "Barba curta e desenhada",
+     "bigode": true,
+     "cobertura": {
+      "bigode": 80,
+      "queixo": 70,
+      "mandibula": 60,
+      "bochecha": 30
+     }
+    },
+    "rosto": {
+     "formato": "Oval",
+     "pescoco": "Fino"
+    },
+    "pose": {
+     "yaw": 0.01,
+     "roll": 1
+    },
+    "blend": null,
+    "qualidade": {
+     "fotoEscura": false,
+     "poseOk": true,
+     "motor": "MediaPipe"
+    }
+   },
+   "receitaProxima": {
+    "nome": "Neymar 2017",
+    "distancia": 0.11
+   },
+   "sugestoes": {
+    "cabelo": "Seu perfil ficou próximo ao da receita de Neymar 2017 → comece pelo nº 113 e compare na grade. (receita do FC 25 — a numeração pode mudar na sua versão; confira) [⚠ sugestão de 1 fonte]",
+    "sobrancelha": "Comece pelo nº 218 (sobrancelha da receita de Neymar 2017). (receita do FC 25 — a numeração pode mudar na sua versão; confira) [⚠ sugestão de 1 fonte]",
+    "barba": "Comece pelo nº 287 (barba da receita de Neymar 2017). (receita do FC 25 — a numeração pode mudar na sua versão; confira) [⚠ sugestão de 1 fonte]",
+    "dentes": "Na receita de Neymar 2017, os dentes são o nº 1 — bom ponto de partida. (receita do FC 25 — a numeração pode mudar na sua versão; confira) [⚠ sugestão de 1 fonte]",
+    "pescoco": "Comece pelo nº 9 (pescoço da receita de Neymar 2017). (receita do FC 25 — a numeração pode mudar na sua versão; confira) [⚠ sugestão de 1 fonte]",
+    "tom": "Na receita de Neymar 2017 o tom usado foi o 6 (numeração do jogo, FC 25) — confira se na sua grade é esse. [⚠ sugestão de 1 fonte]"
+   },
+   "resultado": "corrigido",
+   "correcoes": [
+    {
+     "item": "cabelo",
+     "sugerido": 113,
+     "correto": 25
+    }
+   ],
+   "exemplo": true,
+   "confirmado_no_jogo": false,
+   "nota": "Caso de EXEMPLO gerado pelo harness de teste V8.1 (2026-12-19) pra provar o caminho de ponta a ponta. NÃO é confirmação real de jogo — não conta pra regra dos ≥2 casos."
+  }
+ ],
+ "cortes": {
+  "barba_cobertura_pct": {
+   "barba_curta_mandibula_min": 50,
+   "barba_curta_queixo_min": 50,
+   "bigode_barba_rala_mandibula_min": 28,
+   "bigode_barba_rala_queixo_min": 30,
+   "bigode_min": 45,
+   "pelo_se_delta_lum_maior_que": 20,
+   "por_fazer_min": 32,
+   "sem_barba_tudo_abaixo_de": 25
+  },
+  "barba_queixo_delta_lum": {
+   "curta_acima_de": 30,
+   "por_fazer_acima_de": 14
+  },
+  "bigode_delta_lum": 8,
+  "cabelo": {
+   "profundidade_minima_dos_dois_lados": true,
+   "textura_cacheado_escore_acima_de": 0.55,
+   "textura_liso_escore_abaixo_de": 0.25
+  },
+  "pose": {
+   "roll_max_graus": 10,
+   "yaw_max": 0.1
+  },
+  "tom_pele": {
+   "descricao": "Cortes dos 3 níveis por atributo saem das respostas em 3 níveis do app; os limiares de pixel abaixo são os que a análise usa hoje e são os primeiros candidatos a reajuste por casos.",
+   "foto_escura_esclera_abaixo_de": 125,
+   "foto_escura_rosto_abaixo_de": 70,
+   "ganho_exposicao_alvo_esclera": 200
+  }
+ },
+ "descricao": "Base de calibração do app FC Face: casos ground-truth confirmados NO JOGO (vetor medido × item correto). É o 'treino' real deste sistema: medição rica + casamento calibrado — NÃO é uma rede neural treinada do zero. Ver CALIBRACAO.md.",
+ "pesos_matching": {
+  "barba": 2,
+  "bonus_mesma_versao": 0.03,
+  "cabeloComp": 3,
+  "cabeloCor": 1,
+  "cabeloTex": 2,
+  "formato": 1,
+  "limiar_ancora": 0.34,
+  "tom": 1.5
+ },
+ "versao": 1
+}

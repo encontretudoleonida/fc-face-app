@@ -88,6 +88,10 @@
   .ficha b{color:var(--volt)}
   .stack{display:grid;gap:9px;margin-top:14px}
   .stack .btn{flex:none}
+  .calib{margin-top:14px;border:1px solid var(--line,#2a2f3a);border-radius:12px;padding:12px}
+  .calib-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .calib-row select,.calib-row input{background:var(--panel,#14161c);color:inherit;border:1px solid var(--line,#2a2f3a);border-radius:8px;padding:8px}
+  .calib-row input{width:90px}
   .warn{background:#2a2113;border:1px solid #6b5518;color:#f2d492;border-radius:12px;
     padding:11px 13px;font-size:13px;line-height:1.5;margin-top:14px}
   .pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;
@@ -454,6 +458,7 @@ const STEPS = [
       {v:"Sem barba", d:"Rosto limpo"},
       {v:"Barba por fazer", d:"Sombra de barba de 2–3 dias"},
       {v:"Só bigode", d:"Sem barba nas bochechas"},
+      {v:"Bigode + barba rala", d:"Bigode marcado e barba bem baixinha/esparsa no rosto"},
       {v:"Bigode + cavanhaque", d:"Clássico cavanhaque"},
       {v:"Barba curta e desenhada", d:"Baixinha, contorno marcado"},
       {v:"Barba média", d:"Cheia, comprimento médio"},
@@ -466,7 +471,8 @@ const STEPS = [
 
 /* ============ ESTADO ============ */
 const state = { photo:null, answers:{}, step:0, analyzed:false, conf:{}, returnFinal:false, analysisNote:"",
-  gameVersion:"FC 26", crSel:"cabeca", stageView:"boneco", fromFinal:false,
+  gameVersion:"FC 26", crSel:"cabeca", stageView:"boneco", fromFinal:false, photoDark:false,
+  attrVector:null, poseWarn:false, calibCases:[],
   lmData:null }; // landmarks da foto atual: {type:'mp'|'fa', pts, w, h, cheek:{x,y}} — análise + recorte pro render de IA; limpo no setPhoto
 const stage = document.getElementById('stage');
 const btnNext = document.getElementById('btn-next');
@@ -499,7 +505,7 @@ function sliderTip(val){
 function stepIndexById(id){ return STEPS.findIndex(s=>s.id===id); }
 function setPhoto(dataUrl){
   state.photo = dataUrl;
-  state.answers = {}; state.conf = {}; state.analyzed = false; state.analysisNote = "";
+  state.answers = {}; state.conf = {}; state.analyzed = false; state.analysisNote = ""; state.photoDark = false; state.attrVector = null; state.poseWarn = false;
   state.lmData = null;
   try{ aiRenderReset(); }catch(e){}
   document.getElementById('pb-img').src = dataUrl;
@@ -705,12 +711,12 @@ function avatarSVG(){
   const mustache = '<path d="M' + P(cx - 17, mouthY - 6) + ' Q' + P(cx, mouthY - 13) + ' ' + P(cx + 17, mouthY - 6)
     + ' Q' + P(cx + 8, mouthY - 1) + ' ' + P(cx, mouthY - 4) + ' Q' + P(cx - 8, mouthY - 1) + ' ' + P(cx - 17, mouthY - 6) + ' Z" fill="' + beardHex + '"/>';
   const barba = a.barba || "";
-  if(barba === "Barba por fazer") s += jawBand(0.76, 0.88, 0.30, 0);
+  if(barba === "Barba por fazer" || barba === "Bigode + barba rala") s += jawBand(0.76, 0.88, 0.30, 0);
   else if(barba === "Barba curta e desenhada") s += jawBand(0.76, 0.875, 0.92, 0);
   else if(barba === "Barba média") s += jawBand(0.68, 0.86, 0.95, 2);
   else if(barba === "Barba longa") s += jawBand(0.68, 0.86, 0.97, 18);
   else if(barba === "Bigode + cavanhaque") s += '<ellipse cx="' + cx + '" cy="' + R(chinY - 9) + '" rx="' + (chinHW + 9) + '" ry="13" fill="' + beardHex + '"/>';
-  if(barba === "Só bigode" || barba === "Bigode + cavanhaque" || barba.indexOf("Barba") === 0) s += mustache;
+  if(barba === "Só bigode" || barba === "Bigode + cavanhaque" || barba === "Bigode + barba rala" || barba.indexOf("Barba") === 0) s += mustache;
   /* nariz */
   const noseY = y0 + len * 0.665;
   const noseHW = pickV({"Estreito":8,"Médio":11,"Largo":14}, a.narizLargura, 11);
@@ -1460,7 +1466,7 @@ const PV3D = {
       this.beardGroup.add(patch);
       return;
     }
-    if(b === "Barba por fazer"){
+    if(b === "Barba por fazer" || b === "Bigode + barba rala"){
       const m = new T.Mesh(this.shellGeo(P, -0.18, -0.05, 0.006),
         new T.MeshStandardMaterial({ color: P.hairHex || "#241a16", roughness: 1, transparent: true, opacity: 0.30 }));
       this.beardGroup.add(m);
@@ -1875,100 +1881,297 @@ function renderPresets(){
    A ficha é organizada como o criador do jogo organiza por dentro:
    A Base e pele · B Cabelo e barba · C Rosto (presets numerados/nomeados) ·
    D Escultura/Sculpt (os 8 grupos do Cranium + regiões adicionais).
-   Cada item mostra: nome no menu do jogo (term), valor, campo interno quando
-   documentado (campo) e a etiqueta de documentação (status: "confirmado" =
-   visto em fonte citada; "a_confirmar" = hipótese até conferir no jogo).
-   Campo interno é REFERÊNCIA TÉCNICA (catálogo/ferramentas de PC) — nunca é
-   apresentado como se fosse o número do menu (essa igualdade, pra
-   cabelo/barba/sobrancelha, NÃO é documentada). */
+   V8 (feedback do Bryan): a ficha DO USUÁRIO não mostra mais campo interno
+   nem etiqueta de documentação — aquilo é camada de catálogo e vive só em
+   dados-cranium.json / FICHA-CRANIUM.md / ESPECIFICACAO.md. Na tela e no
+   texto copiável, cada item traz só: onde fica no menu (pt-BR), o valor
+   prático e, quando a camada de casamento acha um número confirmado, a
+   sugestão com o motivo. */
 const FICHA_BLOCKS = [
-  { id:"A", name:"BASE E PELE", menu:"Head → Select Head + Skin" },
-  { id:"B", name:"CABELO E BARBA", menu:"Head → Hair" },
-  { id:"C", name:"ROSTO — PRESETS DO JOGO", menu:"Head → Face" },
-  { id:"D", name:"ESCULTURA (Sculpt)", menu:"Head → Sculpt — deslize conforme o nível" }
+  { id:"A", name:"BASE E PELE", menu:"Cabeça → Pele e Cabeça" },
+  { id:"B", name:"CABELO E BARBA", menu:"Cabeça → Cabelo" },
+  { id:"C", name:"ROSTO", menu:"Cabeça → Frente e Cabelo" },
+  { id:"D", name:"MODELAGEM", menu:"Botão Modelar" }
 ];
-const MORPH_CAMPO = "morphs fat · flesh · skeletal";
-// Sugestões de NÚMEROS reais já descritos pela comunidade (dados-cranium.json,
-// receitas públicas do FC 25/26). Sempre SUGESTÃO com selo de confira — nunca certeza.
-function sugestaoCabelo(){
-  const e = state.answers.cabeloEstilo, c = state.answers.cabeloCor;
-  if(e === "Raspado / bem curto")
-    return "Sugestão pra começar: nº 25 — curto/raspado (receita do R9 no FC 25). ";
-  if(e === "Longo")
-    return "Sugestão pra começar: nº 524 — longo preso pra trás (receita do Ronaldinho no FC 25). ";
-  if((e === "Curto liso" || e === "Curto com degradê (fade)" || e === "Curto cacheado com degradê") && (c === "Loiro" || c === "Loiro Sujo (Dirty Blonde)"))
-    return "Sugestão pra começar: nº 113 — curto descolorido (receita do Neymar 2017 no FC 25). ";
-  if(e === "Repartido de lado" || e === "Curto liso")
-    return "Sugestão pra começar: nº 94 — curto clássico anos 2000 (receita do CR7 2008 no FC 25). ";
-  return "";
+/* ============ CAMADA DE CASAMENTO (matching) — V8.1 ============
+   A análise produz um VETOR DE ATRIBUTOS (state.attrVector, na taxonomia do
+   catálogo aprendido — receitas-jogadores.json). O matching compara esse
+   vetor com os vetores das RECEITAS REAIS por DISTÂNCIA PONDERADA
+   (PESOS_MATCH, ajustável por calibração — CALIBRACAO.md) e devolve:
+   · a receita mais próxima (a "âncora"), com a distância — se estiver perto
+     o bastante (<= MATCH_LIMIAR), os números DELA viram sugestão inicial;
+   · sugestões item a item a partir do catálogo, cada uma com NÍVEL DE
+     CONFIANÇA consumido da base:
+       'jogo'     — confirmado dentro do jogo (vence qualquer consenso);
+       'consenso' — >= 2 CRIADORES DISTINTOS concordam no mesmo número pro
+                    mesmo perfil (receitas do mesmo criador contam 1 fonte);
+       'unica'    — 1 fonte só: aparece, mas com destaque menor;
+       'conflito' — as fontes DIVERGEM sobre o número: a ficha NÃO usa
+                    número nenhum nesse item — cai pra descrição + faixa.
+   Casamento é por PERFIL APROXIMADO — NÃO é reconhecimento facial de
+   celebridade. Número de versão diferente da escolhida no app é sinalizado
+   (a numeração muda entre FC 25 e FC 26 — ex.: cabelo do Neymar 113 → 21).
+   Onde não há item confirmado compatível: descrição visual + slider, e
+   número NUNCA é inventado. */
+const PESOS_MATCH = { cabeloComp:3, cabeloTex:2, barba:2, tom:1.5, cabeloCor:1, formato:1 };
+const MATCH_LIMIAR = 0.34;
+/* Vetores das receitas reais (snapshot de receitas-jogadores.json,
+   2026-12-19). numeros null = a fonte não publicou / não se aplica. */
+const RECEITAS_VET = [
+  { id:"neymar-2017-fc25", nome:"Neymar 2017", jogo:"FC 25", criador:"@ak.10hd",
+    vetor:{ comp:"curto", tex:"cacheado", cor:"Loiro", barba:"Barba curta e desenhada", tom:6 },
+    numeros:{ cabelo:113, sobrancelha:218, barba:287, dentes:1, pescoco:9 } },
+  { id:"ronaldo-nazario-fc25", nome:"Ronaldo (R9)", jogo:"FC 25", criador:"@ak.10hd",
+    vetor:{ comp:"raspado", tex:null, cor:"Preto Quente (Warm Black)", barba:"Sem barba", tom:5 },
+    numeros:{ cabelo:25, sobrancelha:221, barba:null, dentes:6, pescoco:52 } },
+  { id:"ronaldinho-fc25", nome:"Ronaldinho", jogo:"FC 25", criador:"@ak.10hd",
+    vetor:{ comp:"longo", tex:"cacheado", cor:"Preto Frio (Cool Black)", barba:"Barba curta e desenhada", tom:6 },
+    numeros:{ cabelo:524, sobrancelha:219, barba:287, dentes:5, pescoco:52 } },
+  { id:"cristiano-ronaldo-2008-fc25", nome:"Cristiano Ronaldo (2008)", jogo:"FC 25", criador:"@ak.10hd",
+    vetor:{ comp:"curto", tex:"liso", cor:"Preto Quente (Warm Black)", barba:"Sem barba", tom:5 },
+    numeros:{ cabelo:94, sobrancelha:215, barba:null, dentes:null, pescoco:175 } },
+  { id:"maradona-fc25", nome:"Maradona", jogo:"FC 25", criador:"@ak.10hd",
+    vetor:{ comp:"medio", tex:"cacheado", cor:"Preto", barba:null, tom:4 },
+    numeros:{ cabelo:3, sobrancelha:null, barba:null, dentes:3, pescoco:null } },
+  { id:"neymar-world-cup-fc26", nome:"Neymar (Copa 2026)", jogo:"FC 26", criador:"@ak.10hd",
+    vetor:{ comp:"curto", tex:"cacheado", cor:"Preto Quente (Warm Black)", barba:"Barba por fazer", tom:null },
+    numeros:{ cabelo:21, sobrancelha:null, barba:243, dentes:null, pescoco:null } },
+  { id:"cristiano-ronaldo-2018-fc26", nome:"Cristiano Ronaldo (2018)", jogo:"FC 26", criador:"@ak.10hd",
+    vetor:{ comp:"curto", tex:"liso", cor:"Castanho Médio (Medium Brown)", barba:"Sem barba", tom:null },
+    numeros:{ cabelo:21, sobrancelha:null, barba:null, dentes:null, pescoco:null } },
+  { id:"lamine-yamal-fc26", nome:"Lamine Yamal", jogo:"FC 26", criador:"@ak.10hd",
+    vetor:{ comp:"curto", tex:"cacheado", cor:"Loiro Sujo (Dirty Blonde)", barba:"Sem barba", tom:null },
+    numeros:{ cabelo:82, sobrancelha:null, barba:null, dentes:null, pescoco:null } },
+  { id:"desire-doue-fc26", nome:"Désiré Doué", jogo:"FC 26", criador:"@ak.10hd",
+    vetor:{ comp:"curto", tex:"cacheado", cor:"Preto Quente (Warm Black)", barba:"Barba por fazer", tom:null },
+    numeros:{ cabelo:21, sobrancelha:209, barba:243, dentes:null, pescoco:null } },
+  { id:"talentos-bolivia-fc26", nome:"Camisa 10 (Talentos FC)", jogo:"FC 26", criador:"@talentosfutebolclube_",
+    vetor:{ comp:"medio", tex:"liso", cor:"Preto", barba:"Bigode + cavanhaque", tom:4 },
+    numeros:{ cabelo:null, sobrancelha:null, barba:null, dentes:null, pescoco:null } }
+];
+function corFamilia(c){
+  if(!c) return null;
+  if(/loiro|blonde/i.test(c)) return "loiro";
+  if(/ruivo/i.test(c)) return "ruivo";
+  if(/grisalh|cinza|branco/i.test(c)) return "grisalho";
+  if(/castanho|brown/i.test(c)) return "castanho";
+  if(/preto|black/i.test(c)) return "preto";
+  return "outro";
 }
-function sugestaoBarba(){
-  const b = state.answers.barba;
-  if(b === "Bigode + cavanhaque")
-    return "Sugestão pra começar: nº 243 ou 286 — cavanhaque/bigode (vistos no FC 26). ";
-  if(b === "Barba curta e desenhada")
-    return "Sugestão pra começar: nº 287 — barba curta/cavanhaque (receita do Neymar 2017 no FC 25). ";
-  return "";
+function distComp(a, b){
+  const O = { raspado:0, curto:1, medio:2, longo:3 };
+  if(a == null || b == null || O[a] == null || O[b] == null) return null;
+  return Math.min(1, Math.abs(O[a] - O[b]) / 2);
 }
-function sugestaoSobrancelha(){
-  if(state.answers.sobrancelha === "Arqueadas")
-    return " Sugestão pra começar: nº 219 “Hard Angled” — o nome aparece na grade (receita do Ronaldinho no FC 25).";
-  return "";
+function distBarba(a, b){
+  if(!a || !b) return null;
+  if(a === b) return 0;
+  const perto = [["Sem barba","Barba por fazer"],["Barba por fazer","Bigode + barba rala"],["Só bigode","Bigode + barba rala"],
+    ["Bigode + barba rala","Barba curta e desenhada"],["Bigode + barba rala","Bigode + cavanhaque"],["Bigode + cavanhaque","Barba curta e desenhada"],
+    ["Barba por fazer","Barba curta e desenhada"],["Só bigode","Bigode + cavanhaque"]];
+  return perto.some(p => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a)) ? 0.5 : 1;
 }
-// Itens da ficha (lista plana, já na ordem dos blocos A→D): título, termo do
-// menu, campo interno, status de documentação, valor, chaves e passo de ajuste.
+function distTom(appTom, recTom){
+  // appTom: "Tom N de 6" (escala relativa) · recTom: numeração do jogo (4..10+).
+  // Mapeamento aproximado da numeração do jogo pra escala do app — peso baixo.
+  if(!appTom || recTom == null) return null;
+  const m = /Tom (\d+)/.exec(appTom); if(!m) return null;
+  const appIdx = parseInt(m[1], 10);
+  const recIdx = Math.round((Math.min(10, Math.max(1, recTom)) - 1) / 9 * 5) + 1;
+  return Math.min(1, Math.abs(appIdx - recIdx) / 3);
+}
+function distCor(a, b){
+  const fa = corFamilia(a), fb = corFamilia(b);
+  if(!fa || !fb) return null;
+  if(fa === fb) return 0;
+  if((fa === "preto" && fb === "castanho") || (fa === "castanho" && fb === "preto")) return 0.5;
+  if((fa === "loiro" && fb === "castanho") || (fa === "castanho" && fb === "loiro")) return 0.5;
+  return 1;
+}
+/* Distância ponderada 0..1 entre o vetor do usuário e o de uma receita.
+   Só entram atributos presentes nos DOIS lados; exige >= 3 comparações. */
+function vetDist(uv, rv){
+  const parts = [];
+  const add = (w, d) => { if(d !== null && d !== undefined) parts.push([w, d]); };
+  add(PESOS_MATCH.cabeloComp, distComp(uv.comp, rv.comp));
+  add(PESOS_MATCH.cabeloTex, (uv.tex && rv.tex) ? (uv.tex === rv.tex ? 0 : 1) : null);
+  add(PESOS_MATCH.barba, distBarba(uv.barba, rv.barba));
+  add(PESOS_MATCH.tom, distTom(uv.tom, rv.tom));
+  add(PESOS_MATCH.cabeloCor, distCor(uv.cor, rv.cor));
+  if(parts.length < 3) return null;
+  let sw = 0, sd = 0; parts.forEach(([w, d]) => { sw += w; sd += w * d; });
+  return Math.round((sd / sw) * 100) / 100;
+}
+function vetorDoUsuario(){
+  const a = state.answers, v = state.attrVector;
+  if(v && v.cabelo) return { comp: v.cabelo.comprimento, tex: v.cabelo.textura, cor: v.cabelo.cor || a.cabeloCor, barba: (v.barba && v.barba.classe) || a.barba, tom: (v.pele && v.pele.tom) || a.tom };
+  const est = a.cabeloEstilo || "";
+  return {
+    comp: /raspado/i.test(est) ? "raspado" : /longo/i.test(est) ? "longo" : /médio|medio|cacheado médio/i.test(est) ? "medio" : "curto",
+    tex: /cacheado/i.test(est) ? "cacheado" : /liso|jogado|repartido|topete|fade/i.test(est) ? "liso" : null,
+    cor: a.cabeloCor, barba: a.barba, tom: a.tom
+  };
+}
+function confTag(c){
+  return c === "jogo" ? " [✔ confirmado no jogo]" :
+         c === "consenso" ? " [✔ várias fontes concordam]" :
+         c === "unica" ? " [⚠ sugestão de 1 fonte]" :
+         c === "conflito" ? " [⚠ as fontes divergem]" : "";
+}
+function SG(x){ return x && x.t ? x.t + confTag(x.c) : ""; }
+function matchResult(){
+  const a = state.answers;
+  const uv = vetorDoUsuario();
+  let best = null, bestD = null;
+  RECEITAS_VET.forEach(r => {
+    let d = vetDist(uv, r.vetor);
+    if(d === null) return;
+    if(state.gameVersion === r.jogo) d = Math.max(0, Math.round((d - 0.03) * 100) / 100); // bônus: mesma versão do jogo
+    if(bestD === null || d < bestD){ bestD = d; best = r; }
+  });
+  const anchor = (best && bestD <= MATCH_LIMIAR) ? { nome: best.nome, jogo: best.jogo, criador: best.criador, dist: bestD, numeros: best.numeros } : null;
+  const S = { cabelo:{t:"",c:null}, sobrancelha:{t:"",c:null}, barba:{t:"",c:null}, dentes:{t:"",c:null}, pescoco:{t:"",c:null}, tom:{t:"",c:null} };
+  const verNote = jogo => (jogo && state.gameVersion !== jogo) ? " (receita do " + jogo + " — a numeração pode mudar na sua versão; confira)" : "";
+  /* --- Cabelo --- */
+  if(anchor && anchor.numeros.cabelo)
+    S.cabelo = { t:"Seu perfil ficou próximo ao da receita de " + anchor.nome + " → comece pelo nº " + anchor.numeros.cabelo + " e compare na grade." + verNote(anchor.jogo), c:"unica" };
+  else if(uv.comp === "raspado")
+    S.cabelo = { t:"Cabelo raspado/bem curto → comece pelo nº 25 (o do R9 no FC 25).", c:"unica" };
+  else if(uv.comp === "longo")
+    S.cabelo = { t:"Cabelo longo → comece pelo nº 524 (o do Ronaldinho no FC 25, longo preso pra trás).", c:"unica" };
+  else if(uv.comp === "curto" && uv.tex === "cacheado" && corFamilia(uv.cor) === "loiro" && state.gameVersion !== "FC 25")
+    S.cabelo = { t:"Curto cacheado e descolorido → comece pelo nº 82 (receita do Lamine Yamal no FC 26: curto cacheado com degradê e pontas claras).", c:"unica" };
+  else if(uv.comp === "curto" && uv.tex === "cacheado" && state.gameVersion !== "FC 25")
+    S.cabelo = { t:"Curto cacheado → comece pelo nº 21: 3 receitas do FC 26 de curto cacheado (Neymar, CR7 2018, Doué) usam esse número.", c:"unica" };
+  else if(uv.comp === "curto" && uv.tex === "cacheado" && corFamilia(uv.cor) === "loiro")
+    S.cabelo = { t:"Curto cacheado e claro/descolorido → comece pelo nº 113 (o do Neymar 2017 no FC 25).", c:"unica" };
+  else if(uv.comp === "curto" && uv.tex === "liso")
+    S.cabelo = { t:"Cabelo curto clássico/liso → comece pelo nº 94 (o do CR7 2008 no FC 25)." + (state.gameVersion !== "FC 25" ? " No FC 26, o nº 21 também aparece como curto nas receitas — compare os dois." : ""), c:"unica" };
+  else if(uv.comp === "medio" && uv.tex === "cacheado")
+    S.cabelo = { t:"Cacheado médio → comece pelo nº 3 (o do Maradona no FC 25).", c:"unica" };
+  /* --- Sobrancelhas: as receitas DIVERGEM (209/215/218/219/221 pros modelos
+     retos, todas do mesmo criador) → fora de âncora, NENHUM número é
+     sugerido: faixa + descrição (regra de conflito do Bryan). --- */
+  if(anchor && anchor.numeros.sobrancelha)
+    S.sobrancelha = { t:"Comece pelo nº " + anchor.numeros.sobrancelha + " (sobrancelha da receita de " + anchor.nome + ")." + verNote(anchor.jogo), c:"unica" };
+  else if(a.sobrancelha && a.sobrancelha !== "—")
+    S.sobrancelha = { t:"As receitas divergem nesse item (209 a 221 pros modelos retos/duros), então nenhum número é cravado: procure na faixa 215–221 um modelo com o desenho parecido com o seu e compare lado a lado na grade.", c:"conflito" };
+  /* --- Barba --- */
+  if(anchor && anchor.numeros.barba)
+    S.barba = { t:"Comece pelo nº " + anchor.numeros.barba + " (barba da receita de " + anchor.nome + ")." + verNote(anchor.jogo), c:"unica" };
+  else if(a.barba === "Barba curta e desenhada")
+    S.barba = { t:"Comece pelo nº 287 — barba curta/cavanhaque (2 receitas do FC 25: Neymar 2017 e Ronaldinho, do mesmo criador).", c:"unica" };
+  else if(a.barba === "Barba por fazer" && state.gameVersion !== "FC 25")
+    S.barba = { t:"Comece pelo nº 243 — barba rala/curta (2 receitas do FC 26: Neymar e Doué, do mesmo criador).", c:"unica" };
+  /* --- Dentes: sem medida na foto → número SÓ via âncora --- */
+  if(anchor && anchor.numeros.dentes)
+    S.dentes = { t:"Na receita de " + anchor.nome + ", os dentes são o nº " + anchor.numeros.dentes + " — bom ponto de partida." + verNote(anchor.jogo), c:"unica" };
+  /* --- Pescoço --- */
+  if(anchor && anchor.numeros.pescoco)
+    S.pescoco = { t:"Comece pelo nº " + anchor.numeros.pescoco + " (pescoço da receita de " + anchor.nome + ")." + verNote(anchor.jogo), c:"unica" };
+  else if(a.pescoco === "Fino")
+    S.pescoco = { t:"Comece pelo nº 9 (pescoço da receita do Neymar 2017 no FC 25).", c:"unica" };
+  else if(a.pescoco === "Médio")
+    S.pescoco = { t:"Comece pelo nº 52 (pescoço das receitas do R9 e do Ronaldinho no FC 25).", c:"unica" };
+  else if(a.pescoco === "Grosso")
+    S.pescoco = { t:"Comece pelo nº 175 (pescoço da receita do CR7 2008 no FC 25).", c:"unica" };
+  /* --- Tom de pele --- */
+  if(anchor && anchor.numeros && best && best.vetor.tom)
+    S.tom = { t:"Na receita de " + anchor.nome + " o tom usado foi o " + best.vetor.tom + " (numeração do jogo, " + anchor.jogo + ") — confira se na sua grade é esse.", c:"unica" };
+  else if(a.tom === "Tom 5 de 6")
+    S.tom = { t:"Receitas de pele parecida (R9 e CR7 2008) usaram o tom 5 na numeração do jogo (FC 25).", c:"unica" };
+  else if(a.tom === "Tom 6 de 6")
+    S.tom = { t:"Receitas de pele parecida (Neymar 2017 e Ronaldinho) usaram o tom 6 na numeração do jogo (FC 25).", c:"unica" };
+  return { anchor, sug: S, dist: bestD, nearest: best ? best.nome : null };
+}
+
+/* Direções de slider do Modelar, por item — nos eixos que o jogo mostra
+   (largura, altura/posição, projeção, formato). Sem número: é posição. */
+function sculptDir(){
+  const a = state.answers, D = {};
+  D.testa = a.testa === "Baixa" ? "no eixo de altura, deslize pra BAIXO" : a.testa === "Alta" ? "no eixo de altura, deslize pra CIMA" : "deixe o eixo de altura no meio";
+  D.sobrancelha = a.sobrancelha === "Grossas e marcadas" ? "no eixo de espessura, deslize pra AMPLIAR (mais grossa)"
+    : a.sobrancelha === "Finas" ? "no eixo de espessura, deslize pra AFINAR"
+    : a.sobrancelha === "Arqueadas" ? "no eixo do arco, deslize pra ARQUEAR"
+    : a.sobrancelha === "Juntas no meio" ? "no eixo de distância, deslize pra APROXIMAR do centro" : "deixe os eixos no meio";
+  const esp = a.olhoEspacamento === "Juntos" ? "distância: deslize pra APROXIMAR (pra dentro)" : a.olhoEspacamento === "Afastados" ? "distância: deslize pra AFASTAR (pra fora)" : "distância: deixe no meio";
+  const frm = a.olhoFormato === "Arredondados" ? "formato: deslize pra ARREDONDAR" : a.olhoFormato === "Pequenos/fechados" ? "tamanho: deslize pra REDUZIR um pouco" : "formato: deixe no meio";
+  D.olhos = frm + " · " + esp;
+  const nL = a.narizLargura === "Estreito" ? "largura: deslize pra ESTREITAR" : a.narizLargura === "Largo" ? "largura: deslize pra AMPLIAR (alargar)" : "largura: deixe no meio";
+  const nP = a.narizProjecao === "Pouco pra frente" ? "projeção: deslize pra TRÁS" : a.narizProjecao === "Bem projetado" ? "projeção: deslize pra FRENTE" : "projeção: deixe no meio";
+  const nT = a.narizPonta === "Pra cima" ? "ponta: deslize pra CIMA" : a.narizPonta === "Pra baixo" ? "ponta: deslize pra BAIXO" : "ponta: deixe no meio";
+  D.nariz = nL + " · " + nP + " · " + nT;
+  const bM = a.bochechas === "Marcadas e altas" ? "maçãs: deslize pra DESTACAR" : a.bochechas === "Discretas/fundas" ? "maçãs: deslize pra SUAVIZAR (afundar)" : "maçãs: deixe no meio";
+  const bV = a.bochechaCheia === "Cheias" ? "volume: deslize pra ENCHER" : a.bochechaCheia === "Magras" ? "volume: deslize pra AFINAR" : "volume: deixe no meio";
+  D.bochechas = bM + " · " + bV;
+  const boL = a.bocaLargura === "Estreita" ? "largura: deslize pra ESTREITAR" : a.bocaLargura === "Larga" ? "largura: deslize pra AMPLIAR" : "largura: deixe no meio";
+  const boB = a.labios === "Finos" ? "lábios: deslize pra AFINAR" : a.labios === "Cheios" ? "lábios: deslize pra ENCHER" : "lábios: deixe no meio";
+  D.boca = boL + " · " + boB;
+  const qP = a.queixo === "Projetado pra frente" ? "projeção: deslize pra FRENTE" : a.queixo === "Recuado" ? "projeção: deslize pra TRÁS" : "projeção: deixe no meio";
+  const qF = a.queixoFormato === "Quadrado" ? "formato: deslize pra ANGULAR (quadrado)" : a.queixoFormato === "Com covinha" ? "formato: procure a covinha entre as opções de queixo, se a sua versão tiver" : "formato: deslize pra ARREDONDAR";
+  D.queixo = qP + " · " + qF;
+  D.mandibula = a.mandibula === "Estreita/fina" ? "no eixo de largura, deslize pra ESTREITAR" : a.mandibula === "Larga e marcada" ? "no eixo de largura, deslize pra AMPLIAR (marcar)" : "deixe o eixo de largura no meio";
+  D.cabeca = "ajuste os eixos de largura e altura até o contorno ficar " + (a.cabeca || "Oval").toLowerCase();
+  const oT = a.orelhaTamanho === "Pequenas" ? "tamanho: deslize pra REDUZIR" : a.orelhaTamanho === "Grandes" ? "tamanho: deslize pra AUMENTAR" : "tamanho: deixe no meio";
+  const oP = a.orelhaPosicao === "Coladas na cabeça" ? "posição: deslize pra COLAR na cabeça" : a.orelhaPosicao === "Abertas (de abano)" ? "posição: deslize pra ABRIR (pra fora)" : "posição: deixe no meio";
+  D.orelhas = oT + " · " + oP;
+  return D;
+}
+// Itens da ficha NA TELA (blocos A→D): título, onde fica no menu do jogo
+// (pt-BR, como na tela do usuário), valor prático curto, chaves e passo.
+// SEM códigos internos aqui — eles vivem só na camada de catálogo
+// (dados-cranium.json / ESPECIFICACAO.md).
 function fichaItems(){
   const a = state.answers;
-  let nariz = "largura " + (a.narizLargura||"—");
-  const tipN = sliderTip(a.narizLargura); if(tipN) nariz += " ("+tipN+")";
-  nariz += " · Projeção: " + (a.narizProjecao||"—") + " · Ponta: " + (a.narizPonta||"—");
+  const M = matchResult();
+  const D = sculptDir();
   const items = [
     /* --- Bloco A — Base e pele --- */
-    { block:"A", title:"Cabeça base", term:"Select Head", campo:"headtypecode · escaneada: headassetid = playerid", status:"a_confirmar",
-      value:"procure na grade a cabeça de formato " + (a.cabeca||"—"), keys:["cabeca"], step:"cabeca" },
-    { block:"A", title:"Tom de pele", term:"Skin Tone", campo:"skintonecode", status:"a_confirmar",
-      value:(a.tom||"—") + " (grade numerada do jogo)", keys:["tom"], step:"pele" },
-    { block:"A", title:"Detalhe da pele", term:"Complexion / Skin Surface", campo:"", status:"confirmado",
-      value:(a.pele||"—") + " — em Complexion (tez) e Skin Surface (superfície), escolha a variante mais próxima", keys:["pele"], step:"pele" },
+    { block:"A", title:"Cabeça base", menu:"Cabeça → Cabeça",
+      value:"Formato " + (a.cabeca||"—") + " — na grade de cabeças, escolha a mais parecida com esse formato.", keys:["cabeca"], step:"cabeca" },
+    { block:"A", title:"Tom de pele", menu:"Cabeça → Pele",
+      value:(a.tom||"—") + " (conte da esquerda pra direita). " + SG(M.sug.tom), keys:["tom"], step:"pele" },
+    { block:"A", title:"Detalhe da pele", menu:"Cabeça → Pele",
+      value:(a.pele||"—") + " — em Tez e em Superfície da pele, escolha a variante mais próxima.", keys:["pele"], step:"pele" },
     /* --- Bloco B — Cabelo e barba --- */
-    { block:"B", title:"Cor do cabelo", term:"Hair Colour", campo:"haircolorcode", status:"confirmado",
+    { block:"B", title:"Cor do cabelo", menu:"Cabeça → Cabelo",
       value:(a.cabeloCor||"—"), keys:["cabeloCor"], step:"cabelocor" },
-    { block:"B", title:"Estilo de cabelo", term:"Hair Style", campo:"hairtypecode", status:"a_confirmar",
-      value:(a.cabeloEstilo||"—") + " — grade numerada e não-sequencial (vista até 638, com estilos escondidos). " + sugestaoCabelo() + "Ache o nº com essa descrição na sua tela e anote aqui: ____", keys:["cabeloEstilo"], step:"cabeloestilo" },
-    { block:"B", title:"Barba / pelo facial", term:"Facial Hair", campo:"facialhairtypecode", status:"a_confirmar",
-      value:(a.barba||"—") + " — grade numerada (105 opções no FC 26). " + sugestaoBarba() + "Ache o nº com essa descrição e anote aqui: ____", keys:["barba"], step:"barba" },
-    { block:"B", title:"Cor da barba e da sobrancelha", term:"Eyebrow & Facial Hair Colour", campo:"facialhaircolorcode", status:"confirmado",
+    { block:"B", title:"Estilo de cabelo", menu:"Cabeça → Cabelo",
+      value:(a.cabeloEstilo||"—") + ". " + SG(M.sug.cabelo), keys:["cabeloEstilo"], step:"cabeloestilo" },
+    { block:"B", title:"Barba e bigode", menu:"Cabeça → Cabelo",
+      value:(a.barba||"—") + ". " + SG(M.sug.barba), keys:["barba"], step:"barba" },
+    { block:"B", title:"Cor da sobrancelha e da barba", menu:"Cabeça → Cabelo",
       value:(a.sobrancelhaCor||"—"), keys:["sobrancelhaCor"], step:"sobrancelha" },
-    /* --- Bloco C — Rosto: presets do jogo --- */
-    { block:"C", title:"Sobrancelhas (preset)", term:"Eyebrows", campo:"eyebrowcode", status:"a_confirmar",
-      value:(a.sobrancelha||"—") + " — preset da grade numerada de Eyebrows (passa de 221)." + sugestaoSobrancelha(), keys:["sobrancelha"], step:"sobrancelha" },
-    { block:"C", title:"Cor dos olhos", term:"Eye Colour", campo:"eyecolorcode", status:"confirmado",
-      value:(a.olhoCor||"—"), keys:["olhoCor"], step:"olhos" },
-    { block:"C", title:"Dentes", term:"Teeth", campo:"", status:"a_confirmar",
-      value:(a.dentes||"—") + " (o preset Teeth é numerado no jogo; ainda sem nº confirmado pra esta descrição)", keys:["dentes"], step:"boca" },
-    { block:"C", title:"Pescoço (preset)", term:"Neck", campo:"", status:"a_confirmar",
-      value:(a.pescoco||"—") + " (o preset Neck é numerado — passa de 175; o ajuste fino fica no Sculpt, em Neck/Define)", keys:["pescoco"], step:"pescoco" },
-    /* --- Bloco D — Escultura (Sculpt) --- */
-    { block:"D", title:"Testa", term:"Forehead · Sculpt", campo:MORPH_CAMPO, status:"confirmado",
-      value:(a.testa||"—"), keys:["testa"], step:"cabeca" },
-    { block:"D", title:"Sobrancelhas (ajuste)", term:"Brows · Sculpt", campo:MORPH_CAMPO, status:"confirmado",
-      value:(a.sobrancelha||"—"), keys:["sobrancelha"], step:"sobrancelha" },
-    { block:"D", title:"Olhos", term:"Eyes · Sculpt", campo:MORPH_CAMPO, status:"confirmado",
-      value:"formato " + (a.olhoFormato||"—") + " · Espaçamento: " + (a.olhoEspacamento||"—"), keys:["olhoFormato","olhoEspacamento"], step:"olhos" },
-    { block:"D", title:"Nariz", term:"Nose · Sculpt", campo:MORPH_CAMPO, status:"confirmado", nota:"sem grade numerada no jogo — é só Sculpt",
-      value:nariz, keys:["narizLargura","narizProjecao","narizPonta"], step:"nariz" },
-    { block:"D", title:"Bochechas", term:"Cheeks · Sculpt", campo:MORPH_CAMPO, status:"confirmado",
-      value:(a.bochechas||"—") + " · Volume: " + (a.bochechaCheia||"—"), keys:["bochechas","bochechaCheia"], step:"bochechas" },
-    { block:"D", title:"Boca", term:"Mouth · Sculpt", campo:MORPH_CAMPO, status:"confirmado", nota:"sem grade numerada no jogo — é só Sculpt",
-      value:"largura " + (a.bocaLargura||"—") + " · Lábios: " + (a.labios||"—"), keys:["bocaLargura","labios"], step:"boca" },
-    { block:"D", title:"Queixo", term:"Chin · Sculpt", campo:MORPH_CAMPO, status:"confirmado",
-      value:(a.queixo||"—") + " · Formato: " + (a.queixoFormato||"—"), keys:["queixo","queixoFormato"], step:"queixo" },
-    { block:"D", title:"Mandíbula", term:"Jaw · Sculpt", campo:MORPH_CAMPO, status:"confirmado",
-      value:(a.mandibula||"—"), keys:["mandibula"], step:"queixo" },
-    { block:"D", title:"Cabeça / Crânio", term:"Head / Skull · Sculpt", campo:MORPH_CAMPO, status:"confirmado",
-      value:"formato geral " + (a.cabeca||"—"), keys:["cabeca"], step:"cabeca" },
-    { block:"D", title:"Orelhas", term:"Ears · Sculpt", campo:MORPH_CAMPO, status:"confirmado",
-      value:"tamanho " + (a.orelhaTamanho||"—") + " · Posição: " + (a.orelhaPosicao||"—"), keys:["orelhaTamanho","orelhaPosicao"], step:"orelhas" }
+    /* --- Bloco C — Rosto --- */
+    { block:"C", title:"Sobrancelhas", menu:"Cabeça → Cabelo",
+      value:(a.sobrancelha||"—") + ". " + SG(M.sug.sobrancelha), keys:["sobrancelha"], step:"sobrancelha" },
+    { block:"C", title:"Cor dos olhos", menu:"Cabeça → Frente",
+      value:(a.olhoCor||"—") + " (cores por nome na grade).", keys:["olhoCor"], step:"olhos" },
+    { block:"C", title:"Dentes", menu:"Cabeça → Frente",
+      value:(a.dentes||"—") + ". " + SG(M.sug.dentes), keys:["dentes"], step:"boca" },
+    { block:"C", title:"Pescoço", menu:"Cabeça → Frente",
+      value:(a.pescoco||"—") + ". " + SG(M.sug.pescoco), keys:["pescoco"], step:"pescoco" },
+    /* --- Bloco D — Modelar --- */
+    { block:"D", title:"Testa", menu:"Modelar",
+      value:(a.testa||"—") + " → " + D.testa, keys:["testa"], step:"cabeca" },
+    { block:"D", title:"Sobrancelhas (ajuste fino)", menu:"Modelar",
+      value:(a.sobrancelha||"—") + " → " + D.sobrancelha, keys:["sobrancelha"], step:"sobrancelha" },
+    { block:"D", title:"Olhos", menu:"Modelar",
+      value:"Formato " + (a.olhoFormato||"—") + ", espaçamento " + (a.olhoEspacamento||"—") + " → " + D.olhos, keys:["olhoFormato","olhoEspacamento"], step:"olhos" },
+    { block:"D", title:"Nariz", menu:"Modelar",
+      value:"Largura " + (a.narizLargura||"—") + ", projeção " + (a.narizProjecao||"—") + ", ponta " + (a.narizPonta||"—") + " → " + D.nariz, keys:["narizLargura","narizProjecao","narizPonta"], step:"nariz" },
+    { block:"D", title:"Bochechas", menu:"Modelar",
+      value:"Maçãs " + (a.bochechas||"—") + ", volume " + (a.bochechaCheia||"—") + " → " + D.bochechas, keys:["bochechas","bochechaCheia"], step:"bochechas" },
+    { block:"D", title:"Boca", menu:"Modelar",
+      value:"Largura " + (a.bocaLargura||"—") + ", lábios " + (a.labios||"—") + " → " + D.boca, keys:["bocaLargura","labios"], step:"boca" },
+    { block:"D", title:"Queixo", menu:"Modelar",
+      value:(a.queixo||"—") + ", formato " + (a.queixoFormato||"—") + " → " + D.queixo, keys:["queixo","queixoFormato"], step:"queixo" },
+    { block:"D", title:"Mandíbula", menu:"Modelar",
+      value:(a.mandibula||"—") + " → " + D.mandibula, keys:["mandibula"], step:"queixo" },
+    { block:"D", title:"Cabeça / crânio", menu:"Modelar",
+      value:"Formato geral " + (a.cabeca||"—") + " → " + D.cabeca, keys:["cabeca"], step:"cabeca" },
+    { block:"D", title:"Orelhas", menu:"Modelar",
+      value:"Tamanho " + (a.orelhaTamanho||"—") + ", posição " + (a.orelhaPosicao||"—") + " → " + D.orelhas, keys:["orelhaTamanho","orelhaPosicao"], step:"orelhas" }
   ];
   items.forEach((it, i) => { it.n = i + 1; });
   return items;
@@ -1977,15 +2180,9 @@ function fichaBlocks(){
   const items = fichaItems();
   return FICHA_BLOCKS.map(b => ({ id:b.id, name:b.name, menu:b.menu, items: items.filter(i => i.block === b.id) }));
 }
-// Linha discreta de metadados do item (menu do jogo · campo interno · status).
+// Linha discreta sob o item: só ONDE aquilo fica no menu do jogo (pt-BR).
 function itemMeta(it){
-  const parts = [];
-  if(it.term) parts.push(it.term);
-  if(it.campo) parts.push("campo interno: " + it.campo);
-  if(it.nota) parts.push(it.nota);
-  if(it.status === "confirmado") parts.push("✅ confirmado");
-  else if(it.status === "a_confirmar") parts.push("⚠ a confirmar no jogo");
-  return parts.join(" · ");
+  return it.menu || "";
 }
 // Selo do item: "auto" só se TODAS as chaves foram preenchidas pela análise com confiança alta.
 // "check" se algo foi sugestão fraca, ficou vazio ou veio do motor reserva. Sem análise, sem selo.
@@ -1994,35 +2191,84 @@ function itemBadge(item){
   const ok = item.keys.every(k => state.answers[k] && state.conf[k]==="auto");
   return ok ? "auto" : "check";
 }
+/* FICHA COPIÁVEL (V8) — PASSO A PASSO PRÁTICO, na ordem e nos termos dos
+   menus em pt-BR que o usuário vê na tela dele (foto da TV do Bryan:
+   Informações / Cabeça → Pele, Cabeça, Frente, Cabelo / botão Modelar).
+   NADA de código interno aqui: sem typecode, sem morphs, sem headassetid —
+   isso é camada de catálogo (dados-cranium.json / spec), não instrução de
+   uso. Cada passo diz ONDE ir e O QUE escolher: número quando há número
+   confirmado/sugerido pela camada de casamento, descrição visual curta
+   quando não há, e a DIREÇÃO do slider nos itens do Modelar. */
 function fichaText(){
+  const a = state.answers;
+  const M = matchResult();
+  const D = sculptDir();
+  const mark = keys => {
+    if(!state.analyzed) return "";
+    const ok = keys.every(k => state.answers[k] && state.conf[k] === "auto");
+    return ok ? " [✔ medido da foto]" : " [⚠ confira na sua foto]";
+  };
   const L = [];
-  L.push("⚽ MEU BONECO — EA " + state.gameVersion + " (Pro Clubs / Carreira)");
-  L.push("Ficha gerada pelo app Monte Seu Boneco" + (state.analyzed ? " (análise automática no aparelho)" : ""));
-  if(state.gameVersion === "FC 27") L.push("⚠ O FC 27 já foi lançado (25/09/2026): a ficha usa as categorias do FC 26 como base — os números do FC 27 ainda não foram confirmados.");
-  fichaBlocks().forEach(bl=>{
-    L.push("");
-    L.push(bl.id + ". " + bl.name + " (" + bl.menu + ")");
-    bl.items.forEach(it=>{
-      let line = it.n + ". " + it.title + " · " + it.term + (it.campo ? " (" + it.campo + ")" : "") + ": " + it.value;
-      const b = itemBadge(it);
-      if(b==="auto") line += " [✔ automático]";
-      else if(b==="check") line += " [⚠ confira na sua foto]";
-      L.push(line);
-    });
-  });
+  L.push("⚽ MEU BONECO — EA " + state.gameVersion + " · PASSO A PASSO");
+  L.push("Gerado pelo app Monte Seu Boneco" + (state.analyzed ? " a partir da sua foto" : "") + ". Abra o criador do jogo (Pro Clubs ou Carreira) e siga os passos NA ORDEM — é a ordem dos menus na sua tela.");
+  if(state.gameVersion === "FC 27") L.push("⚠ O FC 27 já foi lançado (25/09/2026): os menus são os mesmos do FC 26, mas os NÚMEROS das grades do FC 27 ainda não foram confirmados — confira cada número na sua tela.");
+  if(M.anchor) L.push("⭐ Seu perfil ficou próximo ao da receita de " + M.anchor.nome + " (" + M.anchor.criador + ", " + M.anchor.jogo + " — distância de perfil " + M.anchor.dist + ", quanto menor mais perto). Os números dessa receita são o ponto de partida nos itens de cabelo, sobrancelha, barba, dentes e pescoço. Não é reconhecimento de celebridade: é casamento aproximado das suas medidas com uma receita real publicada, e toda sugestão tem 1 fonte só — confira na grade.");
+  if(state.poseWarn) L.push("↪ ATENÇÃO: seu rosto estava virado/inclinado na foto — as medidas de largura foram atenuadas pro nível do meio. Pra ficha mais precisa, gere de novo com uma foto reta, de frente.");
+  let n = 0;
+  const line = (txt, keys) => { n++; L.push(n + ". " + txt + (keys ? mark(keys) : "")); };
   L.push("");
-  L.push("⚠ É a aproximação máxima com as opções do jogo — não é scan 3D. TODOS os itens vêm preenchidos: os [✔ automático] foram medidos da sua foto; os [⚠ confira] são a sugestão mais próxima que a análise encontrou — inclusive o que foto de frente não mede (projeção do nariz/queixo, dentes, orelhas). Preenchido NÃO significa certeza: confira os itens [⚠ confira] na sua foto antes de aplicar. O estilo de cabelo/barba é descrito por aparência; o número exato na grade do jogo é você quem acha na sua tela. Os campos internos entre parênteses (ex.: hairtypecode) são a referência técnica do banco do jogo — no console, siga o menu; eles servem pro catálogo e pras ferramentas de PC.");
+  L.push("PASSO 1 — Aba CABEÇA → PELE");
+  line("Tom de pele: " + (a.tom || "—") + " — conte as opções da esquerda pra direita, do mais claro ao mais escuro. " + SG(M.sug.tom), ["tom"]);
+  line("Detalhe da pele: " + (a.pele || "—") + " — em Tez e em Superfície da pele, escolha a variante mais próxima dessa descrição.", ["pele"]);
+  L.push("");
+  L.push("PASSO 2 — Aba CABEÇA → CABEÇA");
+  line("Cabeça base: na grade de cabeças, escolha a de formato " + (a.cabeca || "—") + ".", ["cabeca"]);
+  L.push("");
+  L.push("PASSO 3 — Aba CABEÇA → FRENTE");
+  line("Cor dos olhos: " + (a.olhoCor || "—") + " (na grade, as cores são por nome).", ["olhoCor"]);
+  line("Dentes: " + (a.dentes || "—") + ". " + SG(M.sug.dentes), ["dentes"]);
+  line("Pescoço: " + (a.pescoco || "—") + ". " + SG(M.sug.pescoco), ["pescoco"]);
+  L.push("");
+  L.push("PASSO 4 — Aba CABEÇA → CABELO");
+  line("Cor do cabelo: " + (a.cabeloCor || "—") + " (cores por nome).", ["cabeloCor"]);
+  line("Estilo de cabelo: " + (a.cabeloEstilo || "—") + ". " + SG(M.sug.cabelo) + "Na grade numerada, compare o desenho do corte com a miniatura de cada número até achar o parecido.", ["cabeloEstilo"]);
+  line("Cor da sobrancelha e da barba/bigode: " + (a.sobrancelhaCor || "—") + " (é a linha “Cor da sobrancelha e barba/bigode”).", ["sobrancelhaCor"]);
+  line("Sobrancelhas: " + (a.sobrancelha || "—") + ". " + SG(M.sug.sobrancelha) + "Na sua tela aparece como “Sobrancelhas NNN”.", ["sobrancelha"]);
+  line("Barba e bigode: " + (a.barba || "—") + ". " + SG(M.sug.barba) + "Na sua tela aparece como “Barba e bigode NNN”.", ["barba"]);
+  L.push("");
+  L.push("PASSO 5 — MODELAR (botão “Modelar”, no canto da tela do criador)");
+  L.push("Em cada parte, deslize os eixos na direção indicada — aqui não tem número, é a posição do slider.");
+  line("Testa: " + (a.testa || "—") + " → " + D.testa + ".", ["testa"]);
+  line("Sobrancelhas (ajuste fino): " + (a.sobrancelha || "—") + " → " + D.sobrancelha + ".", ["sobrancelha"]);
+  line("Olhos: formato " + (a.olhoFormato || "—") + ", espaçamento " + (a.olhoEspacamento || "—") + " → " + D.olhos + ".", ["olhoFormato", "olhoEspacamento"]);
+  line("Nariz: largura " + (a.narizLargura || "—") + ", projeção " + (a.narizProjecao || "—") + ", ponta " + (a.narizPonta || "—") + " → " + D.nariz + ".", ["narizLargura", "narizProjecao", "narizPonta"]);
+  line("Bochechas: maçãs " + (a.bochechas || "—") + ", volume " + (a.bochechaCheia || "—") + " → " + D.bochechas + ".", ["bochechas", "bochechaCheia"]);
+  line("Boca: largura " + (a.bocaLargura || "—") + ", lábios " + (a.labios || "—") + " → " + D.boca + ".", ["bocaLargura", "labios"]);
+  line("Queixo: " + (a.queixo || "—") + ", formato " + (a.queixoFormato || "—") + " → " + D.queixo + ".", ["queixo", "queixoFormato"]);
+  line("Mandíbula: " + (a.mandibula || "—") + " → " + D.mandibula + ".", ["mandibula"]);
+  line("Cabeça/crânio: formato geral " + (a.cabeca || "—") + " → " + D.cabeca + ".", ["cabeca"]);
+  line("Orelhas: tamanho " + (a.orelhaTamanho || "—") + ", posição " + (a.orelhaPosicao || "—") + " → " + D.orelhas + ".", ["orelhaTamanho", "orelhaPosicao"]);
+  L.push("");
+  L.push("⚠ Como ler: [✔ medido da foto] = a análise mediu na sua foto. [⚠ confira] = sugestão mais próxima — a foto de frente não mostra tudo (projeção do nariz/queixo, dentes e orelhas são estimados). Os “comece pelo nº” vêm de receitas reais publicadas do FC 25 (comunidade): são ponto de partida pra comparar na grade, não certeza — a grade do seu jogo é a verdade final. E nada aqui é scan 3D: é a aproximação máxima que as opções do criador permitem.");
   return L.join("\n");
 }
 
 function renderFinal(){
   const txt = fichaText();
   const items = fichaItems();
+  const M = matchResult();
+  let banners = "";
+  if(state.photoDark)
+    banners += '<div class="warn">⚠ <b>Sua foto está escura.</b> Pouca luz atrapalha principalmente o <b>tom de pele</b> e o <b>cabelo</b> — a análise corrigiu o brilho como deu, mas, se puder, tire outra foto de frente com luz boa (de dia, de frente pra uma janela) e gere a ficha de novo: as medidas saem bem mais certeiras.</div>';
+  if(M.anchor)
+    banners += '<div class="warn">⭐ <b>Perfil próximo ao da receita de ' + M.anchor.nome + '</b> (' + M.anchor.criador + ', ' + M.anchor.jogo + ', distância ' + M.anchor.dist + '). Os números dessa receita são o ponto de partida nos itens de cabelo, sobrancelha, barba, dentes e pescoço — sugestão de 1 fonte, pra conferir na grade do seu jogo.</div>';
+  if(state.poseWarn)
+    banners += '<div class="warn">↪ <b>Seu rosto estava virado ou inclinado na foto.</b> As medidas de largura (formato do rosto, bochechas, nariz, distância dos olhos) foram atenuadas pro nível do meio — tire uma foto reta, de frente, pra medir tudo com precisão.</div>';
   const vsHtml = '<div class="group-title">Você x Seu boneco · ' + state.gameVersion + '</div>' + gameToggleHTML() + (state.photo ? aiBlockHTML() : creatorHTML());
   let html = '<section class="card step"><h2>Sua ficha de configuração 🎉</h2>'
     + '<p class="hint">Abra o criador do jogo (Pro Clubs ou Carreira), deixe esta ficha do lado e aplique item por item, na ordem. <b>Toque num item pra ajustar</b> qualquer medida.'
     + (state.analyzed ? ' Itens com selo <span class="pill auto">✔ automático</span> foram medidos da sua foto; os com <span class="pill check">⚠ confira</span> são sugestões ou medidas que a foto de frente não mostra — confira antes de aplicar.' : '')
-    + '</p>' + vsHtml + '<div id="fitems">';
+    + '</p>' + banners + vsHtml + '<div id="fitems">';
   fichaBlocks().forEach(bl=>{
     html += '<div class="fblock"><div class="fblock-h">' + bl.id + ' · ' + bl.name + '<small>' + bl.menu + '</small></div>';
     bl.items.forEach(it=>{
@@ -2048,6 +2294,15 @@ function renderFinal(){
     + '<button class="btn line" id="btn-presets" type="button" style="flex:none">⭐ Ver presets prontos</button>'
     + '<button class="btn line" id="btn-restart" type="button" style="flex:none">🔄 Começar de novo</button>'
     + '</div>'
+    + '<div class="calib"><div class="group-title">📝 Montou no jogo? Ensine o app</div>'
+    + '<p class="hint">É assim que a análise melhora de verdade (calibração com casos confirmados — CALIBRACAO.md): monte o boneco, compare com você e registre aqui. O registro sai em texto copiável pra colar na base de calibração.</p>'
+    + '<div class="stack"><button class="btn primary" id="btn-calib-ok" type="button" style="flex:none">✔ Ficou igual!</button></div>'
+    + '<div class="calib-row"><label>Troquei o item</label><select id="calib-item">'
+    + '<option value="cabelo">Cabelo (número)</option><option value="sobrancelha">Sobrancelhas (número)</option><option value="barba">Barba e bigode (número)</option><option value="dentes">Dentes (número)</option><option value="pescoco">Pescoço (número)</option><option value="tom">Tom de pele</option></select>'
+    + '<label>pelo nº</label><input id="calib-num" type="number" min="0" max="999" placeholder="ex.: 25">'
+    + '<button class="btn line" id="btn-calib-fix" type="button">Registrar troca</button></div>'
+    + '<div class="ficha hidden" id="calib-out"></div>'
+    + '<button class="btn line hidden" id="btn-calib-copy" type="button" style="flex:none">📋 Copiar registro</button></div>'
     + '<div class="warn"><b>Seja honesto consigo mesmo 😉:</b> o resultado é a aproximação máxima que as opções do jogo permitem — presets e sliders têm limite. Se no jogo ficar 90% parecido, você venceu.</div>'
     + '</section>';
   stage.innerHTML = html;
@@ -2074,8 +2329,39 @@ function renderFinal(){
   document.getElementById('btn-showtext').addEventListener('click', ()=>{
     document.getElementById('ficha').classList.toggle('hidden');
   });
-  document.getElementById('btn-restart').addEventListener('click', ()=>{ state.answers = {}; state.conf = {}; state.analyzed = false; state.returnFinal = false; state.step = 0; try{ aiRenderReset(); }catch(e){} render(); });
+  document.getElementById('btn-restart').addEventListener('click', ()=>{ state.answers = {}; state.conf = {}; state.analyzed = false; state.photoDark = false; state.attrVector = null; state.poseWarn = false; state.calibCases = []; state.returnFinal = false; state.step = 0; try{ aiRenderReset(); }catch(e){} render(); });
   document.getElementById('btn-presets').addEventListener('click', ()=>{ state.fromFinal = true; state.step = stepIndexById("presets"); render(); });
+  /* Calibração: gera o caso ground-truth em JSON copiável (formato em
+     CALIBRACAO.md): vetor medido × item correto confirmado no jogo. */
+  const calibShow = caso => {
+    state.calibCases.push(caso);
+    const out = document.getElementById('calib-out');
+    out.textContent = JSON.stringify(caso, null, 1);
+    out.classList.remove('hidden');
+    const bc = document.getElementById('btn-calib-copy');
+    bc.classList.remove('hidden');
+    bc.onclick = async ()=>{ try{ await navigator.clipboard.writeText(out.textContent); bc.textContent = "✅ Registro copiado!"; }catch(e){} setTimeout(()=>{ bc.textContent = "📋 Copiar registro"; }, 2500); };
+  };
+  const baseCaso = () => {
+    const Mx = matchResult();
+    return { tipo:"calibracao", versao:1, data:new Date().toISOString().slice(0,10), jogo:state.gameVersion,
+      vetor: state.attrVector || vetorDoUsuario(), receitaProxima: Mx.anchor ? { nome:Mx.anchor.nome, distancia:Mx.anchor.dist } : (Mx.nearest ? { nome:Mx.nearest, distancia:Mx.dist } : null),
+      sugestoes: { cabelo:SG(Mx.sug.cabelo), sobrancelha:SG(Mx.sug.sobrancelha), barba:SG(Mx.sug.barba), dentes:SG(Mx.sug.dentes), pescoco:SG(Mx.sug.pescoco), tom:SG(Mx.sug.tom) } };
+  };
+  document.getElementById('btn-calib-ok').addEventListener('click', ()=>{
+    const c = baseCaso(); c.resultado = "ficou-igual"; c.correcoes = [];
+    calibShow(c);
+  });
+  document.getElementById('btn-calib-fix').addEventListener('click', ()=>{
+    const item = document.getElementById('calib-item').value;
+    const num = document.getElementById('calib-num').value;
+    if(!num){ alert("Digite o número que funcionou no jogo."); return; }
+    const Mx = matchResult();
+    const sugNum = Mx.anchor && Mx.anchor.numeros[item] != null ? Mx.anchor.numeros[item] : null;
+    const c = baseCaso(); c.resultado = "corrigido";
+    c.correcoes = [{ item, sugerido: sugNum, correto: parseInt(num, 10) }];
+    calibShow(c);
+  });
   if(state.photo) bindAiBlock(); else bindCreator();
   bindGameToggle(stage);
   window.scrollTo({top:0, behavior:'smooth'});
@@ -2432,7 +2718,7 @@ async function loadMediaPipe(){
   const opts = (delegate)=>({
     baseOptions:{ modelAssetPath: MP_MODEL, delegate },
     runningMode:"IMAGE", numFaces:1,
-    outputFaceBlendshapes:false, outputFacialTransformationMatrixes:false
+    outputFaceBlendshapes:true, outputFacialTransformationMatrixes:false
   });
   try{ mpLandmarker = await withTimeout(vision.FaceLandmarker.createFromOptions(fileset, opts("GPU")), 60000, "gpu"); }
   catch(e){ mpLandmarker = await withTimeout(vision.FaceLandmarker.createFromOptions(fileset, opts("CPU")), 60000, "cpu"); }
@@ -2618,16 +2904,33 @@ function computeAnswers(m, S){
 
   /* ===== Amostragem de cores (canvas) ===== */
   if(S){
-    // Tom de pele: média das duas bochechas → tom mais próximo da escala do app
+    // Tom de pele: média das duas bochechas → tom mais próximo da escala do app.
+    // CORREÇÃO DE EXPOSIÇÃO (V8): comparar a cor CRUA com a escala fazia foto
+    // escura cair SEMPRE no tom mais escuro (foi o que aconteceu com o Bryan:
+    // foto deitado, com pouca luz → "Tom 6 de 6" sem ser a pele dele). A
+    // esclera (branco do olho) tem luminância ~constante entre pessoas: se ela
+    // sai escura, é a foto que está subexposta — estimamos o ganho por ela e
+    // normalizamos a amostra ANTES de comparar (amostragem relativa).
     if(m.cheekR && m.cheekL){
       const p1 = S.patch(m.cheekR.x, m.cheekR.y, Math.max(3, Math.round(S.w*0.012)));
       const p2 = S.patch(m.cheekL.x, m.cheekL.y, Math.max(3, Math.round(S.w*0.012)));
       if(p1 && p2){
-        const avg = { r:(p1.r+p2.r)/2, g:(p1.g+p2.g)/2, b:(p1.b+p2.b)/2 };
+        const raw = { r:(p1.r+p2.r)/2, g:(p1.g+p2.g)/2, b:(p1.b+p2.b)/2 };
+        const faceLum = (p1.lum + p2.lum) / 2;
+        let gain = 1, sclLum = null;
+        if(m.scleraPt){
+          const scl = S.patch(m.scleraPt.x, m.scleraPt.y, Math.max(2, Math.round(S.w*0.005)));
+          if(scl && scl.lum > 25){ sclLum = scl.lum; gain = Math.min(2.0, Math.max(0.85, 200 / scl.lum)); }
+        }
+        m.faceLum = Math.round(faceLum); m.gain = Math.round(gain * 100) / 100; m.scleraLum = sclLum === null ? null : Math.round(sclLum);
+        // Foto escura: esclera apagada é o sinal confiável (vale pra qualquer
+        // tom de pele); sem esclera, cai pra luminância média do rosto.
+        m.darkPhoto = sclLum !== null ? sclLum < 125 : faceLum < 70;
+        const avg = { r:Math.min(255, raw.r*gain), g:Math.min(255, raw.g*gain), b:Math.min(255, raw.b*gain) };
         let best = 0, bestD = 1e9;
         SKIN_TONES.forEach((hex, i)=>{ const d = colorDist(avg, hexRgb(hex)); if(d < bestD){ bestD = d; best = i; } });
         set("tom", "Tom " + (best+1) + " de 6", "auto");
-        m._skin = avg;
+        m._skin = avg; m._skinRaw = raw;
         /* Detalhe da pele: variação (desvio de luminância) alta nas bochechas
            sugere sardas/marcas; pele lisa varia pouco → sugestão, confira. */
         fill("pele", (p1.std + p2.std) / 2 > 26 ? "Com sardas" : "Lisa e uniforme");
@@ -2654,12 +2957,17 @@ function computeAnswers(m, S){
     // amostrada for parecida com a pele (careca/testa) ou variar demais
     // (fundo da foto), não chuta — fica vazio com selo confira.
     if(m.hairPt && m._skin){
-      const hp = S.patch(m.hairPt.x, m.hairPt.y, Math.max(3, Math.round(S.w*0.02)));
+      const hpRaw = S.patch(m.hairPt.x, m.hairPt.y, Math.max(3, Math.round(S.w*0.02)));
+      // mesma normalização de exposição do tom de pele (m.gain): sem ela, foto
+      // escura também distorce a cor do cabelo.
+      const g = m.gain || 1;
+      const hp = hpRaw ? { r:Math.min(255, hpRaw.r*g), g:Math.min(255, hpRaw.g*g), b:Math.min(255, hpRaw.b*g), lum:hpRaw.lum*g, std:hpRaw.std } : null;
       if(hp && hp.std < 42 && colorDist(hp, m._skin) > 26){
         let best = null, bestD = 1e9;
         HAIR_COLORS.forEach(o=>{ const d = colorDist(hp, hexRgb(o.sw)); if(d < bestD){ bestD = d; best = o.v; } });
         if(best) set("cabeloCor", best, "confira");
-        m._hair = hp; // amostra do cabelo: base da sugestão de estilo abaixo
+        m._hair = hp; // amostra (normalizada): cor/textura
+        m._hairRaw = hpRaw; // amostra crua: base da medição de comprimento abaixo
       } else if(hp && hp.std < 42){
         // faixa acima da testa ≈ cor da pele → provável careca (não é fundo)
         fill("cabeloCor", "Careca / sem cabelo");
@@ -2675,15 +2983,44 @@ function computeAnswers(m, S){
     if(m._bald || A.cabeloCor === "Careca / sem cabelo"){
       fill("cabeloEstilo", "Careca");
     } else if(m._hair){
-      let depth = 0;
-      (m.hairSides || []).forEach(pt=>{
-        const sp = S.patch(pt.x, pt.y, Math.max(3, Math.round(S.w*0.012)));
-        if(sp && colorDist(sp, m._hair) < 46 && pt.lvl > depth) depth = pt.lvl;
-      });
+      /* Comprimento (V8) — a heurística antiga pegava o nível MAIS FUNDO com
+         cor parecida com a do cabelo, sem continuidade: um fundo escuro ou uma
+         sombra na altura da boca virava "Longo" (foi o erro com o Bryan:
+         cabelo curto cacheado → "Longo" + sugestão do 524). Agora:
+         - por lado, os níveis contam EM SEQUÊNCIA a partir do topo (o cabelo
+           desce sem buraco); o primeiro nível que não bate ENCERRA o lado;
+         - o ponto precisa estar mais perto da cor do cabelo do que da PELE e
+           do que do FUNDO da foto (cantos superiores), e ter textura (std>4);
+         - o comprimento final é o MENOR dos dois lados — "Longo" exige os
+           dois lados; na dúvida entre curto/médio, fica o mais curto. */
+      const hairRef = m._hairRaw || m._hair;
+      const skinRef = m._skinRaw || m._skin;
+      let bg = null;
+      const bgA = S.patch(0.05, 0.05, Math.max(3, Math.round(S.w*0.02)));
+      const bgB = S.patch(0.95, 0.05, Math.max(3, Math.round(S.w*0.02)));
+      if(bgA && bgB) bg = { r:(bgA.r+bgB.r)/2, g:(bgA.g+bgB.g)/2, b:(bgA.b+bgB.b)/2 };
+      else bg = bgA || bgB;
+      const sideDepth = sd => {
+        const pts = (m.hairSides || []).filter(p => p.sd === sd).sort((x, y) => x.lvl - y.lvl);
+        let d = 0;
+        for(const pt of pts){
+          const sp = S.patch(pt.x, pt.y, Math.max(3, Math.round(S.w*0.012)));
+          if(!sp) break;
+          const dHair = colorDist(sp, hairRef);
+          const dSkin = skinRef ? colorDist(sp, skinRef) : 1e9;
+          const dBg = bg ? colorDist(sp, bg) : 1e9;
+          if(!(dHair < 46 && dHair < dSkin && dHair <= dBg + 8 && sp.std > 4)) break;
+          d = pt.lvl;
+        }
+        return d;
+      };
+      const dL = sideDepth(0), dR = sideDepth(1);
+      const depth = (dL && dR) ? Math.min(dL, dR) : (dL || dR);
+      m._hairDepth = { l:dL, r:dR, depth };
       let tall = false;
       if(m.hairTop2){
         const tp = S.patch(m.hairTop2.x, m.hairTop2.y, Math.max(3, Math.round(S.w*0.016)));
-        if(tp && colorDist(tp, m._hair) < 46) tall = true;
+        if(tp && colorDist(tp, hairRef) < 46) tall = true;
       }
       const curly = m._hair.std > 30;
       fill("cabeloEstilo",
@@ -2705,13 +3042,81 @@ function computeAnswers(m, S){
        queixo/abaixo da boca com a bochecha. Queixo bem mais escuro que a
        bochecha (Δ luminância > 14) sugere pelo facial; diferença maior
        (> 30) sugere barba mais fechada. Sombra de foto confunde → o selo
-       é SEMPRE "confira". */
+       é SEMPRE "confira".
+       BIGODE (V8): a checagem antiga era SÓ no queixo — e errou um bigode
+       visível (caso do Bryan: bigode + barba rala saiu "Sem barba"). Agora
+       há uma amostragem própria da faixa do bigode (entre a base do nariz e
+       o lábio superior), com limiar mais sensível (Δ > 8): bigode detectado
+       já muda o item pra "Bigode + barba rala", mesmo com o queixo fraco. */
     if(m.chinPt && m.cheekR){
       const chin = S.patch(m.chinPt.x, m.chinPt.y, Math.max(3, Math.round(S.w*0.014)));
       const cheek = S.patch(m.cheekR.x, m.cheekR.y, Math.max(3, Math.round(S.w*0.012)));
       if(chin && cheek){
-        const diff = cheek.lum - chin.lum;
-        set("barba", diff > 30 ? "Barba curta e desenhada" : diff > 14 ? "Barba por fazer" : "Sem barba", "confira");
+        const chinDiff = cheek.lum - chin.lum;
+        let mustDiff = null;
+        if(m.mustachePt){
+          const mu = S.patch(m.mustachePt.x, m.mustachePt.y, Math.max(2, Math.round(S.w*0.010)));
+          if(mu) mustDiff = cheek.lum - mu.lum;
+        }
+        const hasMust = mustDiff !== null && mustDiff > 8;
+        m._beard = { chin: Math.round(chinDiff), must: mustDiff === null ? null : Math.round(mustDiff) };
+        set("barba",
+          chinDiff > 30 ? "Barba curta e desenhada" :
+          hasMust ? "Bigode + barba rala" :
+          chinDiff > 14 ? "Barba por fazer" : "Sem barba", "confira");
+      }
+    }
+    /* MAPA DE BARBA POR SUB-REGIÃO (V8.1): cobertura em % amostrada em grade
+       nas 4 sub-regiões (bigode, queixo, mandíbula, bochecha baixa). Um ponto
+       conta como "pelo" se estiver > 20 de luminância abaixo da pele da
+       bochecha. A CLASSE da barba sai do PADRÃO de cobertura, não de um
+       delta único — é o que separa "só bigode" de "bigode + barba rala" e
+       de "barba curta". Limiar inicial; calibração ajusta (CALIBRACAO.md). */
+    if(m.cheekR){
+      const skinP = S.patch(m.cheekR.x, m.cheekR.y, Math.max(3, Math.round(S.w*0.012)));
+      const cover = pt => {
+        if(!pt || !skinP) return null;
+        let hit = 0, tot = 0;
+        for(let gx = -2; gx <= 2; gx++) for(let gy = -1; gy <= 1; gy++){
+          const p = S.patch(pt.x + gx * 0.007, pt.y + gy * 0.007 * (S.w / S.h), Math.max(1, Math.round(S.w * 0.004)));
+          if(p){ tot++; if(skinP.lum - p.lum > 20) hit++; }
+        }
+        return tot ? Math.round(hit / tot * 100) : null;
+      };
+      const jL = cover(m.jawLPt), jR = cover(m.jawRPt), cL = cover(m.cheekBeardL), cR = cover(m.cheekBeardR);
+      const avg2 = (x, y) => (x !== null && y !== null) ? Math.round((x + y) / 2) : (x !== null ? x : y);
+      const cov = { bigode: cover(m.mustachePt), queixo: cover(m.chinPt), mandibula: avg2(jL, jR), bochecha: avg2(cL, cR) };
+      m._beardCover = cov;
+      if(cov.bigode !== null && cov.queixo !== null && cov.mandibula !== null){
+        const cls =
+          (cov.mandibula >= 50 && cov.queixo >= 50) ? "Barba curta e desenhada" :
+          (cov.bigode >= 45 && (cov.queixo >= 30 || cov.mandibula >= 28)) ? "Bigode + barba rala" :
+          (cov.bigode >= 45) ? "Só bigode" :
+          (cov.queixo >= 32 || cov.mandibula >= 32) ? "Barba por fazer" :
+          (cov.bigode < 25 && cov.queixo < 25 && cov.mandibula < 25) ? "Sem barba" : null;
+        if(cls) set("barba", cls, "confira");
+      }
+    }
+    /* TEXTURA DO CABELO (V8.1): densidade de bordas na faixa do cabelo —
+       cacheado tem borda em todas as direções (escore alto); liso é mais
+       uniforme/direcional (escore baixo). Refina liso×cacheado quando o
+       sinal é forte; no meio, não mexe. */
+    if(m.hairPt && A.cabeloEstilo){
+      const stp = S.w * 0.010; let esum = 0, en = 0;
+      for(let gx = -3; gx <= 3; gx++){
+        const cx = m.hairPt.x + gx * stp / S.w, cy = m.hairPt.y;
+        const pl = S.patch(cx - 0.008, cy, 2), pr = S.patch(cx + 0.008, cy, 2);
+        const pu = S.patch(cx, cy - 0.008, 2), pd = S.patch(cx, cy + 0.008, 2);
+        if(pl && pr){ esum += Math.abs(pl.lum - pr.lum); en++; }
+        if(pu && pd){ esum += Math.abs(pu.lum - pd.lum); en++; }
+      }
+      if(en >= 6){
+        const tex = Math.min(1, Math.round((esum / en) / 30 * 100) / 100);
+        m._hairTex = tex;
+        if(tex > 0.55 && A.cabeloEstilo === "Curto com degradê (fade)") set("cabeloEstilo", "Curto cacheado com degradê", "confira");
+        else if(tex < 0.25 && A.cabeloEstilo === "Curto cacheado com degradê") set("cabeloEstilo", "Curto com degradê (fade)", "confira");
+        else if(tex > 0.55 && A.cabeloEstilo === "Médio, jogado pra trás") set("cabeloEstilo", "Cacheado médio", "confira");
+        else if(tex < 0.25 && A.cabeloEstilo === "Cacheado médio") set("cabeloEstilo", "Médio, jogado pra trás", "confira");
       }
     }
   }
@@ -2733,6 +3138,44 @@ function computeAnswers(m, S){
     barba:"Sem barba", pescoco:"Médio"
   };
   Object.keys(FALLBACK).forEach(k => fill(k, FALLBACK[k]));
+  /* POSE (V8.1): rosto virado (|yaw| > 0,10) ou inclinado (|roll| > 10°)
+     distorce as medidas de LARGURA — elas são atenuadas pro nível do meio
+     com selo "confira" e o usuário é avisado na tela da ficha. */
+  const poseBad = !!(m.pose && (Math.abs(m.pose.yaw) > 0.10 || Math.abs(m.pose.roll) > 10));
+  m._poseWarn = poseBad;
+  if(poseBad){
+    set("cabeca", "Oval", "confira");
+    set("bochechas", "Normais", "confira");
+    set("narizLargura", "Médio", "confira");
+    set("olhoEspacamento", "Proporcionais", "confira");
+  }
+  /* VETOR DE ATRIBUTOS (V8.1): a saída oficial da análise, na MESMA
+     taxonomia do catálogo aprendido (receitas-jogadores.json). É ESTE vetor
+     que o matching compara com os vetores das receitas (distância
+     ponderada) — ver matchResult() e ESPECIFICACAO.md §19. */
+  {
+    const dep = m._hairDepth ? m._hairDepth.depth : null;
+    const est = A.cabeloEstilo || "";
+    let comp = dep === null ? null : dep <= 0 ? "raspado" : dep <= 2 ? "curto" : dep === 3 ? "medio" : "longo";
+    if(comp === null && est) comp = /longo/i.test(est) ? "longo" : /médio|medio|cacheado médio/i.test(est) ? "medio" : /careca/i.test(est) ? "raspado" : "curto";
+    const tex = /cacheado/i.test(est) ? "cacheado" : /jogado|repartido|topete|liso|fade/i.test(est) ? "liso" : (m._hairTex != null ? (m._hairTex > 0.5 ? "cacheado" : "liso") : null);
+    const bl = m.blend || {};
+    const avg = ks => { const vs = ks.map(k => bl[k]).filter(v => typeof v === "number"); return vs.length ? Math.round(vs.reduce((a,b)=>a+b,0) / vs.length * 100) / 100 : null; };
+    m._vector = {
+      pele: { tom: A.tom || null },
+      cabelo: { comprimento: comp, textura: tex, estilo: A.cabeloEstilo || null, cor: A.cabeloCor || null },
+      barba: { classe: A.barba || null, bigode: !!(m._beardCover ? m._beardCover.bigode >= 45 : (m._beard && m._beard.must > 8)),
+               cobertura: m._beardCover || null },
+      rosto: { formato: A.cabeca || null, pescoco: A.pescoco || null },
+      pose: m.pose || null,
+      blend: { sobrancelhaTensao: avg(["browDownLeft","browDownRight"]), olhoAbertura: avg(["eyeSquintLeft","eyeSquintRight"]), sorriso: avg(["mouthSmileLeft","mouthSmileRight"]) },
+      qualidade: { fotoEscura: !!m.darkPhoto, poseOk: !poseBad, motor: m.estimated ? "face-api (reserva)" : "MediaPipe" }
+    };
+  }
+  // Diagnóstico da última análise (calibragem/testes): exposição estimada e
+  // os deltas crus das medições por pixel. Não aparece na interface.
+  m._debug = { faceLum: m.faceLum, gain: m.gain, scleraLum: m.scleraLum, darkPhoto: !!m.darkPhoto, beard: m._beard || null, hairDepth: m._hairDepth || null,
+    beardCover: m._beardCover || null, hairTex: m._hairTex != null ? m._hairTex : null, pose: m.pose || null, poseWarn: !!m._poseWarn, vector: m._vector || null };
   return { answers:A, conf:C };
 }
 
@@ -2767,8 +3210,26 @@ function metricsFromMediaPipe(lm, img){
   const hairSides = [];
   [[234,105,159,49,61],[454,334,386,279,291]].forEach(([side,brow,eye,nose,mouth], si)=>{
     const sx = lm[side].x + (si===0 ? -0.02 : 0.02);
-    [[brow,1],[eye,2],[nose,3],[mouth,4]].forEach(([idx,lvl])=> hairSides.push({ x:sx, y:lm[idx].y, lvl }));
+    [[brow,1],[eye,2],[nose,3],[mouth,4]].forEach(([idx,lvl])=> hairSides.push({ x:sx, y:lm[idx].y, lvl, sd:si }));
   });
+  // Esclera (branco do olho, entre a íris 468 e o canto interno 133): referência
+  // de exposição da foto — é ~igual em todo mundo, então se ela sai escura é a
+  // FOTO que está subexposta (base da correção do tom de pele e do aviso de
+  // foto escura). Bigode: ponto na faixa entre a base do nariz (94) e o topo
+  // do lábio superior (0) — onde o bigode fica.
+  const scleraPt = lm.length > 473 ? { x:(lm[468].x + lm[133].x) / 2, y:(lm[468].y + lm[133].y) / 2 } : null;
+  const mustachePt = { x: lm[0].x, y: lm[94].y + (lm[0].y - lm[94].y) * 0.45 };
+  // Mapa de barba por sub-região: mandíbula (ângulo 172/397 deslocado 35% pro
+  // queixo 152) e bochecha baixa (123/352) — cobertura amostrada em grade.
+  const tow = (p, q, t)=>({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+  const jawLPt = tow(lm[172], lm[152], 0.35), jawRPt = tow(lm[397], lm[152], 0.35);
+  const cheekBeardL = { x: lm[123].x, y: lm[123].y }, cheekBeardR = { x: lm[352].x, y: lm[352].y };
+  // Pose: roll = inclinação da linha dos olhos; yaw = desvio horizontal do
+  // nariz em relação ao centro dos olhos (em fração da largura do rosto).
+  const eyeL = lm.length > 473 ? lm[468] : lm[33], eyeR = lm.length > 473 ? lm[473] : lm[263];
+  const rollDeg = Math.atan2((eyeR.y - eyeL.y), Math.max(0.01, (eyeR.x - eyeL.x) * asp)) * 180 / Math.PI;
+  const midEyeX = (eyeL.x + eyeR.x) / 2, faceWx = Math.max(0.05, lm[454].x - lm[234].x);
+  const pose = { yaw: Math.round(((lm[1].x - midEyeX) / faceWx) * 100) / 100, roll: Math.round(rollDeg * 10) / 10 };
   return {
     faceW: D(234,454), faceH,
     foreheadW: D(109,338), foreheadH: Math.abs((Y(105)+Y(334))/2 - Y(10)),
@@ -2779,6 +3240,7 @@ function metricsFromMediaPipe(lm, img){
     chinW: D(148,377), browThick: browT,
     cheekR:{x:lm[50].x, y:lm[50].y}, cheekL:{x:lm[280].x, y:lm[280].y},
     irisR: lm.length > 473 ? {x:lm[468].x, y:lm[468].y} : null,
+    scleraPt, mustachePt, jawLPt, jawRPt, cheekBeardL, cheekBeardR, pose,
     chinPt:{x:lm[200].x, y:lm[200].y},
     browPt:{x:lm[105].x, y:lm[105].y},
     hairPt, hairTop2, hairSides, noseTipRel, chinH: D(17,152), estimated:false
@@ -2813,8 +3275,12 @@ function metricsFromFaceApi(pts, img){
   const hairSides = [];
   [[0,19,36,31,48],[16,24,45,35,54]].forEach(([side,brow,eye,nose,mouth], si)=>{
     const sx = pts[side].x / img.naturalWidth + (si===0 ? -0.02 : 0.02);
-    [[brow,1],[eye,2],[nose,3],[mouth,4]].forEach(([idx,lvl])=> hairSides.push({ x:sx, y: pts[idx].y / img.naturalHeight, lvl }));
+    [[brow,1],[eye,2],[nose,3],[mouth,4]].forEach(([idx,lvl])=> hairSides.push({ x:sx, y: pts[idx].y / img.naturalHeight, lvl, sd:si }));
   });
+  // Esclera: entre o centro do olho (irisR) e o canto interno (39).
+  // Bigode: entre a base do nariz (33) e o topo do lábio superior (51).
+  const scleraPt = { x:(irisR.x + pts[39].x / img.naturalWidth) / 2, y:(irisR.y + pts[39].y / img.naturalHeight) / 2 };
+  const mustachePt = { x: pts[51].x / img.naturalWidth, y:(pts[33].y + pts[51].y) / 2 / img.naturalHeight };
   const irisR = {
     x: [36,37,38,39,40,41].reduce((sum,i)=> sum + pts[i].x, 0) / 6 / img.naturalWidth,
     y: [36,37,38,39,40,41].reduce((sum,i)=> sum + pts[i].y, 0) / 6 / img.naturalHeight
@@ -2830,7 +3296,10 @@ function metricsFromFaceApi(pts, img){
     eyeW: (eyeWR+eyeWL)/2, eyeH: (eyeHR+eyeHL)/2, innerEye: D(39,42),
     chinW: D(6,10), browThick: null,
     cheekR: tri(31,2,41), cheekL: tri(35,14,46),
-    irisR,
+    irisR, scleraPt, mustachePt,
+    jawLPt: mid(3,8), jawRPt: mid(13,8), cheekBeardL: N(2), cheekBeardR: N(14),
+    pose: { yaw: Math.round(((pts[30].x / img.naturalWidth - (irisR.x + (pts[42].x+pts[43].x+pts[44].x+pts[45].x+pts[46].x+pts[47].x)/6/img.naturalWidth) / 2) / Math.max(0.05, (pts[16].x - pts[0].x) / img.naturalWidth)) * 100) / 100,
+            roll: Math.round(Math.atan2((pts[45].y - pts[36].y), Math.max(1, pts[45].x - pts[36].x)) * 180 / Math.PI * 10) / 10 },
     chinPt: mid(8,57),
     browPt: N(19), hairPt, hairTop2, hairSides, noseTipRel, chinH: D(57,8), estimated:true
   };
@@ -2851,6 +3320,15 @@ async function analyze(){
       const res = lm.detect(img);
       if(res && res.faceLandmarks && res.faceLandmarks.length){
         metrics = metricsFromMediaPipe(res.faceLandmarks[0], img);
+        // Blendshapes (52 escores de expressão do Face Landmarker): sinal
+        // complementar — tensão de sobrancelha, abertura dos olhos, sorriso.
+        // NÃO são medidas de formato (expressão ≠ morfologia): entram no
+        // vetor como contexto, com peso baixo no matching.
+        if(metrics && res.faceBlendshapes && res.faceBlendshapes[0]){
+          const bl = {};
+          (res.faceBlendshapes[0].categories || []).forEach(c => { bl[c.categoryName] = Math.round(c.score * 100) / 100; });
+          metrics.blend = bl;
+        }
         // guarda os 478 landmarks — base das medidas da análise e do recorte
         // da foto usado pelo render de IA (AI Horde).
         if(metrics) state.lmData = { type:'mp', pts: res.faceLandmarks[0], w: img.naturalWidth, h: img.naturalHeight, cheek: metrics.cheekR };
@@ -2872,12 +3350,16 @@ async function analyze(){
     await new Promise(r=> setTimeout(r, 60)); // deixa a UI respirar
     const sampler = makeSampler(img);
     const out = computeAnswers(metrics, sampler);
+    state.debugMetrics = metrics._debug || null;
     anStep(3, "done"); anStep(4, "doing"); anStatus("Amostrando tom de pele, olhos e cabelo…");
     await new Promise(r=> setTimeout(r, 60));
     anStep(4, "done"); anStep(5, "doing"); anStatus("Montando sua ficha…");
     state.answers = Object.assign({}, state.answers, out.answers);
     state.conf = Object.assign({}, state.conf, out.conf);
     state.analyzed = true;
+    state.photoDark = !!metrics.darkPhoto;
+    state.attrVector = metrics._vector || null;
+    state.poseWarn = !!metrics._poseWarn;
     await new Promise(r=> setTimeout(r, 350));
     anStep(5, "done");
     ok = true;
