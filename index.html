@@ -194,6 +194,19 @@
     color:var(--mut);text-align:center;padding:7px 6px}
   .air-status{background:rgba(13,16,20,.8);border:1px solid rgba(45,212,191,.35);border-radius:12px;
     padding:12px 13px;font-size:13.5px;line-height:1.5;margin-bottom:10px}
+  /* V7 — palco principal da ficha: FOTO | PRÉVIA REALISTA (AI Horde).
+     A célula do boneco, antes de gerar, é um painel com o botão de gerar;
+     a prévia 3D procedural virou alternativa secundária (alternador discreto). */
+  .air-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    border-radius:13px;border:1px dashed rgba(45,212,191,.45);background:rgba(13,16,20,.74);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:16px 12px;text-align:center;min-height:100%}
+  .air-panel p{font-size:12.5px;color:var(--mut);line-height:1.55;margin:0}
+  .air-panel p b{color:var(--txt)}
+  .air-panel .air-status{width:100%;margin:0;text-align:left;box-sizing:border-box}
+  .vs-toggle{display:block;margin:0 auto 12px;background:none;border:none;color:var(--mut);
+    font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}
+  .vs-toggle:active{color:#5eead4}
   /* seletor de versão do jogo */
   .vertoggle{display:flex;gap:8px;align-items:center;margin:12px 0 2px;flex-wrap:wrap}
   .vt-lbl{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
@@ -278,9 +291,10 @@
     do FC 26; onde o jogo usa grade numerada (cabelo/barba), a ficha traz a descrição
     visual pra você achar o número na sua tela. A análise automática usa IA de landmarks
     faciais (MediaPipe) baixada uma única vez — precisa de internet só pra isso, nunca pra foto.
-    A prévia 3D usa Three.js (licença MIT) e, com sua permissão, projeta a sua própria foto
-    como textura do modelo — tudo processado no aparelho, sem enviar a foto pra ninguém.
-    Malha, texturas e ambiente de luz são gerados por código, sem assets de terceiros.
+    A prévia 3D simples usa Three.js (licença MIT): malha, texturas e ambiente de luz são
+    gerados por código a partir das escolhas da ficha, sem assets de terceiros e sem usar
+    a sua foto. A prévia realista (opcional) é gerada pelo serviço AI Horde — a foto só é
+    enviada se você tocar no botão dela e aceitar o aviso exibido no app.
   </footer>
 </div>
 
@@ -453,7 +467,7 @@ const STEPS = [
 /* ============ ESTADO ============ */
 const state = { photo:null, answers:{}, step:0, analyzed:false, conf:{}, returnFinal:false, analysisNote:"",
   gameVersion:"FC 26", crSel:"cabeca", stageView:"boneco", fromFinal:false,
-  lmData:null }; // landmarks da foto atual (V4.1): {type:'mp'|'fa', pts, w, h, cheek:{x,y}} — pertence à foto; limpo no setPhoto
+  lmData:null }; // landmarks da foto atual: {type:'mp'|'fa', pts, w, h, cheek:{x,y}} — análise + recorte pro render de IA; limpo no setPhoto
 const stage = document.getElementById('stage');
 const btnNext = document.getElementById('btn-next');
 const btnBack = document.getElementById('btn-back');
@@ -488,7 +502,6 @@ function setPhoto(dataUrl){
   state.answers = {}; state.conf = {}; state.analyzed = false; state.analysisNote = "";
   state.lmData = null;
   try{ aiRenderReset(); }catch(e){}
-  try{ PV3D.invalidatePhoto(); }catch(e){}
   document.getElementById('pb-img').src = dataUrl;
   render();
 }
@@ -832,40 +845,6 @@ function profInterp(pts, y){
   }
   return pts[pts.length - 1][1];
 }
-/* ---------- V4.1: proporções REAIS medidas dos landmarks da foto ----------
-   Razões entre larguras do rosto (bochecha/testa/mandíbula/queixo) e o
-   comprimento, calculadas dos 478 landmarks (MediaPipe) ou dos 68
-   (face-api). Neutros de referência de um rosto médio: testa/bochecha
-   ≈ 0,94 · mandíbula/bochecha ≈ 0,80 · queixo/bochecha ≈ 0,30 ·
-   comprimento/largura ≈ 1,32. O desvio vira fator de escala (limitado a
-   0,84–1,18 e misturado a 65%) aplicado às linhas do perfil da malha —
-   a cabeça 3D assume as proporções reais da pessoa, por cima da ficha. */
-function lmFaceRatios(){
-  const L = state.lmData;
-  if(!L || !L.pts) return null;
-  const asp = L.w / L.h;
-  let P;
-  if(L.type === 'mp') P = i => ({ x: L.pts[i].x * asp, y: L.pts[i].y });
-  else P = i => ({ x: L.pts[i].x / L.w * asp, y: L.pts[i].y / L.h });
-  const D = (a, b) => { const A = P(a), B = P(b); return Math.hypot(A.x - B.x, A.y - B.y); };
-  let cheekW, jawW, foreW, chinW, faceH;
-  if(L.type === 'mp'){
-    cheekW = D(234, 454); jawW = D(136, 365); foreW = D(109, 338); chinW = D(148, 377); faceH = D(10, 152);
-  } else {
-    cheekW = D(1, 15); jawW = D(4, 12); foreW = null; chinW = D(6, 10);
-    faceH = Math.abs((P(19).y + P(24).y) / 2 - P(8).y) / 0.70; // testa estimada, como nas métricas
-  }
-  if(!cheekW || !faceH) return null;
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const blend = (s, k) => 1 + (clamp(s, 0.84, 1.18) - 1) * k;
-  return {
-    sFore: foreW ? blend((foreW / cheekW) / 0.94, 0.55) : 1,
-    sCheek: blend((cheekW / faceH) / 0.758, 0.45),
-    sJaw: blend((jawW / cheekW) / 0.80, 0.55),
-    sChin: blend((chinW / cheekW) / 0.30, 0.50),
-    sLen: 1 + (clamp((faceH / cheekW) / 1.32, 0.90, 1.12) - 1) * 0.55
-  };
-}
 function faceParams(){
   const a = state.answers;
   const SH = pickV({
@@ -881,20 +860,7 @@ function faceParams(){
   const jaw = Math.min(1.10, SH.jaw * jawM);
   const cheek = SH.cheek * cheekM;
   // perfil de largura com mais linhas de controle (silhueta mais anatômica)
-  let wPts = [[1,.78],[.82,.90],[.55,SH.top],[.30,cheek*1.01],[.12,cheek],[-.08,cheek*.965],[-.35,cheek*.94],[-.52,jaw*1.02],[-.62,jaw],[-.76,jaw*.80+SH.chin*.50],[-.88,jaw*.58+SH.chin*.58],[-1,SH.chin]];
-  // V4.1: mistura as proporções reais medidas da foto (se houver landmarks)
-  const LR = lmFaceRatios();
-  let lenMul = 1;
-  if(LR){
-    lenMul = LR.sLen;
-    wPts = wPts.map(([y, w]) => {
-      let f = LR.sCheek;
-      if(y >= 0.40) f = LR.sFore;
-      else if(y <= -0.80) f = LR.sChin;
-      else if(y <= -0.45) f = LR.sJaw;
-      return [y, w * f];
-    });
-  }
+  const wPts = [[1,.78],[.82,.90],[.55,SH.top],[.30,cheek*1.01],[.12,cheek],[-.08,cheek*.965],[-.35,cheek*.94],[-.52,jaw*1.02],[-.62,jaw],[-.76,jaw*.80+SH.chin*.50],[-.88,jaw*.58+SH.chin*.58],[-1,SH.chin]];
   const dPts = wPts.map(p => [p[0], .30 + .70 * p[1]]);
   const tomMatch = String(a.tom || "").match(/\d+/);
   const tomI = tomMatch ? parseInt(tomMatch[0], 10) : 3;
@@ -905,7 +871,7 @@ function faceParams(){
   if(a.sobrancelhaCor === "Mais clara que o cabelo") browHex = shadeHex(browHex, 1.5);
   else if(a.sobrancelhaCor === "Mais escura que o cabelo") browHex = shadeHex(browHex, .55);
   return {
-    wPts, dPts, len: SH.len * lenMul, skin,
+    wPts, dPts, len: SH.len, skin,
     cheekBump: a.bochechas === "Marcadas e altas" ? .055 : a.bochechas === "Discretas/fundas" ? -.03 : 0,
     chinProj: pickV({"Projetado pra frente":.06,"Neutro":0,"Recuado":-.05}, a.queixo, 0),
     forehead: pickV({"Alta":.05,"Média":0,"Baixa":-.03}, a.testa, 0),
@@ -946,10 +912,9 @@ const PV3D = {
   lipUp: null, lipLo: null, mustache: null, earL: null, earR: null, neck: null,
   skinMat: null, hairMat: null, browMat: null, lipMat: null, irisMatL: null, irisMatR: null, neckMat: null,
   skinTexKey: "",
-  // V4.1 — textura da foto real projetada na cabeça + ambiente de estúdio
-  irisTex: null, hairTex: null,
-  photoTex: null, photoBump: null, photoVer: 0, photoBuiltVer: -1, photoBuilding: false,
-  photoMode: false, skinMode: "", procTex: null, photoCheekCss: "",
+  // V4.1 — texturas procedurais próprias (fibras da íris, fios de cabelo) + ambiente de estúdio.
+  // V7: NÃO há modo foto-textura — a prévia 3D é 100% procedural, a partir da ficha (§17 da spec).
+  irisTex: null, hairTex: null, procTex: null,
   rotY: 0, rotX: 0, tRotY: 0, tRotX: 0, dist: 6.1, tDist: 6.1,
   dragging: false, lastInteract: 0, visible: false, raf: 0, pointers: {}, pinchD: 0,
 
@@ -1018,7 +983,7 @@ const PV3D = {
     const whiteMat = new T.MeshPhysicalMaterial({ color: 0xf4f6f4, roughness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.08, envMapIntensity: 1.25 });
 
     // material de pele LISO (sem mapa) pro nariz e pras orelhas: eles têm UV
-    // próprio e, com a textura da foto, mostrariam o rosto inteiro em miniatura.
+    // próprio, então usam só a cor da pele, sem a textura procedural do rosto.
     this.skinPlainMat = new T.MeshPhysicalMaterial({ color: 0xdfa06b, roughness: 0.55, metalness: 0.0, clearcoat: 0.22, clearcoatRoughness: 0.6, envMapIntensity: 0.45 });
 
     // cabeça: esfera bem subdividida (malha mais fina = silhueta e shading suaves)
@@ -1334,175 +1299,9 @@ const PV3D = {
     g.computeVertexNormals();
     return g;
   },
-  /* ---------- V4.1: pele — textura procedural rica OU foto real projetada ----------
-     Com foto + landmarks, a pele do boneco é a FOTO DA PESSOA projetada na
-     esfera da cabeça: a caixa do rosto (landmarks 234/454/10/152) é desenhada
-     na região frontal do mapa UV da esfera (u≈0,25), com escala vertical em
-     duas faixas ancoradas na linha dos olhos e no queixo, bordas com
-     desvanecimento (feather) pra cor da pele amostrada da bochecha, e um
-     mapa de relevo (bump) em cinza da mesma composição. Sem foto (presets),
-     cai pra textura procedural com manchas de tom, poros e laterais
-     escurecidas. A foto NUNCA sai do aparelho — é tudo canvas local. */
-  invalidatePhoto(){
-    this.photoVer++;
-    this.photoBuilding = false;
-    this.photoBuiltVer = -1;
-    if(this.photoTex){ this.photoTex.dispose(); this.photoTex = null; }
-    if(this.photoBump){ this.photoBump.dispose(); this.photoBump = null; }
-    this.skinMode = "";
-    this.photoMode = false;
-    this.photoCheekCss = "";
-  },
-  updateSkin(P){
-    const wantPhoto = !!(state.photo && state.lmData);
-    if(wantPhoto && this.photoTex && this.photoBuiltVer === this.photoVer){
-      if(this.skinMode !== 'photo'){
-        this.skinMat.map = this.photoTex;
-        this.skinMat.bumpMap = this.photoBump;
-        this.skinMat.bumpScale = 0.05;
-        this.skinMat.color.set('#ffffff');
-        this.skinMat.roughness = 0.46;
-        this.skinMat.needsUpdate = true;
-        this.skinMode = 'photo';
-      }
-      this.photoMode = true;
-      return;
-    }
-    if(wantPhoto && !this.photoBuilding){ this.photoBuilding = true; this.buildPhotoTexture(); }
-    this.photoMode = false;
-    if(this.skinMode !== 'proc'){
-      this.skinMat.bumpMap = null;
-      this.skinMat.roughness = 0.52;
-      this.skinMode = 'proc';
-      this.skinTexKey = ''; // força redesenhar a procedural ao voltar
-    }
-    this.skinTexture(P);
-  },
-  buildPhotoTexture(){
-    const L = state.lmData, src = state.photo;
-    if(!L || !src){ this.photoBuilding = false; return; }
-    const ver = this.photoVer;
-    const img = new Image();
-    img.onload = () => {
-      if(ver !== this.photoVer){ this.photoBuilding = false; return; }
-      try{ this.composePhotoTexture(img, L, ver); }
-      catch(e){ this.photoBuilding = false; }
-    };
-    img.onerror = () => { this.photoBuilding = false; };
-    img.src = src;
-  },
-  composePhotoTexture(img, L, ver){
-    const T = window.THREE;
-    const S = 1024, iw = img.naturalWidth, ih = img.naturalHeight;
-    if(!iw || !ih){ this.photoBuilding = false; return; }
-    // landmarks normalizados (0..1) nos dois motores
-    const N = L.type === 'mp'
-      ? (i => ({ x: L.pts[i].x, y: L.pts[i].y }))
-      : (i => ({ x: L.pts[i].x / L.w, y: L.pts[i].y / L.h }));
-    let l, r, t, b, eyeY;
-    if(L.type === 'mp'){
-      l = N(234).x; r = N(454).x; t = N(10).y; b = N(152).y;
-      eyeY = (N(33).y + N(133).y + N(362).y + N(263).y) / 4;
-    } else {
-      l = 1; r = 0;
-      for(let i = 0; i <= 16; i++){ const p = N(i); if(p.x < l) l = p.x; if(p.x > r) r = p.x; }
-      b = N(8).y;
-      const browY = (N(19).y + N(24).y) / 2;
-      t = Math.max(0, browY - 0.55 * (b - browY));
-      let sy = 0; for(let i = 36; i <= 47; i++) sy += N(i).y;
-      eyeY = sy / 12;
-    }
-    const faceW = Math.max(0.05, r - l), faceH = Math.max(0.05, b - t), cxN = (l + r) / 2;
-    // cor da pele amostrada da bochecha na foto (média 7×7)
-    let cheek = [223, 160, 107];
-    try{
-      const sc = document.createElement('canvas'); sc.width = iw; sc.height = ih;
-      const sctx = sc.getContext('2d'); sctx.drawImage(img, 0, 0);
-      const px = Math.min(iw - 4, Math.max(3, Math.round(L.cheek.x * iw)));
-      const py = Math.min(ih - 4, Math.max(3, Math.round(L.cheek.y * ih)));
-      const d = sctx.getImageData(px - 3, py - 3, 7, 7).data;
-      let sr = 0, sg = 0, sb = 0;
-      for(let i = 0; i < d.length; i += 4){ sr += d[i]; sg += d[i+1]; sb += d[i+2]; }
-      const n = d.length / 4;
-      cheek = [Math.round(sr / n), Math.round(sg / n), Math.round(sb / n)];
-    }catch(e){}
-    const cheekCss = 'rgb(' + cheek[0] + ',' + cheek[1] + ',' + cheek[2] + ')';
-    // pescoço/nariz/orelhas acompanham a pele da foto (mais escuros: são
-    // peças lisas sob luz direta, sem a textura que escurece o rosto)
-    this.photoCheekCss = 'rgb(' + Math.round(cheek[0] * 0.62) + ',' + Math.round(cheek[1] * 0.62) + ',' + Math.round(cheek[2] * 0.62) + ')';
-    // âncoras no mapa UV da esfera (canvas 1024 · frente em u=0,25):
-    // testa (lm 10) → y≈208 · linha dos olhos → y≈478 · queixo (lm 152) → y≈908
-    const DY_T = 208, DY_E = 478, DY_B = 908, DX_L = 74, DX_R = 450;
-    // fonte expandida (inclui cabelo nas laterais e um pouco abaixo do queixo)
-    const SX0 = Math.max(0, cxN - faceW * 0.74), SX1 = Math.min(1, cxN + faceW * 0.74);
-    const SY0 = Math.max(0, t - faceH * 0.45), SY1 = Math.min(1, b + faceH * 0.18);
-    const scaleX = (DX_R - DX_L) / (faceW * iw);
-    const DX0 = DX_L - (l - SX0) * iw * scaleX, DW = (SX1 - SX0) * iw * scaleX;
-    // retalho da foto (duas faixas verticais ancoradas nos olhos)
-    const patch = document.createElement('canvas'); patch.width = patch.height = S;
-    const px2 = patch.getContext('2d');
-    let patchTop = DY_T, patchBot = DY_B;
-    if(eyeY > t + 0.02 && b > eyeY + 0.02){
-      const sYA = (DY_E - DY_T) / ((eyeY - t) * ih);
-      const dYA = DY_T - (t - SY0) * ih * sYA, dHA = (eyeY - SY0) * ih * sYA;
-      px2.drawImage(img, SX0 * iw, SY0 * ih, (SX1 - SX0) * iw, (eyeY - SY0) * ih, DX0, dYA, DW, dHA);
-      const sYB = (DY_B - DY_E) / ((b - eyeY) * ih);
-      const dHB = (SY1 - eyeY) * ih * sYB;
-      px2.drawImage(img, SX0 * iw, eyeY * ih, (SX1 - SX0) * iw, (SY1 - eyeY) * ih, DX0, DY_E, DW, dHB);
-      patchTop = dYA; patchBot = DY_E + dHB;
-    } else {
-      const sY = (DY_B - DY_T) / (faceH * ih);
-      const dY = DY_T - (t - SY0) * ih * sY, dH = (SY1 - SY0) * ih * sY;
-      px2.drawImage(img, SX0 * iw, SY0 * ih, (SX1 - SX0) * iw, (SY1 - SY0) * ih, DX0, dY, DW, dH);
-      patchTop = dY; patchBot = dY + dH;
-    }
-    // desvanecimento das bordas do retalho (feather)
-    const feather = (ctx, x0, y0, x1, y1, fx, fy) => {
-      ctx.save(); ctx.globalCompositeOperation = 'destination-out';
-      let g;
-      g = ctx.createLinearGradient(x0, 0, x0 + fx, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(x0, y0, fx, y1 - y0);
-      g = ctx.createLinearGradient(x1, 0, x1 - fx, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(x1 - fx, y0, fx, y1 - y0);
-      g = ctx.createLinearGradient(0, y0, 0, y0 + fy); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(x0, y0, x1 - x0, fy);
-      g = ctx.createLinearGradient(0, y1, 0, y1 - fy); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(x0, y1 - fy, x1 - x0, fy);
-      ctx.restore();
-    };
-    feather(px2, DX0, patchTop, DX0 + DW, patchBot, 54, 66);
-    // base: cor da bochecha + sombreamento (laterais/nuca mais escuros, sombra sob o queixo)
-    const cv = document.createElement('canvas'); cv.width = cv.height = S;
-    const cx = cv.getContext('2d');
-    cx.fillStyle = cheekCss; cx.fillRect(0, 0, S, S);
-    const sg = cx.createLinearGradient(0, 0, S, 0);
-    sg.addColorStop(0, 'rgba(28,15,7,0.22)'); sg.addColorStop(0.25, 'rgba(28,15,7,0)');
-    sg.addColorStop(0.5, 'rgba(28,15,7,0.22)'); sg.addColorStop(0.75, 'rgba(28,15,7,0.30)');
-    sg.addColorStop(1, 'rgba(28,15,7,0.22)');
-    cx.fillStyle = sg; cx.fillRect(0, 0, S, S);
-    cx.drawImage(patch, 0, 0);
-    const ug = cx.createLinearGradient(0, DY_B - 30, 0, DY_B + 130);
-    ug.addColorStop(0, 'rgba(28,15,7,0)'); ug.addColorStop(1, 'rgba(28,15,7,0.20)');
-    cx.fillStyle = ug; cx.fillRect(0, DY_B - 30, S, 160);
-    // relevo (bump): mesma composição em cinza
-    const bcv = document.createElement('canvas'); bcv.width = bcv.height = S;
-    const bcx = bcv.getContext('2d');
-    bcx.fillStyle = '#7f7f7f'; bcx.fillRect(0, 0, S, S);
-    try{ bcx.filter = 'grayscale(1) contrast(1.05) blur(1px)'; }catch(e){}
-    bcx.drawImage(patch, 0, 0);
-    try{ bcx.filter = 'none'; }catch(e){}
-    const tex = new T.CanvasTexture(cv);
-    tex.encoding = T.sRGBEncoding;
-    tex.anisotropy = 4;
-    const bump = new T.CanvasTexture(bcv);
-    if(this.photoTex) this.photoTex.dispose();
-    if(this.photoBump) this.photoBump.dispose();
-    this.photoTex = tex; this.photoBump = bump;
-    this.photoBuiltVer = ver;
-    this.photoBuilding = false;
-    this.skinMode = ''; // força o apply() a trocar o material
-    if(this.ok) this.apply();
-  },
+  /* ---------- pele: textura procedural rica (manchas de tom, poros, laterais
+     escurecidas). V7: o antigo modo foto-textura (projeção da foto na esfera)
+     foi REMOVIDO — ver ESPECIFICACAO.md §17. A prévia 3D é só procedural. ---------- */
   skinTexture(P){
     const key = P.skin + "|" + P.pele;
     if(key === this.skinTexKey) return;
@@ -1682,24 +1481,11 @@ const PV3D = {
   apply(){
     if(!this.ok) return;
     const P = faceParams();
-    this.updateSkin(P);
-    this.neckMat.color.set(this.photoMode && this.photoCheekCss ? this.photoCheekCss : P.skin);
-    this.skinPlainMat.color.set(this.photoMode && this.photoCheekCss ? this.photoCheekCss : P.skin);
-    // V4.1: com a textura da foto, os traços REAIS já estão na pele — as
-    // malhas de olhos/sobrancelhas/boca saem de cena pra não duplicar os
-    // traços da foto (o nariz em malha fica: dá silhueta de perfil e cai
-    // sobre o nariz da foto, que é central e simétrico).
-    const pm = this.photoMode;
-    this.eyeL.visible = this.eyeR.visible = !pm;
-    this.browL.visible = this.browR.visible = !pm;
-    this.mouth.visible = !pm;
-    // no modo foto o nariz em malha some também: a foto já traz o nariz real,
-    // e a peça lisa por cima virava uma mancha clara no meio do rosto
-    this.nose.visible = !pm;
+    this.skinTexture(P);
+    this.neckMat.color.set(P.skin);
+    this.skinPlainMat.color.set(P.skin);
     this.deform(this.headGeo, P, 0);
-    // no modo foto a cabeça ganha +10% de altura: a foto projeta o rosto
-    // inteiro na esfera, e sem isso o conjunto fica redondo/achatado demais
-    this.headGroup.scale.set(1, P.len * (pm ? 1.10 : 1), 1);
+    this.headGroup.scale.set(1, P.len, 1);
     // olhos
     [this.eyeL, this.eyeR].forEach((eye, i) => {
       const sd = i === 0 ? -1 : 1;
@@ -1716,10 +1502,9 @@ const PV3D = {
       brow.scale.set(P.browThick, 0.8, 0.5);
     });
     this.browMat.color.set(P.browHex);
-    // nariz (no modo foto, projeção menor: ele só dá silhueta de perfil
-    // sobre o nariz pintado da foto, sem virar um "focinho" claro)
+    // nariz
     this.nose.position.set(0, -0.06, surfZ(0, -0.06, P) - 0.055);
-    this.nose.scale.set(P.noseSX, 1, P.noseZ * (pm ? 0.70 : 1));
+    this.nose.scale.set(P.noseSX, 1, P.noseZ);
     this.nose.rotation.x = P.noseRot;
     // boca
     this.mouth.position.set(0, 0, surfZ(0, -0.55, P) + 0.002);
@@ -1742,9 +1527,9 @@ const PV3D = {
     });
     // pescoço
     this.neck.scale.set(P.neckR / 0.35, 1, P.neckR / 0.35);
-    // sardas / pintas (no modo foto, as de verdade já estão na textura)
-    this.freckles.visible = !pm && P.pele === "Com sardas";
-    this.moles.visible = !pm && P.pele === "Com pintas ou marcas";
+    // sardas / pintas
+    this.freckles.visible = P.pele === "Com sardas";
+    this.moles.visible = P.pele === "Com pintas ou marcas";
     [this.freckles, this.moles].forEach(grp => {
       grp.children.forEach(d => {
         const sp = d.userData.xy;
@@ -1754,12 +1539,6 @@ const PV3D = {
     });
     this.buildHair(P);
     this.buildBeard(P);
-    // V4.1 (modo foto): cabelo e barba da prévia são os DA FOTO — as malhas
-    // genéricas saem de cena pra não cobrir o rosto real projetado (a ficha
-    // continua registrando cabelo/barba escolhidos pro jogo normalmente).
-    this.hairGroup.visible = !pm;
-    this.beardGroup.visible = !pm;
-    if(pm) this.mustache.visible = false;
   }
 };
 function loadScriptAsync(src){
@@ -1919,7 +1698,6 @@ function creatorHTML(){
     + '<div class="cr-panel">' + rows + '</div>'
     + '</div>'
     + '<p class="prevnote">⚠ <b>Prévia 3D ilustrativa</b> das suas escolhas, gerada pelo app a partir desta ficha. Os modelos e o visual final são os do criador do ' + state.gameVersion + ' — a prévia serve pra conferir se as escolhas combinam entre si.'
-    + (state.photo && state.lmData ? ' Nesta prévia, <b>o rosto é a sua foto de verdade</b> projetada no modelo 3D, com as proporções medidas da sua foto — por isso ele se parece com você, e o cabelo e a barba que aparecem são os da foto (os ajustes de cabelo/barba valem pra ficha do jogo). Girando, os traços pintados distorcem um pouco: é uma projeção, não uma digitalização 3D.' : '')
     + ' Toque numa linha pra selecionar, use as setas ‹ › pra trocar o valor na hora, ou abra o <b>Ajuste fino</b> pra ir ao passo daquela parte.</p>';
 }
 function bindCreator(){
@@ -2240,11 +2018,11 @@ function fichaText(){
 function renderFinal(){
   const txt = fichaText();
   const items = fichaItems();
-  const vsHtml = '<div class="group-title">Você x Seu boneco · ' + state.gameVersion + '</div>' + gameToggleHTML() + creatorHTML();
+  const vsHtml = '<div class="group-title">Você x Seu boneco · ' + state.gameVersion + '</div>' + gameToggleHTML() + (state.photo ? aiBlockHTML() : creatorHTML());
   let html = '<section class="card step"><h2>Sua ficha de configuração 🎉</h2>'
     + '<p class="hint">Abra o criador do jogo (Pro Clubs ou Carreira), deixe esta ficha do lado e aplique item por item, na ordem. <b>Toque num item pra ajustar</b> qualquer medida.'
     + (state.analyzed ? ' Itens com selo <span class="pill auto">✔ automático</span> foram medidos da sua foto; os com <span class="pill check">⚠ confira</span> são sugestões ou medidas que a foto de frente não mostra — confira antes de aplicar.' : '')
-    + '</p>' + vsHtml + aiBlockHTML() + '<div id="fitems">';
+    + '</p>' + vsHtml + '<div id="fitems">';
   fichaBlocks().forEach(bl=>{
     html += '<div class="fblock"><div class="fblock-h">' + bl.id + ' · ' + bl.name + '<small>' + bl.menu + '</small></div>';
     bl.items.forEach(it=>{
@@ -2298,8 +2076,7 @@ function renderFinal(){
   });
   document.getElementById('btn-restart').addEventListener('click', ()=>{ state.answers = {}; state.conf = {}; state.analyzed = false; state.returnFinal = false; state.step = 0; try{ aiRenderReset(); }catch(e){} render(); });
   document.getElementById('btn-presets').addEventListener('click', ()=>{ state.fromFinal = true; state.step = stepIndexById("presets"); render(); });
-  bindCreator();
-  bindAiBlock();
+  if(state.photo) bindAiBlock(); else bindCreator();
   bindGameToggle(stage);
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -2459,27 +2236,39 @@ async function aiPoll(){
     }
   }
 }
-/* Bloco da prévia realista, exibido na ficha logo após o palco 3D. */
+/* V7 — PALCO PRINCIPAL da ficha ("Você x Seu boneco"): FOTO | PRÉVIA
+   REALISTA (AI Horde). Antes de gerar, a célula do boneco é o painel com o
+   botão de gerar em destaque; gerando, mostra o progresso; gerado, o render.
+   A prévia 3D procedural fica num alternador discreto logo abaixo — nunca é
+   o padrão quando há foto (decisão pós-feedback do Bryan, §17 da spec). */
 function aiBlockHTML(){
   if(!state.photo) return '';
   const R = state.aiRender;
-  let inner = '<div class="group-title">✨ Prévia realista — você no jogo</div>'
-    + '<div class="warn" style="margin-bottom:10px"><b>🔒 O aviso honesto, antes de gerar:</b> a análise do seu rosto é feita <b>no seu aparelho</b> e não envia nada. Já esta prévia realista é criada pelo serviço gratuito <b>AI Horde</b> (stablehorde.net): pra gerar o render, <b>sua foto é enviada pra esse serviço</b> e processada em computadores de voluntários da rede, e o render volta por um link público temporário. Sem esse envio, a prévia realista não existe — só toque no botão se concordar.</div>';
+  let right;
   if(R.status === "done" && R.img){
-    inner += '<div class="air-vs">'
-      + '<figure><img src="' + state.photo + '" alt="Sua foto"><figcaption>Sua foto</figcaption></figure>'
-      + '<figure><img src="' + R.img + '" alt="Prévia realista gerada por IA"><figcaption>Seu boneco · prévia realista ✨</figcaption></figure>'
-      + '</div>'
-      + '<p class="prevnote">Render gerado por <b>IA (AI Horde)</b> a partir da sua foto — esta é a prévia principal. É uma interpretação no estilo do criador do jogo, não o modelo oficial da EA: quem monta seu boneco de verdade no ' + state.gameVersion + ' é a <b>ficha abaixo</b>. A prévia 3D acima continua como alternativa.</p>'
+    right = '<figure><img src="' + R.img + '" alt="Prévia realista gerada por IA"><figcaption>Seu boneco · prévia realista ✨</figcaption></figure>';
+  } else if(R.status === "sending" || R.status === "queued"){
+    right = '<div class="air-panel"><div class="air-status" id="air-status">' + (R.msg || "⏳ Gerando…") + '</div></div>';
+  } else {
+    right = '<div class="air-panel">'
+      + (R.status === "error" ? '<div class="air-status" id="air-status">' + R.msg + '</div>' : '')
+      + '<p><b>Seu boneco com cara de jogo</b> — um render realista gerado por IA a partir da sua foto, no estilo do criador do ' + state.gameVersion + '.</p>'
+      + '<button class="btn primary" id="btn-air" type="button">✨ Gerar prévia realista</button>'
+      + '<p>⏳ <b>Expectativa honesta:</b> a fila é gratuita e lenta — medimos ~19-21 min quando completa, e em horário de pico pode passar disso ou o pedido expirar (aí é só tentar de novo). Fora do pico costuma ser bem mais rápido.</p>'
+      + '</div>';
+  }
+  let inner = '<div class="air-vs">'
+    + '<figure><img src="' + state.photo + '" alt="Sua foto"><figcaption>Sua foto</figcaption></figure>'
+    + right
+    + '</div>'
+    + '<div class="warn" style="margin-bottom:10px"><b>🔒 Privacidade, antes de gerar:</b> a análise do seu rosto é feita <b>no seu aparelho</b> e não envia nada. Já esta prévia realista é criada pelo serviço gratuito <b>AI Horde</b> (stablehorde.net): pra gerar o render, <b>sua foto é enviada pra esse serviço</b> e processada em computadores de voluntários da rede, e o render volta por um link público temporário. Sem esse envio, a prévia realista não existe — só toque no botão se concordar.</div>';
+  if(R.status === "done" && R.img){
+    inner += '<p class="prevnote">Render gerado por <b>IA (AI Horde)</b> a partir da sua foto — esta é a prévia principal. É uma interpretação no estilo do criador do jogo, não o modelo oficial da EA: quem monta seu boneco de verdade no ' + state.gameVersion + ' é a <b>ficha abaixo</b>.</p>'
       + '<div class="stack"><button class="btn line" id="btn-air-again" type="button" style="flex:none">🔁 Gerar outra versão</button>'
       + '<a class="btn line" style="flex:none;text-decoration:none;text-align:center" href="' + R.img + '" target="_blank" rel="noopener">⬇ Abrir o render em tamanho cheio</a></div>';
-  } else if(R.status === "sending" || R.status === "queued"){
-    inner += '<div class="air-status" id="air-status">' + (R.msg || "⏳ Gerando…") + '</div>';
-  } else {
-    if(R.status === "error") inner += '<div class="air-status" id="air-status">' + R.msg + '</div>';
-    inner += '<div class="stack"><button class="btn primary" id="btn-air" type="button" style="flex:none">✨ Gerar prévia realista</button></div>'
-      + '<p class="prevnote">A fila é gratuita e lenta (medimos ~30-45 min em horário de pico; fora dele, bem menos). A prévia 3D acima continua disponível enquanto isso — e pra sempre, se a geração falhar.</p>';
   }
+  inner += '<button type="button" class="vs-toggle" id="btn-pv3d-toggle">ver prévia 3D simples</button>'
+    + '<div id="pv3d-alt" class="hidden">' + creatorHTML() + '</div>';
   return '<div id="air-block">' + inner + '</div>';
 }
 function refreshAiBlock(){
@@ -2495,6 +2284,19 @@ function bindAiBlock(){
   if(b) b.addEventListener('click', gerarPreviaRealista);
   const b2 = document.getElementById('btn-air-again');
   if(b2) b2.addEventListener('click', gerarPreviaRealista);
+  // alternador discreto: abre/fecha a prévia 3D procedural (alternativa secundária)
+  const t = document.getElementById('btn-pv3d-toggle');
+  if(t) t.addEventListener('click', () => {
+    const alt = document.getElementById('pv3d-alt');
+    if(!alt) return;
+    const opening = alt.classList.contains('hidden');
+    alt.classList.toggle('hidden', !opening);
+    t.textContent = opening ? 'ocultar prévia 3D simples' : 'ver prévia 3D simples';
+    if(opening){
+      if(!alt.dataset.bound){ alt.dataset.bound = "1"; bindCreator(); }
+      else { const v = document.getElementById('cr-view'); if(v && PV3D.ok) PV3D.mount(v, "stage"); }
+    }
+  });
 }
 
 /* ============ CÂMERA ============
@@ -3049,8 +2851,8 @@ async function analyze(){
       const res = lm.detect(img);
       if(res && res.faceLandmarks && res.faceLandmarks.length){
         metrics = metricsFromMediaPipe(res.faceLandmarks[0], img);
-        // V4.1: guarda os 478 landmarks — a prévia 3D projeta a foto como
-        // textura da pele e deforma a malha pras proporções reais medidas.
+        // guarda os 478 landmarks — base das medidas da análise e do recorte
+        // da foto usado pelo render de IA (AI Horde).
         if(metrics) state.lmData = { type:'mp', pts: res.faceLandmarks[0], w: img.naturalWidth, h: img.naturalHeight, cheek: metrics.cheekR };
       }
     }catch(e){ metrics = null; }
@@ -3076,7 +2878,6 @@ async function analyze(){
     state.answers = Object.assign({}, state.answers, out.answers);
     state.conf = Object.assign({}, state.conf, out.conf);
     state.analyzed = true;
-    try{ PV3D.invalidatePhoto(); }catch(e){} // landmarks novos → reconstruir a textura da foto
     await new Promise(r=> setTimeout(r, 350));
     anStep(5, "done");
     ok = true;

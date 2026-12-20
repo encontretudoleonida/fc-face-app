@@ -633,7 +633,13 @@ O app é pro **FC 26 E pro FC 27**:
   EA passa a oferecer foto→rosto oficial — o que muda o posicionamento do
   app e deve ser reavaliado quando a Season 4 chegar.
 
-## 15. V4.1 — Realismo máximo da prévia 3D (2026-12-19, LOCAL — não publicado)
+## 15. V4.1 — Realismo máximo da prévia 3D (2026-12-19) — ⚠ MODO FOTO-TEXTURA REVOGADO NA V7 (§17)
+
+> **Atenção:** a textura da foto projetada (§15.1) e a deformação da malha
+> pelas proporções dos landmarks (§15.2) foram **removidas na V7** por
+> feedback real do Bryan (ver §17). Esta seção fica como registro histórico
+> da técnica; o que vale hoje é: prévia 3D **só procedural** + prévia
+> realista por IA (AI Horde, §16) como palco principal da ficha.
 
 Pedido do Bryan: "faz o boneco ficar realista igual o do jogo — resolve, se
 vira, usa o que tiver". Autorização expressa para usar tudo que estiver
@@ -867,3 +873,72 @@ foram feitas pelo JS do app com uma ponte de transporte via fetch do Node
 (mesmo padrão das rodadas anteriores). A validação final (Safari/Chrome do
 celular, rede real) é no aparelho do Bryan. **Nada foi publicado no
 GitHub** (regra vigente).
+
+## 17. V7 — Fora o modo foto-textura; palco principal vira FOTO × PRÉVIA REALISTA (2026-12-19, LOCAL — não publicado)
+
+### 17.1 O feedback que motivou (real, do celular do Bryan)
+
+O Bryan testou a V6 publicada no iPhone dele e mandou print da tela "Você x
+Seu boneco": a prévia que abria era a **3D com a foto projetada na esfera**
+(V4.1). Com a foto dele (pouca luz) + a deformação "Triangular" da ficha, o
+resultado ficou **grotesco** — rosto esticado e derretido na esfera. Ele
+comparou com o print do render de IA (§16) e perguntou por que o dele não
+ficava igual. Diagnóstico: o modo foto-textura era a cara do app e era
+justamente a fonte do resultado ridículo; a projeção 2D numa esfera não
+aguenta foto real de celular (luz ruim, ângulo, deformação da ficha por
+cima). **Decisão do agente principal: o modo foto-textura não pode ser a
+cara do app.**
+
+### 17.2 O que foi removido do `index.html`
+
+- `PV3D`: removidos `buildPhotoTexture()` / `composePhotoTexture()` /
+  `updateSkin()` / `invalidatePhoto()` e os campos `photoTex`, `photoBump`,
+  `photoVer`, `photoBuiltVer`, `photoBuilding`, `photoMode`, `skinMode`,
+  `photoCheekCss`. A pele da prévia 3D volta a ser **só a textura
+  procedural** (`skinTexture()`, chamada direto no `apply()`).
+- Removida a **deformação da malha pelas proporções dos landmarks**
+  (`lmFaceRatios()` e a mistura em `faceParams()`): a cabeça 3D agora segue
+  **somente** as respostas da ficha.
+- Removidos os comportamentos do "modo foto" no `apply()`: olhos/
+  sobrancelhas/boca/nariz/cabelo/barba **não** somem mais com foto presente;
+  fora o +10% de altura da cabeça e as cores de pescoço/orelhas amostradas
+  da foto. Sardas/pintas voltam a depender só da ficha.
+- Removidas as chamadas `PV3D.invalidatePhoto()` (em `setPhoto()` e no fim
+  da análise) e os textos que prometiam a projeção (nota sob a prévia 3D e
+  rodapé do app). Os landmarks (`state.lmData`) **continuam** existindo —
+  são a base das medidas da análise e do recorte da foto pro render de IA.
+
+### 17.3 O novo palco principal da ficha
+
+- Com foto, o bloco **"Você x Seu boneco"** passa a ser **FOTO | PRÉVIA
+  REALISTA (AI Horde)**, reusando o bloco da §16 como palco (não mais um
+  bloco separado abaixo do palco 3D):
+  - **antes de gerar:** a célula do boneco é um painel com o botão
+    **"✨ Gerar prévia realista"** em destaque, o aviso de privacidade
+    (foto enviada ao AI Horde) e a expectativa honesta de tempo/fila
+    (~19-21 min quando completa; pico pode expirar e pedir nova tentativa);
+  - **gerando:** a mesma célula mostra o progresso real da fila
+    (`#air-status`, posição e estimativa do Horde);
+  - **gerado:** o render ocupa a célula, ao lado da foto, com "Gerar outra
+    versão" e "Abrir o render em tamanho cheio".
+- A **prévia 3D procedural** (palco do criador com painel de linhas) fica
+  acessível por um alternador discreto **"ver prévia 3D simples"** logo
+  abaixo do palco — nunca é o padrão quando há foto. A montagem do palco 3D
+  é preguiçosa (só na primeira abertura do alternador).
+- **Sem foto (presets), nada muda:** o palco segue sendo a prévia 3D
+  procedural com o painel do criador, como na V4/V6.
+- Todo o resto fica: ficha em blocos do Cranium (§V6), análise local,
+  presets, layout estilo criador, barra de comandos.
+
+### 17.4 Testes desta rodada
+
+Suíte `test-v7.js` (Chromium headless, viewport 390×844, CDNs servidos
+localmente por interceptação; AI Horde simulado na borda da rede do teste —
+async → check done → status com render — pra validar as transições do palco
+sem depender da fila real): fluxo com foto → palco principal é foto × painel
+de gerar, **sem canvas 3D visível** e sem nenhum resíduo do modo foto-textura
+(`PV3D.photoMode`/`buildPhotoTexture`/`updateSkin` não existem mais);
+alternador abre a 3D procedural (canvas presente, pele procedural); gerar →
+progresso → render no palco; presets sem foto → palco 3D como antes; ficha
+em blocos intacta. Prints em `prints-teste-v7/`. **Nada foi publicado no
+GitHub** (publicação é do agente principal).
