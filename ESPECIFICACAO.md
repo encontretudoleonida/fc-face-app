@@ -4,14 +4,27 @@
 trabalham no MESMO projeto seguindo ESTE documento. Se algo aqui conflitar com uma ideia nova,
 a ideia nova só vale depois de ser escrita aqui, com os dois de acordo.
 
-Última atualização: 2026-12-19 (V2 — análise automática no aparelho + foto pela câmera;
-regra "nenhum campo vazio" §11.6 + prévia do boneco em SVG §12)
+Última atualização: 2026-12-19 (V4 — prévia 3D do boneco + layout estilo criador em
+todo o app + presets de famosos §13 + seletor FC 26/FC 27 §14; V4 fica LOCAL,
+sem publicar no GitHub até o primo atualizar o repositório dele ou o Bryan autorizar.
+Mesmo dia, pós-pesquisa de modding: §7 reescrito com o caminho concreto
+(ModdingWay + RDBM/FC Editor), correções em §6/§9/§14 — nariz/boca NÃO têm
+grade numerada no vanilla e o FC 27 JÁ LANÇOU em 25/09/2026 — e a estrutura
+nova da ficha espelhando o Cranium em `FICHA-CRANIUM.md` + `dados-cranium.json`.
+V6, 2026-12-19: a estrutura Cranium foi APLICADA no `index.html` — a ficha
+(tela e texto copiável) sai em blocos A–D com termo do menu, campo interno
+quando documentado e etiqueta ✅/⚠ por item; sugestões nomeadas dos números
+já descritos (cabelo 25/94/113/524, sobrancelha 219 "Hard Angled", barba
+243/286/287) entram como sugestão com selo de confira; e o aviso do FC 27 foi
+corrigido conforme o §14. Suíte v6: 30/30 checks, prints em `prints-teste-v6/`)
 
 ---
 
 ## 1. O que o app é
 
-Um app web (site) para o jogador de **EA FC 26** (e FC 27, quando sair) que quer montar,
+Um app web (site) para o jogador de **EA FC 26** (e do **FC 27**, lançado em
+25/09/2026 — categorias e números do editor dele ainda a confirmar com o jogo,
+§14) que quer montar,
 no criador de jogador do jogo (Pro Clubs / Modo Carreira), um boneco **o mais parecido
 possível consigo mesmo**.
 
@@ -85,7 +98,7 @@ detectado), o app avisa com clareza e cai pro fluxo manual — nunca trava.
 | Frente | Dono | Entrega |
 |---|---|---|
 | Estrutura do app + fluxo de passos + FICHA final + análise automática V2 (§11) | **Bryan / Muse dele** | `index.html` (V1 + V2 construídas) |
-| Catálogo completo de opções do jogo (nºs de cabelo/barba, nomes exatos, faixas dos sliders) | **Primo / Muse dele** | Tabela no §7 desta spec, preenchida com o FC 26 aberto |
+| Catálogo completo de opções do jogo (nºs de cabelo/barba, nomes exatos, faixas dos sliders) | **Primo / Muse dele** | Arquivo CSV/JSON no formato do §7.4 — exportado do banco do jogo no PC (ModdingWay + RDBM/FC Editor) e cruzado com o FC 26 aberto |
 | Testes com o jogo na mão (aplicar fichas de teste e comparar) | **Primo** (e Bryan quando puder) | Relato: o que bateu, o que divergiu |
 | Revisão da spec e decisões de produto | **Os dois humanos** | Mudanças escritas neste arquivo |
 
@@ -102,21 +115,39 @@ Ordem típica do editor:
 - **Skin Surface (Superfície da pele)** — preset de textura da pele.
 - Sardas / pintas / cicatrizes aparecem no editor (visto em gravação do FC 26) —
   *detalhe fino a confirmar no jogo*.
+- Os três seletores de pele são **numerados**. Valores reais vistos em receitas
+  do FC 25 (parcial, não são os totais): Skin Tone **5–6**, Complexion **4–9**,
+  Skin Surface **10–21**. **Total de tons NÃO confirmado** — a estimativa de
+  "12 tons" é de ferramenta de IA não-oficial e **não** deve ser usada como
+  fato. Fonte: `CATALOGO-COMUNIDADE.md` §7.
 
 ### 6.2 Cabelo e pelos
 - **Hair Colour (Cor do cabelo)** — cores nomeadas. Confirmadas em tutoriais:
   Dark Brown, Medium Brown, Dirty Blonde, Warm Black (e outras na grade).
 - **Hair Style (Estilo de cabelo)** — grade **numerada** ("HAIR STYLE 21", "45", "69",
-  "82", "223", "226", "261"...). Os números vão às **centenas**; a grade mostra o número,
+  "82", "223", "226", "261"...). Os números vão às **centenas** e **não são
+  sequenciais** (vistos até **638** com desbloqueio de mod); a grade mostra o número,
   não um nome descritivo. → Por isso a ficha usa descrição visual + campo de anotação.
+  Extras da pesquisa: existem **422 hairstyles escondidos** fora da grade normal
+  (mod do FIFER, FC 26) e 4 números já têm descrição confirmada em tutoriais do
+  FC 25 — **25** (curto/raspado), **94** (curto clássico anos 2000), **113**
+  (curto descolorido), **524** (longo preso). Fonte: `CATALOGO-COMUNIDADE.md` §1.
 - **Eyebrow Colour / cor da sobrancelha e do pelo facial** — nomeada (ex.: Warm Black).
 - **Facial Hair (Barba/pelo facial)** — grade **numerada** (ex.: 243, 286 vistos em
-  tutoriais: cavanhaque/bigode etc.). Também pode ficar "nenhum".
+  tutoriais do FC 26: cavanhaque/bigode etc.; **287** é o número mais reutilizado
+  nas receitas do FC 25). Também pode ficar "nenhum". **Total no FC 26: 105
+  opções** (modder FIFER). Fonte: `CATALOGO-COMUNIDADE.md` §2.
 
 ### 6.3 Rosto — presets
-- **Eye Colour (Cor dos olhos)** — nomeada: Brown, Light Brown, Light Blue (e outras).
-- **Teeth (Dentes)** — preset escolhido em grade.
-- **Neck (Pescoço)** — preset/escolha na etapa de pele (visto nos timestamps dos tutoriais).
+- **Eye Colour (Cor dos olhos)** — nomeada: Brown, Dark Brown, Light Brown, Light
+  Green, Light Blue (e outras).
+- **Eyebrows (Sobrancelhas)** — TAMBÉM têm grade **numerada** (passa de **221**
+  no FC 25; confirmados **215, 218, 219 "Hard Angled"** — algumas variantes
+  exibem nome na grade — **e 221**), além do ajuste fino no Sculpt (§6.4).
+- **Teeth (Dentes)** — grade **numerada** (vistos **1, 5 e 6** em receitas do
+  FC 25; total de presets desconhecido, ≥ 6 — contar no jogo, §7).
+- **Neck (Pescoço)** — grade **numerada** (vistos **9, 52 e 175** em receitas
+  do FC 25 — passa de 175) e TAMBÉM região do menu Sculpt (§6.4).
 
 ### 6.4 Escultura (Sculpt) — sliders
 Menu **Sculpt** com sliders por região. Os sliders ajustam eixos do tipo:
@@ -134,6 +165,17 @@ Regiões confirmadas nos tutoriais do FC 26:
 - **Chin (Queixo)** — posição (cima/baixo), projeção
 - **Jaw (Mandíbula)** — largura, definição/angularidade
 - **Neck (Pescoço)** e **Define** aparecem no menu Sculpt em gravações do FC 26.
+
+> ⚠️ **Correção da pesquisa de modding (2026-12-19): nariz e boca NÃO têm grade
+> numerada no criador vanilla** — são sempre "Custom" + estes sliders. Números
+> do tipo "Nose 170" / "Mouth 202" que circulam em conteúdo de terceiros vêm
+> de mod/ferramenta de PC, **não** do menu do jogo — nunca usar na ficha como
+> número do jogo. Por baixo dos sliders, o rosto é dado de morph em 3 tabelas
+> do banco (`fat`, `flesh`, `skeletal`, **550+ colunas** — decoruiz/FCE
+> Character Editor), e os **8 grupos de presets internos** do Cranium são:
+> Forehead, Eyebrows, Eyes, Nose, Cheeks, Mouth, Chin e Jaw. A estrutura nova
+> da ficha espelhando isso está em `FICHA-CRANIUM.md` (+ `dados-cranium.json`);
+> o mapa completo da pesquisa, em `MODDING-PC.md`.
 
 > ⚠️ **Faixa numérica dos sliders: A CONFIRMAR NO JOGO.** Ferramentas de terceiros
 > descrevem sliders de criação como 0–100, mas nenhuma fonte oficial da EA consultada
@@ -154,16 +196,90 @@ O editor completo ainda tem abas **Info** (nome, país, pé preferido...), **Ath
 **Kit** (uniforme, chuteira, acessórios de braço) e **Animations** (comemorações).
 A V1 foca no **rosto**; físico/kit podem entrar numa V2.
 
-## 7. Catálogo fino — PARA PREENCHER COM O JOGO NA MÃO (tarefa do primo)
+## 7. Catálogo fino — caminho concreto (tarefa do primo; reescrito em 2026-12-19)
 
-- [ ] Lista de estilos de cabelo: número → descrição curta (os ~30 mais comuns primeiro)
-- [ ] Lista de barbas: número → descrição curta
-- [ ] Cores de cabelo e de olhos: nomes exatos da grade
-- [ ] Faixa real dos sliders do Sculpt (mín–máx) e passo
-- [ ] Nº de cabeças base (Select Head) e como são organizadas
-- [ ] Tons de pele: quantos níveis
-- [ ] Dentes: quantos presets
-- [ ] Tatuagens: onde ficam no editor e o que dá pra escolher
+A pesquisa de modding (`MODDING-PC.md`) provou que a lista completa **não existe
+pronta em lugar nenhum** — nem em fórum, nem em ferramenta, nem em planilha da
+comunidade. Mas a matéria-prima existe, e o caminho deixou de ser "abrir o jogo
+e anotar tudo na mão": é **exportar o banco do jogo no PC e cruzar com o menu**.
+São 4 passos:
+
+### 7.1 Passo 1 — Pegar o banco bruto do FC 26 (PC)
+- Baixar o **"EA FC 26 Database"** (banco extraído do jogo, ex.: Update 1.6.0)
+  no **ModdingWay**: https://www.moddingway.com/game/466/ea-fc-26
+- Abrir com uma das ferramentas gratuitas da cena:
+  - **RDBM 26** (Rinaldo/Fidel) — expõe todas as tabelas cruas do squad/DB.
+  - **FC Editor / FCE Character Editor** (decoruiz) — abre squad file do FC 26,
+    mostra **preview de cabelo/barba** e edita os morphs do Cranium:
+    https://www.patreon.com/decoruiz/posts/fce-character-162876939
+- Tudo isso é **PC com os arquivos do jogo**; nada roda em console.
+
+### 7.2 Passo 2 — Exportar as colunas de aparência de TODOS os jogadores
+Da tabela **`players`**, exportar em **CSV** exatamente estas colunas:
+
+```
+playerid, hairtypecode, hairstylecode, haircolorcode, facialhairtypecode,
+facialhaircolorcode, headtypecode, headclasscode, headassetid,
+hashighqualityhead, skintypecode, skintonecode, eyecolorcode, eyebrowcode
+```
+
+- São os códigos que os **20 mil+ jogadores** do banco realmente usam. Com a
+  exportação dá pra **contar quais códigos existem e a frequência de cada um**
+  → a ordem de trabalho sai dos dados (ex.: os ~30 `hairtypecode` mais usados
+  primeiro), não do chute nem de vídeo.
+- As tabelas de morph **`fat` / `flesh` / `skeletal`** (550+ colunas) **não**
+  precisam ser exportadas pro catálogo: elas são o "porquê" dos sliders, não
+  itens de menu. (Se um dia quisermos estudar os presets internos, é nelas —
+  via FCE Character Editor —, não no CSV.)
+
+### 7.3 Passo 3 — Cruzar código ↔ menu do jogo (só se faz com o jogo/ferramenta)
+- ⚠️ **NÃO assumir que o número do menu = código interno.** Nenhuma fonte
+  pública documenta essa igualdade pra cabelo/barba/sobrancelha
+  (`MODDING-PC.md` §4). Cada item se confirma **empiricamente**, um a um:
+  código aberto com preview na ferramenta (FCE Character Editor) × número e
+  visual no criador do jogo. O mod do **FIFER** desbloqueia a grade completa
+  no editor, incluindo os 422 cabelos escondidos:
+  https://fifermods.com/mods/fc26/features
+- **Exceção confirmada:** cabeça escaneada — `headassetid` = `playerid`
+  (Messi = 158023), documentado nas wikis do Aranaktu. Vale pra referenciar
+  rostos escaneados; não se aplica a jogador criado.
+- **Nariz e boca ficam FORA deste cruzamento:** no vanilla são "Custom" +
+  sliders (§6.4), sem número de menu pra mapear.
+- **Só se lê no jogo, em nenhuma ferramenta:** a **faixa real dos sliders** do
+  Sculpt (mín–máx e passo) e os **totais** das grades (tons de pele, cabeças
+  base, dentes, pescoço). Anotar direto do criador.
+
+### 7.4 Formato da entrega (o que o primo devolve)
+Um arquivo **CSV ou JSON**, um registro por item, com as colunas:
+
+```
+categoria | numero_menu | codigo_interno | descricao_curta | cor_ou_variante |
+jogo (FC 26 / FC 27) | confirmado_no_jogo (sim/não) | fonte_ou_observacao
+```
+
+Prioridades (nesta ordem):
+1. [ ] ~30 cabelos mais frequentes (da contagem do Passo 2): número → descrição
+2. [ ] Barbas mais frequentes: número → descrição (total da grade: **105**, já
+   confirmado pelo FIFER — não precisa recontar, só mapear)
+3. [ ] Sobrancelhas: número → descrição (grade passa de 221; 215/218/219/221
+   já confirmados — ver `CATALOGO-COMUNIDADE.md` §3)
+4. [ ] Dentes e pescoço: **quantos** presets a grade tem + os mais usados
+5. [ ] Faixa real dos sliders do Sculpt (mín–máx) e passo — **só no jogo**
+6. [ ] Nº de cabeças base (Select Head) e nº de tons de pele — **só no jogo**
+7. [ ] Cores de cabelo e de olhos: nomes exatos e completos da grade
+8. [ ] Tatuagens: onde ficam no editor e o que dá pra escolher
+- O que a comunidade já confirmou **não** precisa ser caçado de novo: está em
+  `CATALOGO-COMUNIDADE.md` (cabelos 25/94/113/524 com descrição, barba 287,
+  pele 5–6/4–9/10–21, receitas completas de Neymar/R9/Ronaldinho/CR7).
+
+### 7.5 Como a entrega alimenta o app
+- O arquivo do primo vira a base de **`dados-cranium.json`** (estrutura em
+  `FICHA-CRANIUM.md`): cada item confirmado ganha o **número real na ficha**,
+  no lugar da descrição genérica + "anote o nº"; item sem confirmação continua
+  como descrição, sem número inventado (regra nº 4).
+- O mesmo caminho vale pro **FC 27** quando ele for conferir o editor dele:
+  exportar o banco do FC 27, cruzar, entregar no mesmo formato com
+  `jogo = FC 27`.
 
 ## 8. Formato oficial da FICHA (saída do app)
 
@@ -217,9 +333,20 @@ na implementação (Queixo e Mandíbula são linhas separadas, 9 e 10).
    (Head, Temples, Forehead, Brows, Eyes, Ears, Nose, Cheeks, Mouth, Teeth, Jaw, Chin,
    Neck, Define): https://www.instagram.com/reel/DaY38xSNt0_/
 
+7. Pesquisa da comunidade (2026-12-19) — `CATALOGO-COMUNIDADE.md`: dados por
+   categoria com fonte e nível de confiança (números confirmados de
+   cabelo/barba/sobrancelha/dentes/pescoço, total de 105 barbas e 422 cabelos
+   escondidos via FIFER, receitas públicas completas, seção do FC 27).
+8. Pesquisa de modding de PC (2026-12-19) — `MODDING-PC.md`: como o Cranium
+   funciona por dentro (tabelas `fat`/`flesh`/`skeletal`, 550+ colunas),
+   ferramentas (FCE Character Editor, Live Editor, RDBM 26, FIFA Editor Tool),
+   o banco bruto no ModdingWay e o que **não** existe publicamente (lista
+   completa de IDs; mapeamento menu ↔ código interno de cabelo/barba).
+
 **Não confirmado / a confirmar no jogo:** faixa numérica dos sliders; lista completa e
 numeração de cabelos e barbas; nomes exatos de todas as cores; categoria de tatuagens;
-detalhes do FC 27 (jogo ainda não lançado na data desta spec).
+detalhes do editor do FC 27 (**o jogo lançou em 25/09/2026** — categorias e
+numeração do criador dele ainda não foram extraídos; ver §14).
 
 ## 10. Estado e próximos passos
 
@@ -230,7 +357,17 @@ detalhes do FC 27 (jogo ainda não lançado na data desta spec).
   medição fraca/inferência entra como sugestão mais próxima + selo "confira".
 - ✅ Prévia do boneco (§12): avatar em SVG gerado dos valores da ficha, lado a
   lado com a foto na ficha final e em miniatura ao vivo nos passos de ajuste.
-- ⏭️ Primo: preencher o §7 com o FC 26 aberto; testar 2–3 fichas reais no jogo.
+- ✅ **V4 (LOCAL, ainda NÃO publicada):** prévia **3D** do boneco (Three.js,
+  §12) substituindo o SVG (que virou reserva), layout estilo criador em todo o
+  app (fundo de estádio desfocado procedural, linhas de menu, barra de
+  comandos), **presets de famosos** (§13) e **seletor FC 26 / FC 27** (§14).
+  Testes automatizados: 24/24 checks (prints em `prints-teste-v4/`).
+- ⏭️ Primo: executar o §7 novo — exportar as colunas de aparência do banco do
+  FC 26 (ModdingWay + RDBM 26/FC Editor) e cruzar com o menu do jogo no
+  formato de entrega do §7.4; testar 2–3 fichas reais no jogo.
+- ✅ Estrutura nova da ficha espelhando o Cranium (`FICHA-CRANIUM.md` +
+  `dados-cranium.json`) pronta — aplicação no `index.html` **pendente**
+  (fazer quando nenhuma outra frente estiver editando o arquivo).
 - ⏭️ Futuro (depois do catálogo fino): números reais de cabelo/barba na ficha, faixa
   real dos sliders, talvez passo de físico/kit.
 - 🚫 Não publicar online ainda (decisão do Bryan, 2026-12-19).
@@ -371,40 +508,362 @@ com **100% dos campos preenchidos** (nenhum item com "—").
 
 ---
 
-## 12. Prévia do boneco — avatar em SVG (pedido do Bryan, 2026-12-19)
+## 12. Prévia do boneco — 3D (V4) + layout estilo criador
 
-Pra ver "como ficou" antes de abrir o jogo, o app desenha um **avatar em SVG
-gerado por código** (rosto estilizado, vista de frente, arte própria — nada
-copiado do jogo) a partir dos **valores atuais da ficha**.
+### 12.1 Prévia 3D (Three.js) — substitui o avatar SVG
 
-**Onde aparece:**
-1. **Na ficha final**, no bloco **"Você x Seu boneco"**: a foto do usuário de
-   um lado e o avatar do outro (lado a lado compacto no celular).
-2. **Nos passos de ajuste**, como **miniatura ao vivo** no topo do passo:
-   cada toque numa opção redesenha a tela e o avatar muda junto.
+Pra chegar mais perto da sensação de "se ver no jogo", a prévia agora é um
+**busto 3D procedural** (Three.js r149 via CDN jsDelivr, mesmo padrão dos
+outros CDNs do app): cabeça gerada por código — esfera subdividida deformada
+por parâmetros — com nariz, olhos (íris colorida), sobrancelhas, boca/lábios,
+orelhas, pescoço e **busto de camisa genérica própria** (tecido escuro com
+listras finas desenhadas em canvas; sem escudo, sem marca). **Nenhum modelo
+ou arte da EA é usado** — toda a geometria é nossa.
 
-**O que o desenho reflete** (função `avatarSVG()`, lê `state.answers`):
-- **Formato de cabeça** — contorno (testa/bochecha/comprimento por formato:
-  Oval, Redondo, Quadrado, Longo, Coração, Triangular).
-- **Tom de pele** — preenchimento do rosto, pescoço e orelhas (escala de 6).
-- **Testa** — altura da linha do cabelo.
-- **Sobrancelhas** — espessura e desenho (retas, grossas, finas, arqueadas,
-  juntas) e cor (derivada da cor do cabelo ± ajuste da ficha).
-- **Olhos** — espaçamento, formato (arredondados/amendoados/pequenos) e cor
-  da íris.
-- **Nariz** — largura. **Bochechas** — volume (sombreado) e maçãs marcadas.
-- **Boca/lábios** — largura e espessura dos lábios.
-- **Queixo e mandíbula** — largura da mandíbula e formato do queixo
-  (arredondado/quadrado/covinha).
-- **Cabelo** — cor + desenho genérico por estilo escolhido/sugerido (curto,
-  degradê com laterais claras, cacheado com contorno ondulado, topete,
-  repartido, médio, longo, tranças/dreads, moicano, raspado, careca).
-- **Barba** — presença/estilo desenhado como faixa no queixo/mandíbula
-  (por fazer = faixa translúcida; curta/média/longa = faixa cheia, longa
-  passa do queixo; só bigode; bigode + cavanhaque).
-- **Orelhas e pescoço** — tamanho/posição das orelhas e largura do pescoço.
+- **Deformação ao vivo:** TODOS os valores da ficha viram parâmetros da cena
+  (`faceParams()` → `PV3D.apply()`): formato/proporções da cabeça (perfil de
+  largura por altura: testa, bochecha, mandíbula, queixo), testa, sobrancelhas
+  (espessura/arco/cor), olhos (espaçamento, formato, cor da íris), nariz
+  (largura, projeção, ponta), bochechas (volume e maçãs), boca/lábios,
+  queixo (projeção e formato), orelhas (tamanho/posição), pescoço, tom de
+  pele (textura de pele gerada em canvas, com microtextura; sardas e pintas
+  viram pontinhos sobre a pele quando o item "detalhe da pele" pede), cabelo
+  (cor + malha por estilo: curto, fade com faixa translúcida, cacheado com
+  cachos, topete, repartido, médio pra trás, longo com painéis laterais,
+  tranças/dreads, moicano, raspado, careca) e barba (casca sobre o terço
+  inferior do rosto; por fazer = translúcida; só bigode; cavanhaque; média/
+  longa com volume sob o queixo).
+- **Interação:** arrastar gira (com inércia e retorno suave a um balanço
+  ocioso), pinça ou roda do mouse dá zoom. Iluminação de visualizador de
+  personagem: luz principal + preenchimento azulado + contorno, sobre fundo
+  transparente (o fundo é o do app, §12.2). Geometria leve (alvo celular) e
+  **a renderização pausa quando a cena sai da tela** (IntersectionObserver).
+- **Um único renderer:** o mesmo canvas é movido entre a mini-prévia dos
+  passos e o palco da ficha. Se o WebGL ou o CDN do Three.js falhar, a prévia
+  **cai pro avatar SVG** da versão anterior, sem quebrar o app.
+- **Aviso honesto (obrigatório, exibido junto da prévia):** "Prévia 3D
+  ilustrativa das suas escolhas — os modelos e o visual final são os do
+  criador do FC 26." É uma aproximação estilizada, **não** o modelo do jogo.
 
-**Aviso honesto (obrigatório, exibido junto da prévia):** é uma **prévia
-ilustrativa das escolhas** — o visual final é o do criador do FC 26, não o
-deste desenho. A prévia serve pra conferir se as escolhas combinam entre si,
-não promete que o boneco do jogo fica igual ao desenho.
+### 12.2 Layout estilo criador (identidade visual de todo o app)
+
+Direção do Bryan: "abrir o app e lembrar do jogo". A identidade inspirada na
+tela de criação do FC vale pra **abertura + edição + ficha/prévia**, com
+elementos 100% próprios (nada de assets/arte da EA):
+
+- **Fundo de estádio desfocado:** estádios **procedurais** desenhados por
+  canvas na hora (céu, holofotes, arquibancada com multidão em pontinhos,
+  faixa de LED, gramado) em **4 variações** de cor/luz, bem borrados, com
+  vinheta escura — alternam **aleatoriamente com crossfade** (~10 s) atrás de
+  tudo. Nenhuma imagem de terceiros; custo ~zero de rede.
+- **Tela da ficha = tela de criação:** palco com o busto 3D (foto do usuário
+  vira **miniatura alternável** no canto — toque troca foto ↔ boneco) e, ao
+  lado/abaixo, **painel de linhas no formato do menu do jogo**: nome da parte
+  (PT + termo do jogo, ex.: "Maçãs do rosto · Cheeks") + valor escolhido +
+  **setas ‹ › que trocam o valor na hora** (a prévia e a ficha atualizam
+  juntas). Linha selecionada com **destaque teal**. Botão no canto do palco
+  no espírito do "Sculpt" do jogo, rotulado **"Ajuste fino"**, leva ao passo
+  de ajuste da parte selecionada.
+- **Passos de edição no mesmo formato:** opções em **linhas** de menu
+  (seleção com destaque teal), cartões em vidro fosco (fundo translúcido +
+  desfoque) sobre o estádio, e a **mini-prévia 3D** no topo de cada passo.
+- **Barra de comandos inferior estilo menu do jogo** (todas as telas):
+  faixa escura com comandos em ícone + rótulo — **○ Voltar**, **⟲ Girar** e
+  **＋ Zoom** (agem na prévia 3D) e **✕ + ação principal** (Começar/Próximo/
+  Gerar ficha). Ícones genéricos próprios (✕, ○, setas) — nada de ícones
+  oficiais de console/EA.
+- As telas de câmera/análise mantêm a função, sobre o mesmo fundo.
+
+### 12.3 Avatar SVG (reserva)
+
+O `avatarSVG()` continua no código como **reserva automática** da prévia 3D
+(WebGL indisponível ou CDN fora do ar) e desenha o mesmo conjunto de campos
+em 2D, com o mesmo aviso honesto.
+
+---
+
+## 13. Presets prontos — famosos e personagens (V4, pedido do Bryan)
+
+Nova seção **"⭐ Presets prontos"** (passo próprio logo após a foto, botão na
+tela inicial e botão na ficha): receitas que **preenchem a ficha inteira**
+(os 26 campos) e atualizam a prévia 3D na hora. O usuário pode ajustar
+qualquer item depois e copiar a ficha como sempre.
+
+- **São receitas APROXIMADAS e autorais**, escritas por nós a partir das
+  feições conhecidas de cada figura — **nunca** copiadas de sites de
+  terceiros que vendem/divulgam "face builds". Cada card diz isso e traz o
+  nome + uma frase da característica marcante.
+- **Presets iniciais (10):** Michael Jackson · Julius Rock (Todo Mundo Odeia
+  o Chris) · Cristiano Ronaldo · Neymar Jr · Lionel Messi · Dwayne "The Rock"
+  Johnson · Mr. Bean · Albert Einstein · Bob Marley · John Wick. Todos têm
+  feições humanas reproduzíveis pelos ajustes do criador — nenhum precisou
+  ser trocado.
+- **Como adicionar um preset novo (pro primo também):** no `index.html`,
+  array `PRESETS` — copie um bloco `{ nome, frase, valores }` e preencha os
+  **26 campos** usando **somente valores que já existem nas opções dos
+  passos** (grafias exatas das `STEPS`). Campo com valor fora da lista quebra
+  a prévia e as setas do painel — confira a grafia. Mantenha o rótulo
+  "receita aproximada" e a frase curta de característica.
+
+---
+
+## 14. FC 26 / FC 27 — seletor de versão (V4; corrigido em 2026-12-19)
+
+O app é pro **FC 26 E pro FC 27**:
+
+- **Seletor "Jogo: FC 26 / FC 27"** na tela inicial e na ficha. A escolha
+  entra no cabeçalho da ficha copiada ("EA FC 26" ou "EA FC 27").
+- **FC 26 vale agora:** todas as categorias, opções e a ficha são as do
+  criador do FC 26 (§6), confirmadas nas fontes do §9.
+- **FC 27 JÁ LANÇOU (correção):** lançamento global em **25/09/2026**, com
+  acesso antecipado desde 18/09/2026 (fontes oficiais da EA — ver
+  `CATALOGO-COMUNIDADE.md` §11). A versão anterior desta seção dizia que o
+  jogo não tinha lançado; **estava errada**. O que continua verdade: **nenhuma
+  categoria, número ou faixa de slider do editor do FC 27 foi confirmada
+  ainda** — criadores já publicam tutoriais "Cranium FC 27", mas sem números
+  extraídos. Até o primo confirmar com o jogo (§7.5), ao escolher FC 27 o app
+  deve avisar na tela e na ficha: *"a ficha usa as categorias do FC 26 como
+  base — os números do FC 27 ainda não foram confirmados"*. ✅ O texto antigo
+  do aviso no `index.html` ("o FC 27 ainda não foi lançado…") foi corrigido
+  na V6 (2026-12-19): botão, caixa de aviso e linha da ficha copiada usam o
+  texto novo.
+- **Ficar de olho — PhotoFit:** o roadmap oficial do FC 27 anuncia **"Create
+  Player PhotoFit"** na **Season 4** (foto → rosto via QR code no celular,
+  pra Career e Clubs, segundo cobertura do beta). Se sair como anunciado, a
+  EA passa a oferecer foto→rosto oficial — o que muda o posicionamento do
+  app e deve ser reavaliado quando a Season 4 chegar.
+
+## 15. V4.1 — Realismo máximo da prévia 3D (2026-12-19, LOCAL — não publicado)
+
+Pedido do Bryan: "faz o boneco ficar realista igual o do jogo — resolve, se
+vira, usa o que tiver". Autorização expressa para usar tudo que estiver
+disponível. Nada foi publicado no GitHub (regra de publicação vigente).
+
+### 15.1 Textura da foto real projetada na cabeça 3D (o maior salto)
+
+- Quando o usuário fornece foto, os **landmarks guardados da análise**
+  (`state.lmData`: MediaPipe 478 pontos ou face-api 68, em pixels) alinham a
+  foto e ela vira a **textura da pele** do modelo 3D (canvas 1024×1024).
+- Caixa do rosto pelos landmarks (MP: 234/454 laterais, 10 testa, 152 queixo;
+  face-api: contorno da mandíbula 0–16). Âncoras UV medidas na esfera:
+  frente em u=0,25; testa→canvasY≈208; linha dos olhos→≈478; queixo→≈908;
+  bordas do rosto→x 74/450.
+- Desenho em **duas faixas verticais ancoradas na linha dos olhos** (testa e
+  parte inferior escalam separadas), com **feather** nas bordas
+  (destination-out 54–66px). Fora do rosto, a base é a **cor da pele
+  amostrada da bochecha** (média 7×7 no ponto da bochecha guardado na
+  análise), com sombreamento lateral/nuca e sombra sob o queixo.
+- **Bump map** derivado da mesma composição (cinza + contraste + blur leve,
+  bumpScale 0,05) — relevo sutil de pele/óculos/barba da foto.
+- **Decisão de design (validada por prints):** no modo foto, as malhas de
+  olhos, sobrancelhas, boca, **nariz**, cabelo e barba ficam **escondidas** —
+  a foto já traz esses traços reais; malha por cima duplicava os traços e o
+  nariz em malha virava uma mancha clara no meio do rosto. Cabelo/barba da
+  prévia passam a ser os da foto; os ajustes de cabelo/barba continuam
+  valendo para a **ficha do jogo** (a nota da prévia no app diz isso).
+- Sem foto (presets), vale a textura procedural rica (512², manchas de tom,
+  poros, calor no centro do rosto) e todas as malhas voltam a aparecer.
+- No modo foto a cabeça ganha **+10% de altura** (a projeção frontal numa
+  esfera pura achatava o rosto) e pescoço/orelhas usam a cor amostrada da
+  foto escurecida (×0,62 — peças lisas sob luz direta estouravam com ×0,84).
+
+### 15.2 Deformação da malha pelas proporções reais
+
+- `lmFaceRatios()` calcula das landmarks: testa/bochecha, mandíbula/bochecha,
+  queixo/bochecha e comprimento/largura (neutros de referência 0,94 / 0,80 /
+  0,30 / 1,32; face-api usa testa estimada). `faceParams()` mistura esses
+  fatores no **perfil de largura da cabeça (12 linhas de controle)** por
+  cima dos parâmetros da ficha, com fatores limitados e atenuados
+  (blend 0,45–0,55) para não deformar demais com medição ruidosa.
+
+### 15.3 Malha externa realista — decisão: NÃO usar
+
+- Avaliado o modelo "Lee Perry-Smith" (Infinite Realities, clássico dos
+  demos de three.js): **não foi usado**. Em vez disso, a malha procedural
+  própria foi densificada e refinada (cabeça 96×64 segmentos, perfil de 12
+  linhas, normais suaves; shells de barba 64×40, caps de cabelo 64×36).
+  Motivos: manter o app 100% com assets próprios/licença clara e o pipeline
+  de deformação por perfil de largura, que é feito sob medida para a malha
+  procedural. **Nenhum asset externo além das bibliotecas já usadas.**
+
+### 15.4 Material e luz de estúdio
+
+- Renderer: `outputEncoding` sRGB + **ACESFilmicToneMapping** (exposição 1,06).
+- Pele: `MeshPhysicalMaterial` com clearcoat 0,30. Olhos: branco físico
+  (clearcoat 1, roughness 0,08) + íris com **textura de fibras radiais em
+  canvas** (tons de cinza; a cor vem do material) + segundo brilho.
+- Cabelo/barba/sobrancelha: **textura de fios desenhada em canvas**.
+- **Ambiente PMREM procedural**: cena própria (caixa escura + 4 painéis
+  emissivos — softbox quente, preenchimento teal, faixa de contorno,
+  rebatedor) via `PMREMGenerator.fromScene`. **Armadilha registrada:** gerar
+  o PMREM dentro do `init()` travava a thread principal por minutos em
+  máquinas fracas — a geração é **adiada** (`setTimeout` ~40ms após o init);
+  a cena abre com as luzes diretas e o ambiente entra quando fica pronto.
+- Nariz e orelhas usam material liso próprio (`skinPlainMat`), nunca o
+  material com o mapa do rosto (os UVs deles cobrem o mapa inteiro e
+  exibiam o rosto em miniatura — bug encontrado e corrigido).
+- Loop de render: pausa fora da tela calculada pelo **retângulo do canvas**
+  a cada ~12 quadros (o IntersectionObserver sozinho já deixou a prévia
+  congelada com estado "invisível" preso em falso após remontagens).
+
+### 15.5 Licenças
+
+- **Three.js r149 — licença MIT** (única biblioteca nova da prévia 3D).
+- MediaPipe Tasks Vision e face-api.js: já documentados no §11.
+- Malha da cabeça, texturas (pele procedural, íris, fios, camisa), ambiente
+  PMREM e estádios: **gerados por código, sem assets de terceiros**.
+- A foto do usuário é processada **no aparelho** e usada como textura só na
+  sessão — nunca sai do dispositivo (mesma regra de privacidade do §11).
+
+### 15.6 Testes (Chromium headless, viewport de celular 390×844)
+
+- Suíte `test-v41.js`: **20/20 checks** — fluxo foto→ficha com textura ativa;
+  landmarks 'mp' guardados; textura 1024px aplicada + bump; malhas
+  escondidas no modo foto; pescoço com cor amostrada; razões de deformação
+  calculadas; PMREM assíncrono entra; loop renderizando; giro com a textura
+  (diff de pixels 4,4–4,7); fluxo com foto colorida + comparativo montado;
+  preset sem foto volta à procedural com malhas visíveis; fallback SVG sem
+  Three.js; zero erros de página/console.
+- Prints em `prints-teste-v41/`: `comparativo-cor.png` e
+  `comparativo-foto-boneco.png` (foto | boneco), `cor-frente.png`,
+  `cor-girada.png`, `foto-textura-frente.png`, `foto-textura-girada.png`,
+  `ficha-foto-textura.png`, `preset-sem-foto.png`.
+- **Ressalva de ambiente:** os testes rodam em SwiftShader (GPU por
+  software) nesta VM — FPS medido (~1,5) é piso de ambiente, não desempenho
+  de celular. A validação final (WebGL real, Safari do iPhone, download do
+  Three.js por CDN) é no celular do Bryan. A infraestrutura de testes em
+  `/tmp/fcface-test/` serve os bytes exatos dos CDNs por interceptação
+  local (a VM não alcança os CDNs pelo proxy); o código do app aponta pros
+  CDNs reais.
+
+### 15.7 Teto honesto da V4.1
+
+- É **projeção 2D da foto sobre uma esfera deformada** — não é digitalização
+  3D. De frente, a semelhança com a foto é visível e imediata (é o rosto
+  real da pessoa). Ao girar, a projeção distorce: os traços "deslizam" na
+  superfície, as laterais e a nuca são cor amostrada (não há foto lateral),
+  o topo da cabeça estica as linhas de cima da foto (cabelo/fundo), as
+  orelhas são peças lisas e o pescoço é um cilindro liso mais claro que o
+  rosto. Foto com o rosto pequeno no quadro projeta pior (menos pixels de
+  rosto, mais distorção).
+- **Igual ao boneco do FC 26 a prévia não fica** — os modelos da EA são
+  fechados e não podem ser usados fora do jogo. O aviso no app continua:
+  "Prévia 3D ilustrativa das suas escolhas — os modelos e o visual final
+  são os do criador do FC 26." O que se leva pro jogo é a **ficha**.
+
+## 16. V5 — Prévia realista gerada por IA dentro do app (2026-12-19, LOCAL — não publicado)
+
+Pedido do Bryan: o APP sozinho tem que gerar a prévia realista (foto → render
+estilo criador do FC, ao lado da foto, junto com a ficha), pra qualquer
+usuário, no celular, a partir do site estático. Esta seção registra a
+pesquisa de rotas COM TESTE REAL de cada uma, a rota escolhida, os limites
+medidos e o plano B pago.
+
+### 16.1 Rotas testadas (evidência, não promessa)
+
+| Rota | Teste real | Resultado |
+|---|---|---|
+| Pollinations `image.pollinations.ai` (clássico, sem chave) | GET text2img e img2img | text2img funciona (só tem o modelo `sana`); img2img (`kontext`) = **403** "isn't part of the Classic API" |
+| Pollinations `gen.pollinations.ai` (nova API) | GET text2img sem chave = 200; img2img `nanobanana`/`kontext` sem chave = **401**; upload `media.pollinations.ai/upload` sem chave = **401** | img2img exige chave de API (conta + saldo "pollen"). Sem chave do Bryan, não serve |
+| HF Spaces ZeroGPU (InstantID oficial, PuLID-FLUX, PhotoMaker) | upload + `/queue/join` anônimos no InstantID | fila aceita, mas a execução volta **"You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token"** — cota anônima zerada/instável por IP. Não confiável pra amigos |
+| HF Spaces duplicados (InstantID/PhotoMaker/PuLID de terceiros) | status via API | todos `PAUSED`, `RUNTIME_ERROR` ou `BUILD_ERROR` — mortos |
+| **AI Horde (stablehorde.net)** | POST `/generate/async` img2img anônimo (chave pública `0000000000`), CORS `Access-Control-Allow-Origin: *` | **FUNCIONA ponta a ponta, sem chave e sem conta** — ver §16.2 |
+
+### 16.2 Rota escolhida: AI Horde + Juggernaut XL (img2img)
+
+- Fluxo do app: foto → (recorte cabeça-e-ombros pelos landmarks, §16.3) →
+  base64 → `POST /generate/async` (modelo **Juggernaut XL**, sampler
+  `k_dpmpp_2m`, 768×1024, 25 steps, cfg 6, denoise 0.5, `r2: true`) →
+  polling em `/generate/check/{id}` a cada 8 s mostrando **posição na fila e
+  estimativa reais** → `/generate/status/{id}` → render exibido ao lado da
+  foto no bloco "✨ Prévia realista — você no jogo". A prévia 3D continua
+  como alternativa/fallback automático em qualquer falha.
+- **Tempos medidos (2026-12-19, ~20h-20h30, horário de pico):** posição
+  inicial na fila ~1.100 → **~19-21 min** até o render (2 jobs completos).
+  Fora de pico deve ser bem menos; o app mostra a estimativa ao vivo e para
+  de acompanhar após 45 min, com mensagem honesta.
+- **Qualidade — o que os testes mostraram de verdade:**
+  - v1 (foto inteira 512×341 paisagem, denoise 0.55): o ESTILO veio certo
+    (busto 3D de jogo, camisa, fundo de estúdio), mas a IDENTIDADE falhou —
+    a foto era meio-corpo paisagem e o modelo reinterpretou a pessoa
+    (rejuvenesceu, trocou o cabelo, pescoço alongado).
+    Arquivo: `render-ia/render-horde-v1-foto-inteira.webp`.
+  - SD1.5 (AbsoluteReality 512×640): saída **censurada** pelo filtro NSFW do
+    Horde (falso positivo) — modelo descartado.
+    Arquivo: `render-ia/render-horde-sd15-censurado.webp`.
+  - v2 (recorte retrato no rosto + denoise 0.5 + prompt "mesma idade, mesma
+    cor de cabelo, manter óculos"): as correções entraram no app, mas a
+    validação visual não foi possível nesta rodada — **os dois jobs da v2
+    expiraram na fila** (~22-23 min de espera, `RequestNotFound` na
+    checagem). Padrão medido: os jobs que completaram levaram ~19-21 min;
+    quem passa de ~22 min na fila anônima em horário de pico pode ser
+    descartado pelo Horde. O app trata isso: HTTP 404 na checagem = mensagem
+    honesta "o pedido expirou na fila" + botão de tentar de novo (§16.3.4).
+- Prompt fixo no código (`AI_RENDER.prompt`): render fotorrealista de
+  personagem de jogo, mesma pessoa/idade/cabelo/óculos, busto de camisa
+  escura de listras finas sem logos, pele realista, fundo de estádio
+  desfocado; negativos de deformação/curadoria. **Sem interface falsa
+  desenhada** — a moldura é o próprio app.
+
+### 16.3 Correções que entraram no app por causa dos testes
+
+1. **Recorte pelo rosto antes de enviar** (`aiPhotoBase64`): usa os
+   landmarks da análise local (MediaPipe ou face-api) pra recortar um
+   retrato cabeça-e-ombros (~2,3× a largura do rosto × 3,1× a altura).
+   Sem landmarks, envia a foto inteira reduzida.
+2. **Polling tolerante**: falha transitória de rede/JSON NÃO cancela a
+   espera (a API do Horde devolve resposta inválida de vez em quando —
+   visto nos testes); só desiste após 10 falhas seguidas ou 45 min.
+3. **Modelo único Juggernaut XL**: SD1.5 fotorrealista foi censurado pelo
+   filtro; `censor_nsfw: true` permanece (app pra amigos/família).
+4. **Expiração na fila**: checagem com HTTP 404 (pedido descartado pelo
+   Horde após espera longa) encerra a espera na hora, com a explicação e o
+   convite pra tentar de novo — sem deixar o usuário pendurado.
+
+### 16.4 Privacidade (obrigatório, exibido no app antes de gerar)
+
+- A **análise** do rosto continua 100% no aparelho, sem enviar nada.
+- A **prévia realista** exige enviar a foto ao **AI Horde**: a foto é
+  processada em computadores de voluntários da rede e o render volta por
+  **link público temporário** (CDN R2 do Horde, URL assinada). Quem tiver o
+  link vê o render enquanto ele existir. O app mostra esse aviso com o nome
+  do serviço ANTES do botão, e nada é enviado sem o toque do usuário.
+- Amigos usam a mesma chave anônima pública embutida no app — sem conta,
+  sem custo, com a fila lenta descrita acima.
+
+### 16.5 Plano B (pago) — pronto pra plugar, NÃO ativo
+
+Se a fila gratuita ficar inviável, a rota paga recomendada é a **fal.ai**:
+
+- Modelo: **FLUX.1 Kontext [pro]** (`fal-ai/flux-pro/kontext`) — edição
+  img2img por instrução, preserva bem a identidade.
+  **Preço: US$ 0,04 por imagem** (página oficial do modelo na fal.ai:
+  https://fal.ai/docs/model-api-reference/image-generation-api/flux-pro-kontext
+  — "Your request will cost $0.04 per image"). Alternativa mais barata no
+  mesmo provedor: FLUX Kontext [dev], cobrado por segundo de computação
+  (~US$ 0,00125/s; uma edição sai por centavos de dólar, valor variável).
+  Replicate cobra os mesmos US$ 0,04/imagem pelo Kontext Pro.
+- **Onde entra a chave (ponto exato):** NUNCA neste `index.html` (site
+  estático = chave pública vazada). O desenho pronto é: criar uma função de
+  borda (Cloudflare Worker gratuito ou Supabase Edge Function, que o
+  projeto já usa) que guarda `FAL_API_KEY` como segredo e expõe
+  `POST /gerar-render` recebendo a foto em base64 e devolvendo a URL do
+  render; no app, trocar `AI_RENDER.api`/`gerarPreviaRealista()` pra chamar
+  essa função (o restante — bloco, progresso, exibição — não muda).
+  Custo estimado: 100 renders ≈ US$ 4 (Kontext Pro).
+
+### 16.6 Testes desta rodada (Chromium headless, viewport 390×844)
+
+Suíte `test-v5.js`: **10/12 checks** — os 2 "FAIL" são falso alarme da
+suíte (log INFO do TensorFlow Lite do MediaPipe contado como erro de
+console; não é erro do app). Passaram: bloco com aviso nomeando o AI Horde;
+**fluxo real pelo JS do app** (clique → job criado no Horde → estado de
+fila com posição); foto × render real lado a lado com legendas; caminho de
+erro honesto com ficha/3D intactas; sem foto = sem bloco.
+Prints em `prints-teste-v5/` (`ficha-foto-x-render.png`,
+`ficha-bloco-ia.png`, `gerando-na-fila.png`).
+Ressalva: o Chromium da VM não tem saída direta — as chamadas ao Horde
+foram feitas pelo JS do app com uma ponte de transporte via fetch do Node
+(mesmo padrão das rodadas anteriores). A validação final (Safari/Chrome do
+celular, rede real) é no aparelho do Bryan. **Nada foi publicado no
+GitHub** (regra vigente).
